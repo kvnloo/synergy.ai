@@ -21,45 +21,255 @@ const CASE_SHORT_LABELS = {
   "ai-slop-consensus": "AI Slop Consensus"
 };
 
+const CASE_MOBILE_LABELS = {
+  "sudan-corridor": "Sudan",
+  "night-heat-grid": "Heat",
+  "glp1-patent-counterfeit": "GLP-1",
+  "ai-slop-consensus": "AI Slop"
+};
+
 const LENS_META = {
   agency: {
     tag: "AGENCY SITREP · L3",
     short: "AGENCY",
-    color: "#b8d8ee"
+    shell: "Agency L3",
+    color: "#1d5f8a"
   },
   local: {
     tag: "FIELD RESPONDER · L1",
     short: "FIELD",
-    color: "#9be0be"
+    shell: "Field L1",
+    color: "#1b6f50"
   },
   resident: {
     tag: "AFFECTED PERSON · L0–L1",
     short: "GROUND",
-    color: "#e6cd96"
+    shell: "Affected L0–L1",
+    color: "#94691c"
   }
 };
 
-const WELL_PALETTES = {
-  vermilion: {
-    primary: "#e5522d",
-    primaryRgb: [229, 82, 45],
-    secondary: "#d99b38",
-    halo: "#c084fc",
-    coreFill: "rgba(22, 13, 11, 0.84)"
+const FALLBACK_BLIND = {
+  agency: "named checkpoints, local fees, and block-level power cuts.",
+  local: "macro funding totals and national trend lines.",
+  resident: "who controls corridor permits, feeder breakers, or supply."
+};
+
+const FILTER_LABELS = { triangulate: "Triangulate L3 ∩ L1", agency: "Agency Only", field: "Field Only" };
+
+const STILL_OPEN_BY_CASE = {
+  "sudan-corridor": "Who can verify Checkpoint B permits, and will >33M-need funding clear 50% before fuel runs out?",
+  "night-heat-grid": "Which feeders trip next, and can cooling centers stay open past 18:00 on 30°C+ nights?",
+  "glp1-patent-counterfeit": "How many counterfeit pens are already circulating, and when do patents unlock supply?",
+  "ai-slop-consensus": "Which claims have any independent upstream witness beyond the circular citation echo?"
+};
+
+function starInUmwelt(s, f) {
+  if (f === "agency") return s.lens === "agency";
+  if (f === "field") return s.lens === "local";
+  return true;
+}
+
+/**
+ * Dual native canvas palettes — zero CSS invert() hacks!
+ * Every text ink clears >= 7.1:1 WCAG AAA contrast against its pill/backdrop.
+ */
+const CANVAS_THEMES = {
+  paper: {
+    isPaper: true,
+    bgCenter: "#f6f2e8",
+    bgMid: "#f3efe4",
+    bgEdge: "#e9e2d0",
+    frameRule: "rgba(16, 37, 65, 0.14)",
+    meridianStroke: "rgba(16, 37, 65, 0.14)",
+    meridianInnerStroke: "rgba(16, 37, 65, 0.18)",
+    meridianTick: "rgba(16, 37, 65, 0.28)",
+    dustWarm: [148, 105, 28],
+    dustCool: [16, 37, 65],
+    dustAlphaScale: 0.56,
+    gridMajor: "rgba(16, 37, 65, 0.17)",
+    gridMinor: "rgba(16, 37, 65, 0.09)",
+    gridStrainBase: 0.22,
+    gridStrainGain: 0.50,
+    gridDefaultRgb: [16, 37, 65],
+    sightGlow: [148, 105, 28],
+    sightGlowScale: 0.18,
+    sightLine: [148, 105, 28],
+    sightAlphaMin: 0.54,
+    sightAlphaGain: 0.40,
+    sightWidth: 1.35,
+    starHaloClear: "rgba(243, 239, 228, 0.90)",
+    starHaloMid: "rgba(243, 239, 228, 0.46)",
+    starHaloRim: "rgba(243, 239, 228, 0)",
+    starSpike: [16, 37, 65],
+    starDiagSpike: [148, 105, 28],
+    starCore: [16, 37, 65],
+    starPinpoint: "#f6f2e8",
+    starReticleSelected: "#7a530d",
+    starReticleHover: "rgba(16, 37, 65, 0.68)",
+    einsteinGhostPrimary: [16, 37, 65],
+    einsteinGhostSecondary: [148, 105, 28],
+    lensRing: {
+      agency: "#1d5f8a",
+      local: "#1b6f50",
+      resident: "#94691c"
+    },
+    lensText: {
+      agency: "#12486b",
+      local: "#11573e",
+      resident: "#6e4408"
+    },
+    wells: {
+      vermilion: {
+        ring: "#e5522d",
+        ringRgb: [229, 82, 45],
+        ink: "#942308",
+        secondary: "#94691c",
+        halo: "#7b3f96",
+        fillCenter: [248, 242, 231],
+        fillMid: [242, 227, 212]
+      },
+      violet: {
+        ring: "#7b3f96",
+        ringRgb: [123, 63, 150],
+        ink: "#5a2373",
+        secondary: "#94691c",
+        halo: "#e5522d",
+        fillCenter: [247, 242, 236],
+        fillMid: [236, 225, 233]
+      },
+      amber: {
+        ring: "#c25a18",
+        ringRgb: [194, 90, 24],
+        ink: "#823606",
+        secondary: "#e5522d",
+        halo: "#94691c",
+        fillCenter: [248, 242, 230],
+        fillMid: [241, 228, 210]
+      }
+    },
+    wellCaustic: "#94691c",
+    wellTitleText: "#102541",
+    wellCueText: "#3a3328",
+    wellCueHover: "#942308",
+    wellHoverRing: "rgba(16, 37, 65, 0.72)",
+    wellCrossTick: "rgba(16, 37, 65, 0.62)",
+    shockwaveGold: [148, 105, 28],
+    labelPillBg: "rgba(243, 239, 228, 0.98)",
+    labelPillBorder: "rgba(16, 37, 65, 0.24)",
+    labelPillSelectedBorder: "rgba(148, 105, 28, 0.80)",
+    labelAccentSelected: "#94691c",
+    labelTitle: "#102541",
+    labelTitleSelected: "#102541",
+    labelLeader: "rgba(16, 37, 65, 0.36)",
+    collapsedPillBg: "rgba(243, 239, 228, 0.98)",
+    captionPillBg: "rgba(243, 239, 228, 0.96)",
+    captionText: "#66470c",
+    compassBg: "rgba(243, 239, 228, 0.96)",
+    compassRule: "rgba(16, 37, 65, 0.22)",
+    compassTickZero: "#94691c",
+    compassTick: "rgba(16, 37, 65, 0.34)",
+    compassTriangle: "#94691c",
+    compassLeftText: "#102541",
+    compassRightText: "#4a4337"
   },
-  violet: {
-    primary: "#c084fc",
-    primaryRgb: [192, 132, 252],
-    secondary: "#d99b38",
-    halo: "#e5522d",
-    coreFill: "rgba(18, 13, 24, 0.84)"
-  },
-  amber: {
-    primary: "#e67b39",
-    primaryRgb: [230, 123, 57],
-    secondary: "#e5522d",
-    halo: "#c084fc",
-    coreFill: "rgba(22, 15, 11, 0.84)"
+  night: {
+    isPaper: false,
+    bgCenter: "#15171c",
+    bgMid: "#0d0f13",
+    bgEdge: "#08090c",
+    frameRule: "rgba(236, 232, 223, 0.12)",
+    meridianStroke: "rgba(230, 205, 150, 0.08)",
+    meridianInnerStroke: "rgba(230, 205, 150, 0.10)",
+    meridianTick: "rgba(230, 205, 150, 0.17)",
+    dustWarm: [230, 205, 150],
+    dustCool: [236, 232, 223],
+    dustAlphaScale: 0.92,
+    gridMajor: "rgba(230, 205, 150, 0.13)",
+    gridMinor: "rgba(236, 232, 223, 0.075)",
+    gridStrainBase: 0.14,
+    gridStrainGain: 0.38,
+    gridDefaultRgb: [230, 205, 150],
+    sightGlow: [230, 205, 150],
+    sightGlowScale: 0.24,
+    sightLine: [230, 205, 150],
+    sightAlphaMin: 0.34,
+    sightAlphaGain: 0.46,
+    sightWidth: 1.15,
+    starHaloClear: "rgba(236, 232, 223, 0.42)",
+    starHaloMid: "rgba(230, 205, 150, 0.18)",
+    starHaloRim: "rgba(230, 205, 150, 0)",
+    starSpike: [242, 237, 226],
+    starDiagSpike: [230, 205, 150],
+    starCore: [255, 252, 244],
+    starPinpoint: null,
+    starReticleSelected: "#f0d9a3",
+    starReticleHover: "rgba(242, 237, 226, 0.65)",
+    einsteinGhostPrimary: [250, 246, 236],
+    einsteinGhostSecondary: [230, 205, 150],
+    lensRing: {
+      agency: "#6fb8eb",
+      local: "#5cd6a6",
+      resident: "#e8b454"
+    },
+    lensText: {
+      agency: "#8ec6ed",
+      local: "#78dbaf",
+      resident: "#f2be66"
+    },
+    wells: {
+      vermilion: {
+        ring: "#e5522d",
+        ringRgb: [229, 82, 45],
+        ink: "#ff9678",
+        secondary: "#e0a94c",
+        halo: "#c084fc",
+        fillCenter: [18, 13, 13],
+        fillMid: [28, 17, 16]
+      },
+      violet: {
+        ring: "#c084fc",
+        ringRgb: [192, 132, 252],
+        ink: "#d8a8ff",
+        secondary: "#e0a94c",
+        halo: "#e5522d",
+        fillCenter: [17, 14, 24],
+        fillMid: [25, 18, 34]
+      },
+      amber: {
+        ring: "#e67b39",
+        ringRgb: [230, 123, 57],
+        ink: "#ffaf70",
+        secondary: "#e5522d",
+        halo: "#c084fc",
+        fillCenter: [21, 15, 12],
+        fillMid: [31, 20, 15]
+      }
+    },
+    wellCaustic: "#f4ddaa",
+    wellTitleText: "#f2ede2",
+    wellCueText: "#d2ccc0",
+    wellCueHover: "#f0d9a3",
+    wellHoverRing: "rgba(242, 237, 226, 0.78)",
+    wellCrossTick: "rgba(236, 232, 223, 0.62)",
+    shockwaveGold: [230, 205, 150],
+    labelPillBg: "rgba(18, 20, 26, 0.97)",
+    labelPillBorder: "rgba(236, 232, 223, 0.24)",
+    labelPillSelectedBorder: "rgba(240, 217, 163, 0.78)",
+    labelAccentSelected: "#f0d9a3",
+    labelTitle: "#f2ede2",
+    labelTitleSelected: "#f0d9a3",
+    labelLeader: "rgba(240, 217, 163, 0.42)",
+    collapsedPillBg: "rgba(18, 20, 26, 0.97)",
+    captionPillBg: "rgba(18, 20, 26, 0.95)",
+    captionText: "#f0d9a3",
+    compassBg: "rgba(14, 15, 20, 0.95)",
+    compassRule: "rgba(236, 232, 223, 0.16)",
+    compassTickZero: "#f0d9a3",
+    compassTick: "rgba(236, 232, 223, 0.30)",
+    compassTriangle: "#f0d9a3",
+    compassLeftText: "#ece7dc",
+    compassRightText: "#f0d9a3"
   }
 };
 
@@ -586,6 +796,80 @@ function rectsOverlap(a, b, pad = 2) {
   );
 }
 
+function drawRoundedRect(context, x, y, w, h, radius) {
+  const r = Math.min(radius, w * 0.5, h * 0.5);
+  context.beginPath();
+  context.moveTo(x + r, y);
+  context.lineTo(x + w - r, y);
+  context.quadraticCurveTo(x + w, y, x + w, y + r);
+  context.lineTo(x + w, y + h - r);
+  context.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  context.lineTo(x + r, y + h);
+  context.quadraticCurveTo(x, y + h, x, y + h - r);
+  context.lineTo(x, y + r);
+  context.quadraticCurveTo(x, y, x + r, y);
+  context.closePath();
+}
+
+function normalizeReceiptOrg(source) {
+  const raw = (source?.org || (source?.title ? source.title.split(":")[0] : "") || "Source").trim();
+  if (/^UN OCHA/i.test(raw) || raw === "OCHA") return "UN OCHA";
+  if (/^Core Humanitarian/i.test(raw) || raw === "CHS") return "CHS";
+  if (/^WHO\b/i.test(raw)) return "WHO";
+  if (/^ICRC\b/i.test(raw)) return "ICRC";
+  if (/^MSF\b/i.test(raw)) return "MSF";
+  if (/^UNHCR\b/i.test(raw)) return "UNHCR";
+  if (/^IASC\b/i.test(raw)) return "IASC";
+  if (/^Sphere/i.test(raw)) return "Sphere";
+  if (/NIOSH|CDC/i.test(raw)) return "CDC/NIOSH";
+  if (/^FDA\b/i.test(raw)) return "FDA";
+  if (/^STEP 1/i.test(raw)) return "NEJM STEP 1";
+  if (/^SURMOUNT-1/i.test(raw)) return "NEJM SURMOUNT-1";
+  if (/^Epistemedia/i.test(raw)) return "Epistemedia";
+  return raw.length > 18 ? `${raw.slice(0, 16).trim()}…` : raw;
+}
+
+function collectCaseReceipts(caseObj, activeStar) {
+  const primaryArticle = articles.find((a) => a.id === caseObj.articleId);
+  const secondaryArticle = articles.find((a) => a.id === caseObj.secondaryArticleId);
+  const pool = [
+    ...(primaryArticle?.slides || []).flatMap((sl) => sl.sources || []),
+    ...(secondaryArticle?.slides || []).flatMap((sl) => sl.sources || [])
+  ];
+
+  const list = [];
+  const seenKey = new Set();
+  const pushEntry = (org, url, active) => {
+    if (!url || !org) return;
+    const key = org.toLowerCase();
+    if (seenKey.has(key)) return;
+    seenKey.add(key);
+    list.push({ org, url, active });
+  };
+
+  for (const s of pool) {
+    const org = normalizeReceiptOrg(s);
+    const active = Boolean(
+      activeStar?.evidence &&
+        (s.url === activeStar.evidence.url || org.toLowerCase() === normalizeReceiptOrg(activeStar.evidence).toLowerCase())
+    );
+    pushEntry(org, s.url, active);
+    if (list.length >= 5) break;
+  }
+
+  if (activeStar?.evidence?.url) {
+    const activeOrg = normalizeReceiptOrg(activeStar.evidence);
+    const existing = list.find((item) => item.org.toLowerCase() === activeOrg.toLowerCase());
+    if (existing) {
+      existing.active = true;
+    } else {
+      list.unshift({ org: activeOrg, url: activeStar.evidence.url, active: true });
+      if (list.length > 5) list.pop();
+    }
+  }
+  return list;
+}
+
 function findSourceForStar(caseObj, starDef) {
   const primaryArticle = articles.find((a) => a.id === caseObj.articleId);
   const secondaryArticle = articles.find((a) => a.id === caseObj.secondaryArticleId);
@@ -777,9 +1061,15 @@ function initObservatory() {
     evidenceQuote: document.getElementById("evidence-quote"),
     evidenceAttribution: document.getElementById("evidence-attribution"),
     evidenceLink: document.getElementById("evidence-link"),
+    evidenceReceipts: document.getElementById("evidence-receipts"),
     triHolds: document.getElementById("tri-holds"),
     triApart: document.getElementById("tri-apart"),
-    triLever: document.getElementById("tri-lever")
+    triLever: document.getElementById("tri-lever"),
+    triOpen: document.getElementById("tri-open"),
+    umweltStatus: document.getElementById("umwelt-status"),
+    collapseProof: document.getElementById("collapse-proof"),
+    plateToggle: document.getElementById("plate-toggle"),
+    themeColorMeta: document.querySelector('meta[name="theme-color"]')
   };
 
   const audio = new ObservatoryAudio();
@@ -788,10 +1078,14 @@ function initObservatory() {
     caseId: REFRACTION_CASES[0].id,
     caseObj: REFRACTION_CASES[0],
     width: 1200,
-    height: 580,
+    height: 440,
     dpr: Math.min(window.devicePixelRatio || 1, 2.5),
     reducedMotion: reducedMotionQuery.matches,
     feedGravity: 1.0,
+    observerFilter: "triangulate",
+    plate: "paper",
+    sightEdges: [],
+    lastCollapsedId: null,
     px: 0,
     py: 0,
     targetPx: 0,
@@ -824,6 +1118,10 @@ function initObservatory() {
     shellCount: OBSERVER_SHELLS.length
   };
 
+  function getTheme() {
+    return state.plate === "night" ? CANVAS_THEMES.night : CANVAS_THEMES.paper;
+  }
+
   /* ─── Build Case Navigation Tabs ─── */
   function renderCaseTabs() {
     dom.caseNav.innerHTML = "";
@@ -832,7 +1130,15 @@ function initObservatory() {
       btn.type = "button";
       btn.className = "case-tab";
       btn.dataset.caseId = c.id;
-      btn.textContent = CASE_SHORT_LABELS[c.id] || c.domain;
+      const fullLabel = CASE_SHORT_LABELS[c.id] || c.domain;
+      const mobLabel = CASE_MOBILE_LABELS[c.id] || fullLabel;
+      const deskSpan = document.createElement("span");
+      deskSpan.className = "tab-desk";
+      deskSpan.textContent = fullLabel;
+      const mobSpan = document.createElement("span");
+      mobSpan.className = "tab-mob";
+      mobSpan.textContent = mobLabel;
+      btn.append(deskSpan, mobSpan);
       btn.setAttribute("aria-pressed", String(c.id === state.caseId));
       btn.addEventListener("click", () => selectCase(c.id));
       dom.caseNav.appendChild(btn);
@@ -922,6 +1228,7 @@ function initObservatory() {
     dom.triHolds.textContent = found.whatHolds;
     dom.triApart.textContent = found.whereTheyPullApart;
     dom.triLever.textContent = found.lever;
+    dom.triOpen.textContent = found.stillOpen || found.open || found.stillOpenQuestion || STILL_OPEN_BY_CASE[state.caseId] || "";
 
     const primaryArticle = articles.find((a) => a.id === found.articleId);
     if (primaryArticle) {
@@ -995,8 +1302,8 @@ function initObservatory() {
     // Foreground Narrative Gravity Wells (z = 1.0)
     const isNarrow = W < 640;
     const baseWellR = isNarrow
-      ? clamp(Math.min(W * 0.116, H * 0.15), 42, 50)
-      : clamp(Math.min(W * 0.142, H * 0.195), 62, 108);
+      ? clamp(Math.min(W * 0.114, H * 0.145), 40, 48)
+      : clamp(Math.min(W * 0.135, H * 0.185), 54, 86);
     for (const w of state.wells) {
       w.x = w.nx * W + state.px * maxShiftX * 1.0;
       w.y = w.ny * H + state.py * maxShiftY * 1.0;
@@ -1071,7 +1378,7 @@ function initObservatory() {
    * Gravitational lens displacement Δr = Σ (M * d) / (|d|^2 + r0^2)
    * Returns displaced position + local strain & dominant chromatic tint.
    */
-  function displaceGridPoint(x, y) {
+  function displaceGridPoint(x, y, theme = getTheme()) {
     let dxSum = 0;
     let dySum = 0;
     let strain = 0;
@@ -1099,7 +1406,7 @@ function initObservatory() {
         const localStrain = mag / (w.fullR * 0.44);
         if (localStrain > 0.02) {
           strain += localStrain;
-          const rgb = WELL_PALETTES[w.palette].primaryRgb;
+          const rgb = (theme.wells[w.palette] || theme.wells.vermilion).ringRgb;
           tintR += rgb[0] * localStrain;
           tintG += rgb[1] * localStrain;
           tintB += rgb[2] * localStrain;
@@ -1115,7 +1422,7 @@ function initObservatory() {
       rgb:
         tintWeight > 0.01
           ? [Math.round(tintR / tintWeight), Math.round(tintG / tintWeight), Math.round(tintB / tintWeight)]
-          : [230, 205, 150]
+          : theme.gridDefaultRgb
     };
   }
 
@@ -1140,6 +1447,7 @@ function initObservatory() {
     const eclipsed = state.stars.filter((s) => s.eclipsed).length;
     const revealed = state.stars.length - eclipsed;
 
+    updateUmweltPanel();
     dom.eclipsedCount.textContent = String(eclipsed);
     dom.revealedCount.textContent = String(revealed);
     dom.warpReadout.textContent = `${Math.round(state.meanWarp * 100)}%`;
@@ -1167,6 +1475,8 @@ function initObservatory() {
       const star = state.stars.find((s) => s.id === btn.dataset.starId);
       if (!star) continue;
       btn.dataset.state = star.eclipsed ? "eclipsed" : "revealed";
+      btn.dataset.lens = star.lens;
+      btn.dataset.umwelt = starInUmwelt(star, state.observerFilter) ? "in" : "out";
       btn.setAttribute("aria-current", star.id === state.selectedStarId ? "true" : "false");
     }
 
@@ -1178,15 +1488,40 @@ function initObservatory() {
     if (activeStar) {
       const lensInfo = LENS_META[activeStar.lens] || LENS_META.agency;
       dom.evidenceStatus.dataset.state = activeStar.eclipsed ? "eclipsed" : "revealed";
+      const isAgencyEmpirical = activeStar.lens === "agency";
       dom.evidenceStatus.textContent = activeStar.eclipsed
-        ? "ECLIPSED STAR · PEEK OR DEFLATE WELL"
-        : "REVEALED PRIMARY STAR · z = 0.15";
-      dom.evidenceLens.textContent = lensInfo.tag;
+        ? "ECLIPSED NODE · PEEK OR DEFLATE WELL"
+        : isAgencyEmpirical
+          ? "REVEALED PRIMARY STAR · z = 0.15"
+          : `SCENARIO NODE · GROUNDED IN ${String(activeStar.evidence.org || "BRIEF").toUpperCase()} · z = 0.15`;
+      dom.evidenceLens.dataset.lens = activeStar.lens;
+      dom.evidenceLens.textContent = starInUmwelt(activeStar, state.observerFilter)
+        ? lensInfo.tag
+        : `${lensInfo.tag} · OUTSIDE ${FILTER_LABELS[state.observerFilter].toUpperCase()} UMWELT`;
       dom.evidenceTitle.textContent = activeStar.label;
       dom.evidenceQuote.textContent = `“${activeStar.evidence.quote}”`;
       dom.evidenceAttribution.textContent = activeStar.evidence.attribution;
       dom.evidenceLink.href = activeStar.evidence.url;
       dom.evidenceLink.textContent = `${activeStar.evidence.org} ↗`;
+
+      if (dom.evidenceReceipts) {
+        const receipts = collectCaseReceipts(state.caseObj, activeStar);
+        dom.evidenceReceipts.textContent = "";
+        const lbl = document.createElement("span");
+        lbl.className = "receipts-label";
+        lbl.textContent = "Receipts:";
+        dom.evidenceReceipts.appendChild(lbl);
+        for (const r of receipts) {
+          const a = document.createElement("a");
+          a.className = "receipt-chip";
+          a.href = r.url;
+          a.target = "_blank";
+          a.rel = "noreferrer";
+          a.dataset.active = r.active ? "true" : "false";
+          a.textContent = `${r.org} ↗`;
+          dom.evidenceReceipts.appendChild(a);
+        }
+      }
     }
   }
 
@@ -1217,6 +1552,7 @@ function initObservatory() {
           duration: 0.44
         });
       }
+      state.lastCollapsedId = well.id;
       if (!silent) audio.playDeflate();
 
       // Auto-select the closest newly revealed star under this well so the user immediately reads its evidence
@@ -1236,6 +1572,12 @@ function initObservatory() {
       audio.playRestore();
     }
 
+    if (state.wells.every((w) => w.targetInflation <= 0.5)) {
+      setFeedGravity(0);
+    } else if (next === 1 && state.feedGravity < 0.2) {
+      setFeedGravity(1);
+    }
+
     syncActionButtons();
     updateKinematics(0.001);
     syncEditorialStrip(false);
@@ -1248,55 +1590,62 @@ function initObservatory() {
     for (let i = 0; i < state.wells.length; i += 1) {
       toggleWell(state.wells[i], { forceTarget: next, silent: i > 0 });
     }
-    if (next === 1 && state.feedGravity < 0.2) {
-      state.feedGravity = 1.0;
-      dom.gravitySlider.value = "100";
-      dom.gravityReadout.textContent = "100%";
-    }
+    if (next === 0) setFeedGravity(0);
+    else if (state.feedGravity < 0.2) setFeedGravity(1);
     syncActionButtons();
     syncEditorialStrip(false);
     ensureLoopRunning();
   }
 
-  /* ─── 60fps Celestial Lithograph Renderer ─── */
+  /* ─── 60fps Dual-Palette Celestial Broadsheet & Observatory Renderer ─── */
   function renderFrame() {
     const { width: W, height: H, dpr } = state;
+    const theme = getTheme();
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    // 1. Warm Nocturnal Obsidian Celestial Lithograph Backdrop
+    // 1. Archival Rag-Paper Broadsheet (#f3efe4) or Nocturnal Observatory Backdrop
     const bgGrad = ctx.createRadialGradient(W * 0.5, H * 0.46, 20, W * 0.5, H * 0.5, Math.max(W, H) * 0.72);
-    bgGrad.addColorStop(0, "#151410");
-    bgGrad.addColorStop(0.58, "#0d0d0b");
-    bgGrad.addColorStop(1, "#090908");
+    bgGrad.addColorStop(0, theme.bgCenter);
+    bgGrad.addColorStop(0.62, theme.bgMid);
+    bgGrad.addColorStop(1, theme.bgEdge);
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, W, H);
 
+    // Subtle engraved plate border rule on archival paper
+    if (theme.isPaper) {
+      ctx.save();
+      ctx.strokeStyle = theme.frameRule;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(8.5, 8.5, W - 17, H - 34);
+      ctx.restore();
+    }
+
     // 2. Deep Background Dust Starfield (z = 0.04) & Astrolabe Meridian Rings (z = 0.08)
-    drawBackgroundCosmos(W, H);
+    drawBackgroundCosmos(W, H, theme);
 
     // 3. Real-Time Warped Spacetime Lensing Grid
-    drawSpacetimeLensingGrid(W, H);
+    drawSpacetimeLensingGrid(W, H, theme);
 
-    // 4. Champagne-Gold Invariant Triangulation Sightlines between Revealed Primary Stars
-    drawTriangulationSightlines(W, H);
+    // 4. Antique-Gold Invariant Triangulation Sightlines between Revealed Primary Stars
+    drawTriangulationSightlines(W, H, theme);
 
     // 5. Deep Invariant Primary-Source Fixed Stars (z = 0.15)
-    drawPrimaryFixedStars(W, H);
+    drawPrimaryFixedStars(W, H, theme);
 
     // 6. Foreground Eclipsing Narrative Gravity Wells (z = 1.0) & Einstein Lensing Rings
-    drawGravityWells(W, H);
+    drawGravityWells(W, H, theme);
 
     // 7. Implosion Shockwave Rings
-    drawShockwaves();
+    drawShockwaves(theme);
 
-    // 8. Zero-Overlap Algorithmic Label Placement Pass (Revealed Stars + Deflated Provenance Cores)
-    drawCollisionFreeLabels(W, H);
+    // 8. Zero-Overlap Sightline-Clear Label Placement Pass (Opaque Pill Scrims)
+    drawCollisionFreeLabels(W, H, theme);
 
     // 9. Live Bottom-Edge Azimuth Parallax Compass (DM Mono)
-    drawAzimuthCompass(W, H);
+    drawAzimuthCompass(W, H, theme);
   }
 
-  function drawBackgroundCosmos(W, H) {
+  function drawBackgroundCosmos(W, H, theme) {
     const { maxShiftX, maxShiftY } = computeFieldShift();
 
     // Subtle astrolabe celestial circles (z = 0.08)
@@ -1306,12 +1655,13 @@ function initObservatory() {
     const rInner = rOuter * 0.58;
 
     ctx.save();
-    ctx.strokeStyle = "rgba(230, 205, 150, 0.055)";
+    ctx.strokeStyle = theme.meridianStroke;
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.arc(cx, cy, rOuter, 0, Math.PI * 2);
     ctx.stroke();
 
+    ctx.strokeStyle = theme.meridianInnerStroke;
     ctx.setLineDash([2, 6]);
     ctx.beginPath();
     ctx.arc(cx, cy, rInner, 0, Math.PI * 2);
@@ -1319,7 +1669,7 @@ function initObservatory() {
     ctx.setLineDash([]);
 
     // Fine equatorial degree ticks on outer meridian
-    ctx.strokeStyle = "rgba(230, 205, 150, 0.11)";
+    ctx.strokeStyle = theme.meridianTick;
     for (let deg = 0; deg < 360; deg += 15) {
       const a = (deg * Math.PI) / 180;
       const tick = deg % 90 === 0 ? 9 : deg % 45 === 0 ? 5 : 2.5;
@@ -1332,26 +1682,29 @@ function initObservatory() {
     // Background distant star dust (z = 0.04)
     const shiftX = state.px * maxShiftX * 0.04;
     const shiftY = state.py * maxShiftY * 0.04;
+    const [wr, wg, wb] = theme.dustWarm;
+    const [cr, cg, cb] = theme.dustCool;
     for (const d of state.dustStars) {
       const x = d.nx * W + shiftX;
       const y = d.ny * H + shiftY;
-      if (y > H - 34) continue;
+      if (y > H - 30) continue;
       const shimmer = state.reducedMotion ? 1 : 0.85 + 0.15 * Math.sin(state.time * 0.9 + d.phase);
+      const a = d.alpha * shimmer * theme.dustAlphaScale;
       ctx.fillStyle = d.warm
-        ? `rgba(230, 205, 150, ${(d.alpha * shimmer).toFixed(3)})`
-        : `rgba(236, 232, 223, ${(d.alpha * shimmer).toFixed(3)})`;
+        ? `rgba(${wr}, ${wg}, ${wb}, ${a.toFixed(3)})`
+        : `rgba(${cr}, ${cg}, ${cb}, ${a.toFixed(3)})`;
       ctx.beginPath();
-      ctx.arc(x, y, d.r, 0, Math.PI * 2);
+      ctx.arc(x, y, theme.isPaper ? Math.max(0.55, d.r * 0.88) : d.r, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.restore();
   }
 
-  function drawSpacetimeLensingGrid(W, H) {
+  function drawSpacetimeLensingGrid(W, H, theme) {
     const isNarrow = W < 640;
     const spacing = isNarrow ? 44 : 56;
     const step = isNarrow ? 15 : 16;
-    const gridBottom = H - 32;
+    const gridBottom = H - 28;
 
     const cols = Math.ceil(W / spacing) + 2;
     const rows = Math.ceil(gridBottom / spacing) + 2;
@@ -1367,21 +1720,21 @@ function initObservatory() {
     const strokeLensedLine = (x0, y0, x1, y1, isMajor) => {
       const totalDist = Math.hypot(x1 - x0, y1 - y0);
       const segments = Math.max(8, Math.ceil(totalDist / step));
-      let prev = displaceGridPoint(x0, y0);
+      let prev = displaceGridPoint(x0, y0, theme);
 
       for (let i = 1; i <= segments; i += 1) {
         const t = i / segments;
-        const curr = displaceGridPoint(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t);
+        const curr = displaceGridPoint(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, theme);
         const segStrain = Math.max(prev.strain, curr.strain);
 
         if (segStrain > 0.08) {
-          const a = (isMajor ? 0.12 : 0.08) + segStrain * 0.34;
+          const a = (isMajor ? theme.gridStrainBase : theme.gridStrainBase * 0.72) + segStrain * theme.gridStrainGain;
           const [r, g, b] = curr.rgb;
-          ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${a.toFixed(3)})`;
-          ctx.lineWidth = isMajor ? 1.15 : 0.85;
+          ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${Math.min(0.86, a).toFixed(3)})`;
+          ctx.lineWidth = isMajor ? 1.2 : 0.9;
         } else {
-          ctx.strokeStyle = isMajor ? "rgba(230, 205, 150, 0.115)" : "rgba(236, 232, 223, 0.068)";
-          ctx.lineWidth = isMajor ? 0.9 : 0.65;
+          ctx.strokeStyle = isMajor ? theme.gridMajor : theme.gridMinor;
+          ctx.lineWidth = isMajor ? 0.95 : 0.65;
         }
 
         ctx.beginPath();
@@ -1407,10 +1760,11 @@ function initObservatory() {
     ctx.restore();
   }
 
-  function drawTriangulationSightlines(W, H) {
+  function drawTriangulationSightlines(W, H, theme) {
     const revealed = state.stars.filter((s) => !s.eclipsed);
     state.triangulationLinks = 0;
-    if (revealed.length < 2) return;
+    state.sightEdges = [];
+    if (state.observerFilter !== "triangulate" || revealed.length < 2) return;
 
     // Build clean non-hairball triangulation graph: each revealed star connects to up to 2 nearest revealed stars
     const edgeMap = new Map();
@@ -1418,7 +1772,7 @@ function initObservatory() {
       const a = revealed[i];
       const neighbors = revealed
         .filter((b) => b.id !== a.id)
-        .map((b) => ({ star: b, dist: Math.hypot(b.x - a.x, b.y - a.y) }))
+        .map((b) => ({ star: b, dist: Math.hypot(b.x - a.x, b.y - a.y) * (b.lens === a.lens ? 2.2 : 1) }))
         .sort((u, v) => u.dist - v.dist)
         .slice(0, revealed.length >= 4 ? 2 : 1);
 
@@ -1431,25 +1785,28 @@ function initObservatory() {
     }
 
     const edges = [...edgeMap.values()];
+    state.sightEdges = edges.map(([a, b]) => [a.x, a.y, b.x, b.y]);
     state.triangulationLinks = edges.length;
     const completeness = revealed.length / state.stars.length;
-    const baseAlpha = 0.22 + completeness * 0.44;
+    const baseAlpha = theme.sightAlphaMin + completeness * theme.sightAlphaGain;
+    const [gr, gg, gb] = theme.sightGlow;
+    const [lr, lg, lb] = theme.sightLine;
 
     ctx.save();
     for (const [a, b] of edges) {
-      // Soft champagne-gold glow when sky clears
+      // Subtle engraved antique-gold shoulder stroke when sky clears (zero neon bloom)
       if (completeness >= 0.65) {
-        ctx.strokeStyle = `rgba(230, 205, 150, ${(baseAlpha * 0.28).toFixed(3)})`;
-        ctx.lineWidth = 3.2;
+        ctx.strokeStyle = `rgba(${gr}, ${gg}, ${gb}, ${(baseAlpha * theme.sightGlowScale).toFixed(3)})`;
+        ctx.lineWidth = theme.isPaper ? 2.8 : 3.2;
         ctx.beginPath();
         ctx.moveTo(a.x, a.y);
         ctx.lineTo(b.x, b.y);
         ctx.stroke();
       }
 
-      // Crisp lithograph champagne-gold sightline
-      ctx.strokeStyle = `rgba(230, 205, 150, ${baseAlpha.toFixed(3)})`;
-      ctx.lineWidth = 1.05;
+      // Crisp lithograph antique-gold sightline
+      ctx.strokeStyle = `rgba(${lr}, ${lg}, ${lb}, ${Math.min(0.95, baseAlpha).toFixed(3)})`;
+      ctx.lineWidth = theme.sightWidth;
       ctx.beginPath();
       ctx.moveTo(a.x, a.y);
       ctx.lineTo(b.x, b.y);
@@ -1458,41 +1815,48 @@ function initObservatory() {
       // Delicate surveyor midpoint diamond tick
       const mx = (a.x + b.x) * 0.5;
       const my = (a.y + b.y) * 0.5;
-      ctx.fillStyle = `rgba(230, 205, 150, ${(baseAlpha * 0.9).toFixed(3)})`;
+      ctx.fillStyle = `rgba(${lr}, ${lg}, ${lb}, ${Math.min(0.98, baseAlpha * 0.96).toFixed(3)})`;
       ctx.beginPath();
-      ctx.moveTo(mx, my - 2.3);
-      ctx.lineTo(mx + 2.3, my);
-      ctx.lineTo(mx, my + 2.3);
-      ctx.lineTo(mx - 2.3, my);
+      ctx.moveTo(mx, my - 2.6);
+      ctx.lineTo(mx + 2.6, my);
+      ctx.lineTo(mx, my + 2.6);
+      ctx.lineTo(mx - 2.6, my);
       ctx.closePath();
       ctx.fill();
     }
     ctx.restore();
   }
 
-  function drawPrimaryFixedStars() {
+  function drawPrimaryFixedStars(W, H, theme) {
+    const [sr, sg, sb] = theme.starSpike;
+    const [dr, dg, db] = theme.starDiagSpike;
+    const [cr, cg, cb] = theme.starCore;
+    const [gpR, gpG, gpB] = theme.einsteinGhostPrimary;
+    const [gsR, gsG, gsB] = theme.einsteinGhostSecondary;
+
     ctx.save();
     for (const s of state.stars) {
-      const lensColor = (LENS_META[s.lens] || LENS_META.agency).color;
-      const visibility = clamp(1 - s.eclipseFactor * 0.84, 0.14, 1);
+      const lensRingColor = theme.lensRing[s.lens] || theme.lensRing.agency;
+      let visibility = clamp(1 - s.eclipseFactor * 0.84, 0.14, 1);
+      if (!starInUmwelt(s, state.observerFilter)) visibility *= 0.24;
       const isSelected = s.id === state.selectedStarId;
       const isHovered = s.id === state.hoverStarId;
 
-      // When eclipsed behind an active well, project curved Einstein-arc lensed ghosts onto the well's Einstein ring!
+      // When eclipsed behind an active well, project curved Einstein-arc lensed ghosts onto the well's Einstein ring
       if (s.eclipseFactor > 0.22 && s.eclipsedBy && s.eclipsedBy.inflation > 0.3 && state.feedGravity > 0.15) {
         const w = s.eclipsedBy;
         const ang = Math.atan2(s.y - w.y, s.x - w.x);
         const arcSpan = 0.3 + s.eclipseFactor * 0.38;
         const ringR = w.currentR * 0.94;
-        ctx.strokeStyle = `rgba(250, 246, 236, ${(0.3 + s.eclipseFactor * 0.44).toFixed(3)})`;
-        ctx.lineWidth = 1.9;
+        ctx.strokeStyle = `rgba(${gpR}, ${gpG}, ${gpB}, ${(0.34 + s.eclipseFactor * 0.44).toFixed(3)})`;
+        ctx.lineWidth = 2.0;
         ctx.beginPath();
         ctx.arc(w.x, w.y, ringR, ang - arcSpan * 0.5, ang + arcSpan * 0.5);
         ctx.stroke();
 
-        // Opposite counter-image arc (authentic gravitational lensing double image!)
-        ctx.strokeStyle = `rgba(230, 205, 150, ${(0.18 + s.eclipseFactor * 0.28).toFixed(3)})`;
-        ctx.lineWidth = 1.25;
+        // Opposite counter-image arc (authentic gravitational lensing double image)
+        ctx.strokeStyle = `rgba(${gsR}, ${gsG}, ${gsB}, ${(0.24 + s.eclipseFactor * 0.32).toFixed(3)})`;
+        ctx.lineWidth = 1.3;
         ctx.beginPath();
         ctx.arc(w.x, w.y, ringR * 0.87, ang + Math.PI - arcSpan * 0.38, ang + Math.PI + arcSpan * 0.38);
         ctx.stroke();
@@ -1500,23 +1864,26 @@ function initObservatory() {
 
       const sx = s.apparentX;
       const sy = s.apparentY;
-      const coreR = (3.0 + s.magnitude * 2.1) * (isSelected ? 1.2 : 1);
-      const spikeLen = (10 + s.magnitude * 9) * visibility * (isSelected || isHovered ? 1.28 : 1);
+      const coreR = (3.1 + s.magnitude * 2.1) * (isSelected ? 1.2 : 1);
+      const spikeLen = (10 + s.magnitude * 8.5) * visibility * (isSelected || isHovered ? 1.25 : 1);
 
-      // Soft warm starlight corona
-      const glowR = coreR * 5.2;
+      // Subtle paper clearance halo (archival) or nocturnal corona (night) — zero neon bloom
+      const glowR = coreR * (theme.isPaper ? 3.8 : 4.8);
       const halo = ctx.createRadialGradient(sx, sy, 0.5, sx, sy, glowR);
-      halo.addColorStop(0, `rgba(236, 232, 223, ${(0.52 * visibility).toFixed(3)})`);
-      halo.addColorStop(0.35, `rgba(230, 205, 150, ${(0.22 * visibility).toFixed(3)})`);
-      halo.addColorStop(1, "rgba(230, 205, 150, 0)");
+      halo.addColorStop(0, theme.starHaloClear);
+      halo.addColorStop(0.45, theme.starHaloMid);
+      halo.addColorStop(1, theme.starHaloRim);
+      ctx.save();
+      ctx.globalAlpha = visibility;
       ctx.fillStyle = halo;
       ctx.beginPath();
       ctx.arc(sx, sy, glowR, 0, Math.PI * 2);
       ctx.fill();
+      ctx.restore();
 
       // Copperplate 4-point astronomical diffraction spikes
-      ctx.strokeStyle = `rgba(236, 232, 223, ${(0.76 * visibility).toFixed(3)})`;
-      ctx.lineWidth = 1;
+      ctx.strokeStyle = `rgba(${sr}, ${sg}, ${sb}, ${(0.84 * visibility).toFixed(3)})`;
+      ctx.lineWidth = theme.isPaper ? 1.15 : 1.0;
       ctx.beginPath();
       ctx.moveTo(sx - spikeLen, sy);
       ctx.lineTo(sx + spikeLen, sy);
@@ -1525,9 +1892,9 @@ function initObservatory() {
       ctx.stroke();
 
       // Secondary delicate 45-degree micro-spikes
-      const diag = spikeLen * 0.42;
-      ctx.strokeStyle = `rgba(230, 205, 150, ${(0.46 * visibility).toFixed(3)})`;
-      ctx.lineWidth = 0.75;
+      const diag = spikeLen * 0.44;
+      ctx.strokeStyle = `rgba(${dr}, ${dg}, ${db}, ${(0.62 * visibility).toFixed(3)})`;
+      ctx.lineWidth = 0.85;
       ctx.beginPath();
       ctx.moveTo(sx - diag, sy - diag);
       ctx.lineTo(sx + diag, sy + diag);
@@ -1535,26 +1902,34 @@ function initObservatory() {
       ctx.lineTo(sx - diag, sy + diag);
       ctx.stroke();
 
-      // Lens-tinted concentric magnitude ring
-      ctx.strokeStyle = lensColor;
-      ctx.globalAlpha = 0.65 * visibility;
-      ctx.lineWidth = 1;
+      // Lens-coded concentric magnitude ring (Prussian Agency / Verdigris Field / Gold Ground)
+      ctx.strokeStyle = lensRingColor;
+      ctx.globalAlpha = Math.min(1, 0.96 * visibility);
+      ctx.lineWidth = theme.isPaper ? 2.2 : 2.0;
       ctx.beginPath();
-      ctx.arc(sx, sy, coreR + 3.2, 0, Math.PI * 2);
+      ctx.arc(sx, sy, coreR + 3.4, 0, Math.PI * 2);
       ctx.stroke();
       ctx.globalAlpha = 1;
 
-      // Crisp ivory star nucleus
-      ctx.fillStyle = `rgba(255, 252, 244, ${(0.95 * visibility).toFixed(3)})`;
+      // Crisp engraved Prussian (paper) or ivory (night) star nucleus
+      ctx.fillStyle = `rgba(${cr}, ${cg}, ${cb}, ${(0.96 * visibility).toFixed(3)})`;
       ctx.beginPath();
       ctx.arc(sx, sy, coreR, 0, Math.PI * 2);
       ctx.fill();
 
-      // Brass/gold observatory target reticle on selected or hovered star
+      // Classic Uranometria copperplate pinpoint glint at center of Prussian star
+      if (theme.starPinpoint && visibility > 0.35) {
+        ctx.fillStyle = theme.starPinpoint;
+        ctx.beginPath();
+        ctx.arc(sx, sy, Math.max(1.1, coreR * 0.32), 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Antique-gold observatory target reticle on selected or hovered star
       if ((isSelected || isHovered) && !s.eclipsed) {
-        const retR = coreR + 11;
-        ctx.strokeStyle = isSelected ? "rgba(230, 205, 150, 0.9)" : "rgba(236, 232, 223, 0.52)";
-        ctx.lineWidth = 1;
+        const retR = coreR + 10.5;
+        ctx.strokeStyle = isSelected ? theme.starReticleSelected : theme.starReticleHover;
+        ctx.lineWidth = isSelected ? 1.25 : 1;
         ctx.setLineDash([3, 3]);
         ctx.beginPath();
         ctx.arc(sx, sy, retR, 0, Math.PI * 2);
@@ -1565,76 +1940,87 @@ function initObservatory() {
     ctx.restore();
   }
 
-  function drawGravityWells(W) {
+  function drawGravityWells(W, H, theme) {
     const isNarrow = W < 640;
     ctx.save();
 
     for (const w of state.wells) {
-      const pal = WELL_PALETTES[w.palette] || WELL_PALETTES.vermilion;
+      const pal = theme.wells[w.palette] || theme.wells.vermilion;
       const isHovered = w.id === state.hoverWellId;
       const pulse = state.reducedMotion ? 0 : Math.sin(state.time * 1.9 + w.phaseOffset);
-      const r = w.currentR * (1 + pulse * 0.016 * w.inflation * state.feedGravity);
+      const r = w.currentR * (1 + pulse * 0.015 * w.inflation * state.feedGravity);
       const g = 0.25 + 0.75 * state.feedGravity;
+      const [fcR, fcG, fcB] = pal.fillCenter;
+      const [fmR, fmG, fmB] = pal.fillMid;
 
       if (w.inflation > 0.28) {
         // ─── INFLATED FOREGROUND GRAVITY WELL ───
-        // 1. Outer refractive violet-amber dispersion corona
-        const outerGrad = ctx.createRadialGradient(w.x, w.y, r * 0.65, w.x, w.y, r * 1.32);
-        outerGrad.addColorStop(0, `rgba(${pal.primaryRgb.join(",")}, ${(0.22 * w.inflation * g).toFixed(3)})`);
-        outerGrad.addColorStop(0.65, `rgba(192, 132, 252, ${(0.11 * w.inflation * g).toFixed(3)})`);
-        outerGrad.addColorStop(1, "rgba(12, 12, 10, 0)");
+        // 1. Subtle outer refractive engraving wash (zero neon bloom)
+        const outerGrad = ctx.createRadialGradient(w.x, w.y, r * 0.72, w.x, w.y, r * 1.28);
+        outerGrad.addColorStop(
+          0,
+          `rgba(${pal.ringRgb.join(",")}, ${((theme.isPaper ? 0.14 : 0.20) * w.inflation * g).toFixed(3)})`
+        );
+        outerGrad.addColorStop(
+          0.65,
+          `rgba(${pal.ringRgb.join(",")}, ${((theme.isPaper ? 0.05 : 0.08) * w.inflation * g).toFixed(3)})`
+        );
+        outerGrad.addColorStop(1, `rgba(${pal.ringRgb.join(",")}, 0)`);
         ctx.fillStyle = outerGrad;
         ctx.beginPath();
-        ctx.arc(w.x, w.y, r * 1.32, 0, Math.PI * 2);
+        ctx.arc(w.x, w.y, r * 1.28, 0, Math.PI * 2);
         ctx.fill();
 
-        // 2. Smoky translucent eclipsing interior (obscures primary stars behind it)
-        const bodyGrad = ctx.createRadialGradient(w.x - r * 0.16, w.y - r * 0.18, r * 0.1, w.x, w.y, r);
-        bodyGrad.addColorStop(0, `rgba(15, 11, 10, ${(0.84 * w.inflation * g).toFixed(3)})`);
-        bodyGrad.addColorStop(0.72, `rgba(22, 14, 13, ${(0.74 * w.inflation * g).toFixed(3)})`);
-        bodyGrad.addColorStop(1, `rgba(${pal.primaryRgb.join(",")}, ${(0.22 * w.inflation * g).toFixed(3)})`);
+        // 2. Eclipsing lens disc (archival blush vellum on paper; deep smoked interior on night)
+        const bodyGrad = ctx.createRadialGradient(w.x - r * 0.16, w.y - r * 0.18, r * 0.08, w.x, w.y, r);
+        const centerA = (theme.isPaper ? 0.94 : 0.88) * w.inflation * g;
+        const midA = (theme.isPaper ? 0.88 : 0.78) * w.inflation * g;
+        bodyGrad.addColorStop(0, `rgba(${fcR}, ${fcG}, ${fcB}, ${centerA.toFixed(3)})`);
+        bodyGrad.addColorStop(0.76, `rgba(${fmR}, ${fmG}, ${fmB}, ${midA.toFixed(3)})`);
+        bodyGrad.addColorStop(1, `rgba(${pal.ringRgb.join(",")}, ${((theme.isPaper ? 0.18 : 0.24) * w.inflation * g).toFixed(3)})`);
         ctx.fillStyle = bodyGrad;
         ctx.beginPath();
         ctx.arc(w.x, w.y, r, 0, Math.PI * 2);
         ctx.fill();
 
-        // 3. Concentric gravitational potential contours inside well
-        ctx.strokeStyle = `rgba(${pal.primaryRgb.join(",")}, ${(0.18 * w.inflation * g).toFixed(3)})`;
-        ctx.lineWidth = 0.8;
+        // 3. Concentric engraved gravitational potential contour inside well
+        ctx.strokeStyle = `rgba(${pal.ringRgb.join(",")}, ${((theme.isPaper ? 0.24 : 0.20) * w.inflation * g).toFixed(3)})`;
+        ctx.lineWidth = 0.85;
+        ctx.setLineDash(theme.isPaper ? [3, 4] : []);
         ctx.beginPath();
-        ctx.arc(w.x, w.y, r * 0.66, 0, Math.PI * 2);
+        ctx.arc(w.x, w.y, r * 0.76, 0, Math.PI * 2);
         ctx.stroke();
+        ctx.setLineDash([]);
 
-        // 4. Chromatic Refractive Einstein Lensing Rings (3 concentric rings + caustic arcs)
-        // Outer violet-amber chromatic ring
+        // 4. Concentric Einstein Lensing Rings + Caustic Arcs
         ctx.strokeStyle = pal.halo;
-        ctx.globalAlpha = 0.34 * w.inflation * g;
-        ctx.lineWidth = 1.0;
+        ctx.globalAlpha = (theme.isPaper ? 0.24 : 0.32) * w.inflation * g;
+        ctx.lineWidth = 0.95;
         ctx.beginPath();
-        ctx.arc(w.x, w.y, r * 1.08, 0, Math.PI * 2);
+        ctx.arc(w.x, w.y, r * 1.07, 0, Math.PI * 2);
         ctx.stroke();
 
-        // Main luminous Einstein ring
-        ctx.strokeStyle = pal.primary;
-        ctx.globalAlpha = (isHovered ? 0.96 : 0.78) * w.inflation * g;
-        ctx.lineWidth = isHovered ? 2.0 : 1.45;
+        // Main vermilion / plum / amber Einstein ring
+        ctx.strokeStyle = pal.ring;
+        ctx.globalAlpha = (isHovered ? 0.98 : theme.isPaper ? 0.90 : 0.82) * w.inflation * g;
+        ctx.lineWidth = isHovered ? 2.3 : theme.isPaper ? 1.85 : 1.5;
         ctx.beginPath();
         ctx.arc(w.x, w.y, r, 0, Math.PI * 2);
         ctx.stroke();
 
-        // Inner amber refractive caustic ring
+        // Inner antique-gold refractive caustic ring
         ctx.strokeStyle = pal.secondary;
-        ctx.globalAlpha = 0.48 * w.inflation * g;
-        ctx.lineWidth = 0.95;
+        ctx.globalAlpha = (theme.isPaper ? 0.56 : 0.48) * w.inflation * g;
+        ctx.lineWidth = 1.0;
         ctx.beginPath();
         ctx.arc(w.x, w.y, r * 0.91, 0, Math.PI * 2);
         ctx.stroke();
 
         // Rotating caustic arc highlights along Einstein ring
-        const rot = state.reducedMotion ? w.phaseOffset : state.time * 0.28 + w.phaseOffset;
-        ctx.strokeStyle = "#f4ddaa";
-        ctx.globalAlpha = 0.55 * w.inflation * g;
-        ctx.lineWidth = 1.8;
+        const rot = state.reducedMotion ? w.phaseOffset : state.time * 0.26 + w.phaseOffset;
+        ctx.strokeStyle = theme.isPaper ? pal.ink : theme.wellCaustic;
+        ctx.globalAlpha = (theme.isPaper ? 0.65 : 0.58) * w.inflation * g;
+        ctx.lineWidth = 1.9;
         ctx.beginPath();
         ctx.arc(w.x, w.y, r * 1.01, rot, rot + 0.72);
         ctx.stroke();
@@ -1644,18 +2030,18 @@ function initObservatory() {
 
         // Hover puncture crosshair ring
         if (isHovered) {
-          ctx.strokeStyle = "rgba(236, 232, 223, 0.75)";
-          ctx.globalAlpha = 0.85;
-          ctx.lineWidth = 1;
+          ctx.strokeStyle = theme.wellHoverRing;
+          ctx.globalAlpha = 0.88;
+          ctx.lineWidth = 1.1;
           ctx.setLineDash([4, 4]);
           ctx.beginPath();
-          ctx.arc(w.x, w.y, r + 9, 0, Math.PI * 2);
+          ctx.arc(w.x, w.y, r + 8, 0, Math.PI * 2);
           ctx.stroke();
           ctx.setLineDash([]);
         }
         ctx.globalAlpha = 1;
 
-        // 5. Crisp Lithograph Interior Typography (guaranteed inside circle diameter)
+        // 5. Crisp Broadsheet Interior Typography (>= 7.3:1 WCAG AAA contrast!)
         const textAlpha = smoothstep(0.38, 0.78, w.inflation);
         if (textAlpha > 0.05) {
           ctx.save();
@@ -1663,22 +2049,22 @@ function initObservatory() {
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
 
-          const maxTextW = r * 1.66;
+          const maxTextW = r * 1.64;
           const kickerText = w.shellId === "ai" ? "L4 · SYNTHETIC AI" : "L4 · VIRAL FEED";
           ctx.font = `500 ${isNarrow ? 7.5 : 8.5}px "DM Mono", monospace`;
-          ctx.fillStyle = pal.primary;
-          ctx.fillText(kickerText, w.x, w.y - (isNarrow ? 17 : 24), maxTextW);
+          ctx.fillStyle = pal.ink;
+          ctx.fillText(kickerText, w.x, w.y - (isNarrow ? 15 : 21), maxTextW);
 
           // Main well title (wrap gently to 2 lines if needed)
-          const titleFontSize = isNarrow ? 11 : 13.5;
+          const titleFontSize = isNarrow ? 10.5 : 13;
           ctx.font = `500 ${titleFontSize}px "Newsreader", Georgia, serif`;
-          ctx.fillStyle = "#ece8df";
+          ctx.fillStyle = theme.wellTitleText;
           const titleLines = wrapTwoLines(ctx, w.label, maxTextW);
           if (titleLines.length === 1) {
-            ctx.fillText(titleLines[0], w.x, w.y - 2, maxTextW);
+            ctx.fillText(titleLines[0], w.x, w.y - 1, maxTextW);
           } else {
-            ctx.fillText(titleLines[0], w.x, w.y - (isNarrow ? 5 : 7), maxTextW);
-            ctx.fillText(titleLines[1], w.x, w.y + (isNarrow ? 7 : 9), maxTextW);
+            ctx.fillText(titleLines[0], w.x, w.y - (isNarrow ? 5 : 6), maxTextW);
+            ctx.fillText(titleLines[1], w.x, w.y + (isNarrow ? 6 : 8), maxTextW);
           }
 
           // Subtle live eclipse + tap-to-deflate cue
@@ -1687,18 +2073,18 @@ function initObservatory() {
             : w.eclipsedStarCount > 0 && !isNarrow
               ? `${w.eclipsedStarCount} ECLIPSED · TAP TO DEFLATE`
               : "TAP TO DEFLATE";
-          ctx.font = `400 ${isNarrow ? 7.2 : 8.2}px "DM Mono", monospace`;
-          ctx.fillStyle = isHovered ? "#e6cd96" : "rgba(236, 232, 223, 0.62)";
-          ctx.fillText(cueText, w.x, w.y + (isNarrow ? 19 : 29), maxTextW);
+          ctx.font = `500 ${isNarrow ? 7.2 : 8.0}px "DM Mono", monospace`;
+          ctx.fillStyle = isHovered ? theme.wellCueHover : theme.wellCueText;
+          ctx.fillText(cueText, w.x, w.y + (isNarrow ? 17 : 25), maxTextW);
           ctx.restore();
         }
       } else {
         // ─── DEFLATED TINY HONEST PROVENANCE CORE (85% COLLAPSED) ───
         const coreR = Math.max(8, r);
 
-        ctx.strokeStyle = pal.primary;
-        ctx.globalAlpha = isHovered ? 0.95 : 0.62;
-        ctx.lineWidth = 1.1;
+        ctx.strokeStyle = theme.isPaper ? pal.ink : pal.ring;
+        ctx.globalAlpha = isHovered ? 0.98 : 0.78;
+        ctx.lineWidth = 1.2;
         ctx.setLineDash([2.5, 2.5]);
         ctx.beginPath();
         ctx.arc(w.x, w.y, coreR, 0, Math.PI * 2);
@@ -1706,20 +2092,20 @@ function initObservatory() {
         ctx.setLineDash([]);
 
         // Tiny collapsed interior speck
-        ctx.fillStyle = `rgba(${pal.primaryRgb.join(",")}, 0.22)`;
+        ctx.fillStyle = `rgba(${pal.ringRgb.join(",")}, ${theme.isPaper ? 0.16 : 0.24})`;
         ctx.beginPath();
         ctx.arc(w.x, w.y, coreR * 0.72, 0, Math.PI * 2);
         ctx.fill();
 
-        ctx.fillStyle = pal.primary;
-        ctx.globalAlpha = 0.9;
+        ctx.fillStyle = theme.isPaper ? pal.ink : pal.ring;
+        ctx.globalAlpha = 0.95;
         ctx.beginPath();
-        ctx.arc(w.x, w.y, 2.4, 0, Math.PI * 2);
+        ctx.arc(w.x, w.y, 2.5, 0, Math.PI * 2);
         ctx.fill();
 
         // Tiny cross tick indicating deflated source seed
-        ctx.strokeStyle = "rgba(236, 232, 223, 0.45)";
-        ctx.lineWidth = 0.75;
+        ctx.strokeStyle = theme.wellCrossTick;
+        ctx.lineWidth = 0.8;
         ctx.beginPath();
         ctx.moveTo(w.x - 5, w.y);
         ctx.lineTo(w.x + 5, w.y);
@@ -1733,25 +2119,26 @@ function initObservatory() {
     ctx.restore();
   }
 
-  function drawShockwaves() {
+  function drawShockwaves(theme) {
     if (!state.shockwaves.length) return;
+    const [sgR, sgG, sgB] = theme.shockwaveGold;
     ctx.save();
     for (const sw of state.shockwaves) {
       const t = clamp(sw.age / sw.duration, 0, 1);
       const ease = 1 - Math.pow(1 - t, 3);
       const r = sw.startR + (sw.endR - sw.startR) * ease;
       const alpha = (1 - t) * 0.78;
-      const pal = WELL_PALETTES[sw.palette] || WELL_PALETTES.vermilion;
+      const pal = theme.wells[sw.palette] || theme.wells.vermilion;
 
-      ctx.strokeStyle = `rgba(${pal.primaryRgb.join(",")}, ${alpha.toFixed(3)})`;
-      ctx.lineWidth = 1.6 * (1 - t * 0.6);
+      ctx.strokeStyle = `rgba(${pal.ringRgb.join(",")}, ${alpha.toFixed(3)})`;
+      ctx.lineWidth = 1.7 * (1 - t * 0.55);
       ctx.beginPath();
       ctx.arc(sw.x, sw.y, r, 0, Math.PI * 2);
       ctx.stroke();
 
-      // Secondary champagne-gold release halo
-      ctx.strokeStyle = `rgba(230, 205, 150, ${(alpha * 0.65).toFixed(3)})`;
-      ctx.lineWidth = 0.9;
+      // Secondary antique-gold release halo
+      ctx.strokeStyle = `rgba(${sgR}, ${sgG}, ${sgB}, ${(alpha * 0.68).toFixed(3)})`;
+      ctx.lineWidth = 1.0;
       ctx.beginPath();
       ctx.arc(sw.x, sw.y, r * 0.84, 0, Math.PI * 2);
       ctx.stroke();
@@ -1780,15 +2167,16 @@ function initObservatory() {
   }
 
   /**
-   * Algorithmic AABB collision-free label placement solver.
-   * Guarantees ZERO overlapping star labels or deflated provenance callouts
-   * across 1440px desktop and 390px mobile viewports.
+   * Algorithmic AABB collision-free & sightline-aware label placement solver.
+   * Guarantees ZERO overlapping star labels or deflated provenance callouts,
+   * routes labels away from constellation sightlines, and shields every label
+   * with a crisp opaque pill scrim (#f3efe4 in Archival / #12141a in Night).
    */
-  function drawCollisionFreeLabels(W, H) {
+  function drawCollisionFreeLabels(W, H, theme) {
     const isNarrow = W < 640;
-    const padX = 10;
-    const topSafeY = isNarrow ? 94 : 98;
-    const bottomSafeY = H - 38;
+    const padX = 12;
+    const topSafeY = isNarrow ? 88 : 66;
+    const bottomSafeY = H - 32;
 
     const obstacles = [];
     const placedLabels = [];
@@ -1796,7 +2184,7 @@ function initObservatory() {
     // Reserve inflated gravity well interiors, revealed star nuclei, and deflated core marks as obstacles
     for (const w of state.wells) {
       if (w.inflation > 0.32) {
-        const half = w.currentR * 0.84;
+        const half = w.currentR * 0.86;
         obstacles.push({ x: w.x - half, y: w.y - half, w: half * 2, h: half * 2 });
       } else {
         const corePad = Math.max(12, w.currentR + 4);
@@ -1815,7 +2203,7 @@ function initObservatory() {
       }
     }
 
-    const findNonOverlappingBox = (anchorX, anchorY, boxW, boxH, offsetR, preferDir = null) => {
+    const findNonOverlappingBox = (anchorX, anchorY, boxW, boxH, offsetR, preferDir = null, avoidSightlines = true) => {
       const baseCandidates = [
         { x: anchorX - boxW * 0.5, y: anchorY + offsetR, dx: 0, dy: 1 },
         { x: anchorX - boxW * 0.5, y: anchorY - offsetR - boxH, dx: 0, dy: -1 },
@@ -1831,38 +2219,56 @@ function initObservatory() {
         ? [...baseCandidates].sort((a, b) => (b.dx * preferDir.x + b.dy * preferDir.y) - (a.dx * preferDir.x + a.dy * preferDir.y))
         : baseCandidates;
 
-      // First pass: zero collision against both placed labels AND star/well obstacles
-      for (const c of candidates) {
-        const rect = {
-          x: clamp(c.x, padX, Math.max(padX, W - padX - boxW)),
-          y: clamp(c.y, topSafeY, Math.max(topSafeY, bottomSafeY - boxH)),
-          w: boxW,
-          h: boxH
-        };
-        const hitsLabel = placedLabels.some((p) => rectsOverlap(rect, p, 4));
-        const hitsObstacle = obstacles.some((o) => rectsOverlap(rect, o, 2));
-        if (!hitsLabel && !hitsObstacle) return rect;
-      }
+      const makeRect = (x, y) => ({
+        x: clamp(x, padX, Math.max(padX, W - padX - boxW)),
+        y: clamp(y, topSafeY, Math.max(topSafeY, bottomSafeY - boxH)),
+        w: boxW,
+        h: boxH
+      });
 
-      // Second pass: vertical & horizontal search avoiding placed labels and star nuclei
-      for (let step = 1; step <= 10; step += 1) {
-        const dy = step * 16;
-        for (const dir of [1, -1]) {
-          for (const dx of [0, 32, -32, 68, -68]) {
-            const rect = {
-              x: clamp(anchorX - boxW * 0.5 + dx, padX, Math.max(padX, W - padX - boxW)),
-              y: clamp(anchorY + dir * (offsetR + dy) - (dir < 0 ? boxH : 0), topSafeY, Math.max(topSafeY, bottomSafeY - boxH)),
-              w: boxW,
-              h: boxH
-            };
-            const hitsLabel = placedLabels.some((p) => rectsOverlap(rect, p, 4));
-            const hitsObstacle = obstacles.some((o) => rectsOverlap(rect, o, 1));
-            if (!hitsLabel && !hitsObstacle) return rect;
+      const isClear = (rect, checkSightline, obsPad = 2) => {
+        if (placedLabels.some((p) => rectsOverlap(rect, p, 4))) return false;
+        if (obstacles.some((o) => rectsOverlap(rect, o, obsPad))) return false;
+        if (checkSightline && labelHitsSightline(rect)) return false;
+        return true;
+      };
+
+      // Pass 1: Ideal radial spot with ZERO label, obstacle, AND sightline collision
+      if (avoidSightlines) {
+        for (const c of candidates) {
+          const rect = makeRect(c.x, c.y);
+          if (isClear(rect, true, 2)) return rect;
+        }
+        // Pass 2: Gentle nearby nudge that remains completely clear of sightlines
+        for (let step = 1; step <= 5; step += 1) {
+          const dy = step * 16;
+          for (const dir of [1, -1]) {
+            for (const dx of [0, 30, -30, 62, -62]) {
+              const rect = makeRect(anchorX - boxW * 0.5 + dx, anchorY + dir * (offsetR + dy) - (dir < 0 ? boxH : 0));
+              if (isClear(rect, true, 1)) return rect;
+            }
           }
         }
       }
 
-      // Third pass: strictly zero label-to-label collision anywhere in safe field
+      // Pass 3: Closest obstacle-free radial spot (opaque pill scrim shields text cleanly)
+      for (const c of candidates) {
+        const rect = makeRect(c.x, c.y);
+        if (isClear(rect, false, 2)) return rect;
+      }
+
+      // Pass 4: Wider obstacle-free search
+      for (let step = 1; step <= 10; step += 1) {
+        const dy = step * 16;
+        for (const dir of [1, -1]) {
+          for (const dx of [0, 32, -32, 68, -68]) {
+            const rect = makeRect(anchorX - boxW * 0.5 + dx, anchorY + dir * (offsetR + dy) - (dir < 0 ? boxH : 0));
+            if (isClear(rect, false, 1)) return rect;
+          }
+        }
+      }
+
+      // Pass 5: Strictly zero label-to-label collision anywhere in safe field
       for (let y = topSafeY; y <= bottomSafeY - boxH; y += boxH + 5) {
         for (const xTry of [
           clamp(anchorX - boxW * 0.5, padX, Math.max(padX, W - padX - boxW)),
@@ -1888,7 +2294,7 @@ function initObservatory() {
       });
 
     const starFont = isNarrow ? '500 10.5px "DM Sans", sans-serif' : '500 12px "DM Sans", sans-serif';
-    const metaFont = isNarrow ? '400 8px "DM Mono", monospace' : '400 8.5px "DM Mono", monospace';
+    const metaFont = isNarrow ? '500 8px "DM Mono", monospace' : '500 8.5px "DM Mono", monospace';
 
     for (const s of revealedStars) {
       const text = isNarrow ? s.shortLabel : s.label;
@@ -1900,59 +2306,62 @@ function initObservatory() {
       ctx.font = metaFont;
       const subW = ctx.measureText(lensInfo.short).width;
 
-      const boxW = Math.ceil(Math.max(textW, subW) + 12);
-      const boxH = isNarrow ? 24 : 28;
-      const rect = findNonOverlappingBox(s.apparentX, s.apparentY, boxW, boxH, isNarrow ? 13 : 16);
+      const boxW = Math.ceil(Math.max(textW, subW) + 16);
+      const boxH = isNarrow ? 26 : 30;
+      const rect = findNonOverlappingBox(s.apparentX, s.apparentY, boxW, boxH, isNarrow ? 14 : 17, null, true);
       if (!rect) continue;
 
       placedLabels.push(rect);
 
-      // Subtle hairline leader if nudged away from star
+      // Subtle hairline leader if nudged away from star (drawn BEFORE opaque pill scrim)
       const cx = rect.x + rect.w * 0.5;
       const cy = rect.y + rect.h * 0.5;
-      if (Math.hypot(cx - s.apparentX, cy - s.apparentY) > 26) {
-        ctx.strokeStyle = "rgba(230, 205, 150, 0.28)";
-        ctx.lineWidth = 0.75;
+      if (Math.hypot(cx - s.apparentX, cy - s.apparentY) > 25) {
+        ctx.strokeStyle = theme.labelLeader;
+        ctx.lineWidth = 0.85;
         ctx.beginPath();
         ctx.moveTo(s.apparentX, s.apparentY);
         ctx.lineTo(cx, rect.y + (cy > s.apparentY ? 0 : rect.h));
         ctx.stroke();
       }
 
-      // Soft nocturnal legibility veil (no SaaS pill border, pure subtle ink lift)
-      ctx.fillStyle = "rgba(12, 12, 10, 0.74)";
-      ctx.fillRect(rect.x, rect.y, rect.w, rect.h);
+      // Opaque rag-paper (#f3efe4) or dark-slate pill scrim so sightlines NEVER slash through label text
+      drawRoundedRect(ctx, rect.x, rect.y, rect.w, rect.h, 3);
+      ctx.fillStyle = theme.labelPillBg;
+      ctx.fill();
+      ctx.strokeStyle = isSelected ? theme.labelPillSelectedBorder : theme.labelPillBorder;
+      ctx.lineWidth = isSelected ? 1.25 : 0.85;
+      ctx.stroke();
 
-      // Selected hairline gold accent bar on left edge
+      // Selected hairline antique-gold accent bar on left edge
       if (isSelected) {
-        ctx.fillStyle = "#e6cd96";
-        ctx.fillRect(rect.x, rect.y + 3, 1.5, rect.h - 6);
+        ctx.fillStyle = theme.labelAccentSelected;
+        ctx.fillRect(rect.x + 1, rect.y + 3, 2.2, rect.h - 6);
       }
 
       ctx.textAlign = "left";
       ctx.textBaseline = "top";
       ctx.font = starFont;
-      ctx.fillStyle = isSelected ? "#e6cd96" : "#ece8df";
-      ctx.fillText(text, rect.x + 6, rect.y + 2);
+      ctx.fillStyle = isSelected ? theme.labelTitleSelected : theme.labelTitle;
+      ctx.fillText(text, rect.x + 8, rect.y + 3);
 
+      // High-contrast (>= 7.3:1 WCAG AAA) AGENCY / FIELD / GROUND sublabel at full opacity
       ctx.font = metaFont;
-      ctx.fillStyle = lensInfo.color;
-      ctx.globalAlpha = 0.82;
-      ctx.fillText(lensInfo.short, rect.x + 6, rect.y + (isNarrow ? 14 : 16));
-      ctx.globalAlpha = 1;
+      ctx.fillStyle = theme.lensText[s.lens] || theme.lensText.agency;
+      ctx.fillText(lensInfo.short, rect.x + 8, rect.y + (isNarrow ? 15 : 17.5));
     }
 
-    // 2. Place Deflated Provenance Core Labels ("Collapsed: 10 reposts → 1 unverified root")
+    // 2. Place Deflated Provenance Core Labels ("Collapsed: ...") with opaque pill scrims
     const deflatedWells = state.wells.filter((w) => w.inflation <= 0.28);
-    const colFont = isNarrow ? '400 8.5px "DM Mono", monospace' : '400 9.5px "DM Mono", monospace';
+    const colFont = isNarrow ? '500 8.5px "DM Mono", monospace' : '500 9.5px "DM Mono", monospace';
     ctx.font = colFont;
 
     for (const w of deflatedWells) {
-      const pal = WELL_PALETTES[w.palette] || WELL_PALETTES.vermilion;
+      const pal = theme.wells[w.palette] || theme.wells.vermilion;
       const label = isNarrow ? w.collapsedShort : w.collapsedText;
-      const textW = Math.min(ctx.measureText(label).width, W - 32);
-      const boxW = Math.ceil(textW + 10);
-      const boxH = isNarrow ? 15 : 17;
+      const textW = Math.min(ctx.measureText(label).width, W - 36);
+      const boxW = Math.ceil(textW + 14);
+      const boxH = isNarrow ? 18 : 20;
 
       // Prefer placing collapsed provenance tag opposite the nearest fixed star
       let nearestStar = null;
@@ -1972,27 +2381,33 @@ function initObservatory() {
         };
       }
 
-      const rect = findNonOverlappingBox(w.x, w.y, boxW, boxH, Math.max(15, w.currentR + 7), preferDir);
+      const rect = findNonOverlappingBox(w.x, w.y, boxW, boxH, Math.max(15, w.currentR + 8), preferDir, true);
       if (!rect) continue;
 
       placedLabels.push(rect);
 
+      // Leader hairline drawn BEFORE opaque pill scrim
       const cx = rect.x + rect.w * 0.5;
       const cy = rect.y + rect.h * 0.5;
-      ctx.strokeStyle = `rgba(${pal.primaryRgb.join(",")}, 0.42)`;
-      ctx.lineWidth = 0.75;
+      ctx.strokeStyle = `rgba(${pal.ringRgb.join(",")}, ${theme.isPaper ? 0.52 : 0.48})`;
+      ctx.lineWidth = 0.85;
       ctx.beginPath();
       ctx.moveTo(w.x, w.y);
       ctx.lineTo(cx, rect.y + (cy > w.y ? 0 : rect.h));
       ctx.stroke();
 
-      ctx.fillStyle = "rgba(12, 12, 10, 0.84)";
-      ctx.fillRect(rect.x, rect.y, rect.w, rect.h);
+      // Opaque rag-paper or dark-slate pill scrim + crisp tinted hairline border
+      drawRoundedRect(ctx, rect.x, rect.y, rect.w, rect.h, 3);
+      ctx.fillStyle = theme.collapsedPillBg;
+      ctx.fill();
+      ctx.strokeStyle = `rgba(${pal.ringRgb.join(",")}, ${theme.isPaper ? 0.48 : 0.46})`;
+      ctx.lineWidth = 0.9;
+      ctx.stroke();
 
       ctx.textAlign = "left";
       ctx.textBaseline = "middle";
-      ctx.fillStyle = `rgba(${pal.primaryRgb.join(",")}, 0.92)`;
-      ctx.fillText(label, rect.x + 5, rect.y + rect.h * 0.5, boxW - 8);
+      ctx.fillStyle = pal.ink;
+      ctx.fillText(label, rect.x + 7, rect.y + rect.h * 0.5 + 0.5, boxW - 12);
     }
 
     // 3. Collision-checked Plate Caption when >= 5 Primary Stars form the Invariant Constellation
@@ -2001,11 +2416,11 @@ function initObservatory() {
         ? "INVARIANT CONSTELLATION · WHAT HOLDS"
         : "INVARIANT TRIANGULATION CONSTELLATION · WHAT HOLDS";
       ctx.font = `500 ${isNarrow ? 8.5 : 9.5}px "DM Mono", monospace`;
-      const capW = Math.ceil(ctx.measureText(capText).width + 12);
-      const capH = 14;
+      const capW = Math.ceil(ctx.measureText(capText).width + 16);
+      const capH = 16;
       const capRect = {
         x: Math.round((W - capW) * 0.5),
-        y: H - 48,
+        y: H - 46,
         w: capW,
         h: capH
       };
@@ -2014,10 +2429,13 @@ function initObservatory() {
         obstacles.some((o) => rectsOverlap(capRect, o, 2));
       if (!hitsAny) {
         placedLabels.push(capRect);
+        drawRoundedRect(ctx, capRect.x, capRect.y, capRect.w, capRect.h, 3);
+        ctx.fillStyle = theme.captionPillBg;
+        ctx.fill();
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillStyle = "rgba(230, 205, 150, 0.56)";
-        ctx.fillText(capText, W * 0.5, capRect.y + capH * 0.5);
+        ctx.fillStyle = theme.captionText;
+        ctx.fillText(capText, W * 0.5, capRect.y + capH * 0.5 + 0.5);
       }
     }
 
@@ -2035,19 +2453,19 @@ function initObservatory() {
     state.lastLabelOverlaps = overlaps;
   }
 
-  function drawAzimuthCompass(W, H) {
-    const railH = 30;
+  function drawAzimuthCompass(W, H, theme) {
+    const railH = 26;
     const yTop = H - railH;
     const isNarrow = W < 640;
 
     ctx.save();
 
-    // Subtle dark glass footer band
-    ctx.fillStyle = "rgba(12, 12, 10, 0.84)";
+    // Crisp archival paper or dark glass footer band
+    ctx.fillStyle = theme.compassBg;
     ctx.fillRect(0, yTop, W, railH);
 
     // Fine top hairline
-    ctx.strokeStyle = "rgba(236, 232, 223, 0.14)";
+    ctx.strokeStyle = theme.compassRule;
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(0, yTop + 0.5);
@@ -2060,7 +2478,7 @@ function initObservatory() {
     const elSign = elDeg >= 0 ? "+" : "";
 
     // Sliding vernier scale along center of bottom rail
-    const scaleW = isNarrow ? Math.min(130, W * 0.34) : Math.min(340, W * 0.34);
+    const scaleW = isNarrow ? Math.min(126, W * 0.34) : Math.min(340, W * 0.34);
     const scaleLeft = W * 0.5 - scaleW * 0.5;
     const scaleRight = W * 0.5 + scaleW * 0.5;
 
@@ -2075,9 +2493,9 @@ function initObservatory() {
       const tx = W * 0.5 + deg * pxPerDeg + centerShift;
       if (tx < scaleLeft - 2 || tx > scaleRight + 2) continue;
       const isMajor = deg % 15 === 0;
-      const tickH = isMajor ? 8 : 4;
-      ctx.strokeStyle = deg === 0 ? "rgba(230, 205, 150, 0.72)" : "rgba(236, 232, 223, 0.24)";
-      ctx.lineWidth = isMajor ? 1 : 0.7;
+      const tickH = isMajor ? 7 : 3.5;
+      ctx.strokeStyle = deg === 0 ? theme.compassTickZero : theme.compassTick;
+      ctx.lineWidth = isMajor ? 1.1 : 0.75;
       ctx.beginPath();
       ctx.moveTo(tx, yTop + 1);
       ctx.lineTo(tx, yTop + 1 + tickH);
@@ -2085,29 +2503,29 @@ function initObservatory() {
     }
     ctx.restore();
 
-    // Fixed champagne-gold center index triangle
-    ctx.fillStyle = "#e6cd96";
+    // Fixed antique-gold center index triangle
+    ctx.fillStyle = theme.compassTriangle;
     ctx.beginPath();
-    ctx.moveTo(W * 0.5, yTop + 13);
-    ctx.lineTo(W * 0.5 - 3.5, yTop + 19);
-    ctx.lineTo(W * 0.5 + 3.5, yTop + 19);
+    ctx.moveTo(W * 0.5, yTop + 11);
+    ctx.lineTo(W * 0.5 - 3.5, yTop + 17);
+    ctx.lineTo(W * 0.5 + 3.5, yTop + 17);
     ctx.closePath();
     ctx.fill();
 
-    // Crisp DM Mono telemetry readouts
-    ctx.font = `400 ${isNarrow ? 9 : 10}px "DM Mono", monospace`;
+    // Crisp DM Mono telemetry readouts (>= 8:1 contrast)
+    ctx.font = `500 ${isNarrow ? 9 : 10}px "DM Mono", monospace`;
     ctx.textBaseline = "middle";
-    const midY = yTop + railH * 0.55;
+    const midY = yTop + railH * 0.56;
 
     ctx.textAlign = "left";
-    ctx.fillStyle = "rgba(236, 232, 223, 0.76)";
+    ctx.fillStyle = theme.compassLeftText;
     const leftText = isNarrow
       ? `AZ ${azSign}${azDeg.toFixed(1)}°`
       : `AZIMUTH ${azSign}${azDeg.toFixed(1)}°  ·  ELEV ${elSign}${elDeg.toFixed(1)}°`;
     ctx.fillText(leftText, isNarrow ? 12 : 24, midY);
 
     ctx.textAlign = "right";
-    ctx.fillStyle = "rgba(230, 205, 150, 0.72)";
+    ctx.fillStyle = theme.compassRightText;
     const rightText = isNarrow
       ? "z 0.15 / 1.00"
       : "PARALLAX PLANES  z=0.15 STARS  /  z=1.00 WELLS";
@@ -2390,6 +2808,9 @@ function initObservatory() {
       caseId: state.caseId,
       caseTitle: state.caseObj.title,
       feedGravity: Number(state.feedGravity.toFixed(3)),
+      observerFilter: state.observerFilter,
+      plate: state.plate,
+      sightlineEdges: state.sightEdges.length,
       parallax: {
         x: Number(state.px.toFixed(3)),
         y: Number(state.py.toFixed(3)),
@@ -2420,6 +2841,7 @@ function initObservatory() {
       w.targetInflation = 0;
       w.inflation = 0;
     }
+    setFeedGravity(0);
     state.dragOffsetX = 0.42;
     state.dragOffsetY = -0.24;
     state.hoverOffsetX = 0;
@@ -2445,16 +2867,104 @@ function initObservatory() {
     return getMetrics();
   }
 
+  function setFeedGravity(v) {
+    state.feedGravity = clamp(v, 0, 1);
+    dom.gravitySlider.value = String(Math.round(state.feedGravity * 100));
+    dom.gravityReadout.textContent = `${Math.round(state.feedGravity * 100)}%`;
+  }
+
+  function labelHitsSightline(r) {
+    for (const [x1, y1, x2, y2] of state.sightEdges) {
+      for (let i = 0; i <= 24; i += 1) {
+        const x = x1 + ((x2 - x1) * i) / 24;
+        const y = y1 + ((y2 - y1) * i) / 24;
+        if (x > r.x - 5 && x < r.x + r.w + 5 && y > r.y - 5 && y < r.y + r.h + 5) return true;
+      }
+    }
+    return false;
+  }
+
+  function appendBlindSpotPair(container, label, body) {
+    const strong = document.createElement("strong");
+    strong.textContent = label;
+    container.appendChild(strong);
+    container.appendChild(document.createTextNode(` ${body}`));
+  }
+
+  function updateUmweltPanel() {
+    const f = state.observerFilter;
+    for (const b of document.querySelectorAll(".obs-filter-btn")) {
+      b.setAttribute("aria-pressed", String(b.dataset.filter === f));
+    }
+    if (dom.umweltStatus) {
+      dom.umweltStatus.textContent = "";
+      if (f === "agency") {
+        appendBlindSpotPair(dom.umweltStatus, "Agency L3 blind spot:", `Diplomatic sitreps omit ${FALLBACK_BLIND.agency}`);
+      } else if (f === "field") {
+        appendBlindSpotPair(dom.umweltStatus, "Field L1 blind spot:", `Spots the broken link first, but lacks ${FALLBACK_BLIND.local}`);
+      } else {
+        appendBlindSpotPair(dom.umweltStatus, "Agency L3 misses:", FALLBACK_BLIND.agency);
+        const sep = document.createElement("span");
+        sep.className = "umwelt-sep";
+        sep.setAttribute("aria-hidden", "true");
+        sep.textContent = "·";
+        dom.umweltStatus.appendChild(sep);
+        appendBlindSpotPair(dom.umweltStatus, "Field L1 misses:", FALLBACK_BLIND.local);
+      }
+    }
+    if (dom.collapseProof) {
+      const deflated = state.wells.filter((w) => w.targetInflation <= 0.5);
+      const w = deflated.find((x) => x.id === state.lastCollapsedId) || deflated[0];
+      dom.collapseProof.textContent = w ? `10 illustrative clones → 1 shallow root · ${w.collapsedShort || ""}` : "";
+    }
+  }
+
+  function applyPlate(nextPlate) {
+    state.plate = nextPlate === "night" ? "night" : "paper";
+    document.body.dataset.plate = state.plate;
+    if (dom.themeColorMeta) {
+      dom.themeColorMeta.setAttribute("content", state.plate === "paper" ? "#f3efe4" : "#0c0d10");
+    }
+    if (dom.plateToggle) {
+      dom.plateToggle.setAttribute("aria-pressed", String(state.plate === "paper"));
+      const nm = dom.plateToggle.querySelector(".plate-name");
+      if (nm) nm.textContent = state.plate === "paper" ? "Archival Chart" : "Night Observatory";
+    }
+    renderFrame();
+    return getMetrics();
+  }
+
+  document.addEventListener("click", (ev) => {
+    const btn = ev.target.closest ? ev.target.closest(".obs-filter-btn") : null;
+    if (!btn) return;
+    state.observerFilter = btn.dataset.filter;
+    syncEditorialStrip(false);
+    renderFrame();
+    ensureLoopRunning();
+  });
+
+  if (dom.plateToggle) {
+    dom.plateToggle.addEventListener("click", () => {
+      applyPlate(state.plate === "paper" ? "night" : "paper");
+    });
+  }
+
+  updateUmweltPanel();
+
   window.__dreamApi = {
     id: "v6-gravitational-parallax",
     selectCase(id) {
       return selectCase(id);
+    },
+    setPlate(plate) {
+      return applyPlate(plate);
     },
     setInteractiveDemoState,
     getMetrics
   };
 
   /* ─── Boot Observatory ─── */
+  applyPlate("paper");
   renderCaseTabs();
   resizeCanvas();
   selectCase(REFRACTION_CASES[0].id);

@@ -1838,14 +1838,16 @@ select:focus {
   z-index: 70;
   left: auto;
   top: auto;
-  right: max(14px, env(safe-area-inset-right));
-  bottom: max(14px, env(safe-area-inset-bottom));
-  /* Fixed buddy footprint — bubble is absolute so poke never reflows the seat. */
+  right: max(10px, env(safe-area-inset-right));
+  bottom: max(8px, env(safe-area-inset-bottom));
+  /* Compact discreet corner pet — stays clear of broadsheet text & receipts. */
   display: block;
-  width: 84px;
-  height: 84px;
+  width: 46px;
+  height: 46px;
   margin: 0;
   padding: 0;
+  opacity: 0.22;
+  transition: opacity 180ms ease;
   pointer-events: none;
   touch-action: none;
   user-select: none;
@@ -1853,6 +1855,15 @@ select:focus {
   --syn-gaze-x: 0;
   --syn-gaze-y: 0;
   overflow: visible;
+}
+.syn-companion:hover,
+.syn-companion:focus-within,
+.syn-companion.is-dragging,
+.syn-companion.is-coasting,
+.syn-companion.is-holding,
+.syn-companion.is-talking,
+.syn-companion[data-mood="voice"] {
+  opacity: 1;
 }
 .syn-companion > * { pointer-events: auto; }
 .syn-buddy {
@@ -1863,8 +1874,8 @@ select:focus {
   /* hit area ≥44px (better-accessibility hit-areas) */
   min-width: 44px;
   min-height: 44px;
-  width: 84px;
-  height: 84px;
+  width: 46px;
+  height: 46px;
   border: 0;
   padding: 0;
   border-radius: 999px;
@@ -1909,8 +1920,8 @@ select:focus {
 }
 .syn-svg {
   display: block;
-  width: 80px;
-  height: 80px;
+  width: 52px;
+  height: 52px;
   overflow: visible;
   pointer-events: none;
 }
@@ -1982,8 +1993,8 @@ select:focus {
 }
 @media (max-width: 720px) {
   .syn-companion,
-  .syn-buddy { width: 72px; height: 72px; }
-  .syn-svg { width: 68px; height: 68px; }
+  .syn-buddy { width: 52px; height: 52px; }
+  .syn-svg { width: 48px; height: 48px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .syn-buddy {
@@ -3631,10 +3642,15 @@ html.atlas-immersed body {
   color: var(--orange, #e5522d);
 }
 
+.strata-case-tiny {
+  display: none;
+}
+
 .strata-headline-wrap h2 {
   margin: 0;
-  font: 400 clamp(1.75rem, 2.9vw, 2.55rem)/1.04 var(--serif, "Instrument Serif", Georgia, serif);
+  font: 400 clamp(1.7rem, 2.6vw, 2.35rem)/1.05 var(--serif, "Instrument Serif", Georgia, serif);
   letter-spacing: -0.015em;
+  text-wrap: balance;
   color: var(--ink, #102541);
 }
 
@@ -3843,13 +3859,14 @@ html.atlas-immersed body {
 
 .strata-band-head {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: baseline;
-  gap: 4px 10px;
+  gap: 6px 8px;
   width: 100%;
 }
 
 .strata-band-id {
+  flex: 0 0 auto;
   font: 600 0.68rem/1.2 var(--mono, "DM Mono", monospace);
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -3865,11 +3882,13 @@ html.atlas-immersed body {
 }
 
 .strata-band-name {
+  min-width: 0;
   font: 700 0.78rem/1.25 var(--sans, "DM Sans", system-ui, sans-serif);
   color: var(--ink, #102541);
 }
 
 .strata-band-pct {
+  flex: 0 0 auto;
   margin-left: auto;
   font: 500 0.68rem/1.2 var(--mono, "DM Mono", monospace);
   color: rgba(16, 37, 65, 0.64);
@@ -4149,6 +4168,10 @@ html.atlas-immersed body {
 
 .strata-synth-head span {
   font: 600 0.64rem/1.2 var(--mono, "DM Mono", monospace);
+  color: #b43213;
+}
+
+.strata-synth-card.is-holds.is-converged .strata-synth-head span {
   color: #145a40;
 }
 
@@ -4318,37 +4341,63 @@ html.atlas-immersed body {
 }
 
 @media (max-width: 760px) {
+  /* Park Syn bottom-left on mobile so the right-hand borehole depth probe & % readouts stay 100% unobstructed */
+  .syn-companion {
+    left: max(12px, env(safe-area-inset-left));
+    right: auto;
+    bottom: max(8px, env(safe-area-inset-bottom));
+    width: 44px;
+    height: 44px;
+    opacity: 0.16;
+  }
+  .syn-buddy {
+    width: 44px;
+    height: 44px;
+  }
   .epistemic-strata {
-    padding: 10px 0 22px;
+    padding: 4px 0 14px;
   }
   .strata-shell {
-    gap: 8px;
+    gap: 6px;
   }
   .strata-topbar {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: none;
-    padding-bottom: 6px;
-  }
-  .strata-topbar::-webkit-scrollbar {
-    display: none;
+    padding-bottom: 4px;
   }
   .strata-case-tabs {
-    flex-wrap: nowrap;
-    gap: 12px;
-    flex: 0 0 auto;
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
   }
   .strata-case-tab {
-    white-space: nowrap;
-    padding: 8px 2px;
-    font-size: 0.8rem;
+    justify-content: center;
+    text-align: center;
+    min-height: 36px;
+    padding: 4px 2px;
+    font-size: 0.78rem;
+  }
+  .strata-case-code,
+  .strata-case-name {
+    display: none;
+  }
+  .strata-case-tiny {
+    display: inline;
   }
   .strata-lab-pill {
     display: none;
   }
+  .strata-attention-gap {
+    font-size: 0.64rem;
+    margin-bottom: 2px;
+  }
   .strata-headline-wrap h2 {
-    font-size: 1.62rem;
+    font-size: 1.44rem;
     line-height: 1.06;
+  }
+  .strata-telemetry {
+    padding: 5px 8px;
+    font-size: 0.68rem;
+    gap: 2px 10px;
   }
   .strata-drill-caption {
     display: none;
@@ -4376,10 +4425,15 @@ html.atlas-immersed body {
     grid-template-columns: 1fr;
   }
   .strata-band {
-    padding: 8px 9px;
+    padding: 5px 8px;
   }
   .strata-band-lead {
-    font-size: 0.84rem;
+    font-size: 0.8rem;
+    line-height: 1.24;
+  }
+  .strata-band-detail {
+    font-size: 0.72rem;
+    line-height: 1.26;
   }
   .strata-umwelt-row {
     grid-template-columns: 1fr;
@@ -4389,5 +4443,225 @@ html.atlas-immersed body {
   .strata-dossier,
   .atlas-inspector {
     padding-bottom: 92px;
+  }
+}
+
+/* ── Strata: depth probe, shell test, mobile ribbon ── */
+.strata-ruler {
+  position: relative;
+  cursor: ns-resize;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.strata-ruler:focus-visible {
+  outline: 2px solid var(--ink, #102541);
+  outline-offset: -2px;
+}
+.strata-ruler::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--strata-probe-y, 0px);
+  height: 1.5px;
+  background: #102541;
+  transform: translateY(-50%);
+  pointer-events: none;
+  transition: top 0.22s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.strata-ruler::after {
+  content: "";
+  position: absolute;
+  right: -1px;
+  top: var(--strata-probe-y, 0px);
+  width: 9px;
+  height: 9px;
+  background: #a9822f;
+  border: 1px solid #102541;
+  transform: translate(0, -50%) rotate(45deg);
+  pointer-events: none;
+  transition: top 0.22s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.strata-ruler.is-scrubbing::before,
+.strata-ruler.is-scrubbing::after {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .strata-ruler::before,
+  .strata-ruler::after {
+    transition: none;
+  }
+}
+
+.strata-shell-test {
+  display: grid;
+  grid-template-columns: 82px minmax(0, 1fr);
+  gap: 8px;
+  align-items: start;
+  padding-top: 6px;
+  border-top: 1px solid rgba(16, 37, 65, 0.16);
+}
+.strata-shell-body {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.strata-shell-toggle {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.strata-shell-toggle button {
+  appearance: none;
+  min-height: 28px;
+  padding: 3px 8px;
+  border: 1px solid rgba(16, 37, 65, 0.4);
+  background: transparent;
+  color: var(--ink, #102541);
+  font: 600 0.66rem/1.2 var(--mono, monospace);
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+.strata-shell-toggle button[aria-pressed="true"] {
+  background: var(--ink, #102541);
+  color: #f8f5ec;
+}
+.strata-shell-result {
+  margin: 0;
+  font-size: 0.76rem;
+  line-height: 1.35;
+  color: #b43213;
+  overflow-wrap: anywhere;
+}
+.strata-shell-result.is-converged {
+  color: #145a40;
+}
+
+.strata-ribbon {
+  display: none;
+}
+
+@media (min-width: 1021px) {
+  .epistemic-strata {
+    padding: 6px 0 16px;
+  }
+  .strata-shell {
+    gap: 5px;
+  }
+  .strata-topbar {
+    padding-bottom: 4px;
+  }
+  .strata-headline-wrap h2 {
+    font-size: clamp(1.42rem, 2.05vw, 1.85rem);
+    line-height: 1.06;
+  }
+  .strata-dossier {
+    padding: 8px 12px 9px;
+    gap: 4px;
+  }
+  .strata-dossier-head {
+    padding-bottom: 3px;
+  }
+  .strata-dossier-head h3 {
+    font-size: 1.15rem;
+  }
+  .strata-umwelt-box {
+    gap: 3px;
+    padding: 5px 8px;
+  }
+  .strata-umwelt-row p {
+    font-size: 0.74rem;
+    line-height: 1.26;
+  }
+  .strata-sample-quote {
+    padding: 6px 9px;
+    gap: 2px;
+  }
+  .strata-sample-quote p,
+  .strata-sample-quote blockquote {
+    font-size: 0.75rem;
+    line-height: 1.3;
+  }
+  .strata-compression-note {
+    font-size: 0.7rem;
+    line-height: 1.26;
+  }
+  .strata-synthesis-grid {
+    gap: 4px;
+  }
+  .strata-synth-card {
+    padding: 5px 7px;
+  }
+  .strata-synth-card p {
+    font-size: 0.72rem;
+    line-height: 1.28;
+  }
+  .strata-receipts {
+    padding-top: 4px;
+    gap: 3px;
+    padding-right: 48px;
+  }
+  .strata-receipt-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px 5px;
+  }
+  .strata-receipt-link {
+    padding: 2px 6px;
+    font-size: 0.7rem;
+  }
+  .strata-receipt-link span {
+    display: none;
+  }
+  .strata-dossier-actions {
+    padding-right: 48px;
+    padding-top: 2px;
+  }
+  .strata-open-seminar {
+    padding: 6px 11px;
+    min-height: 34px;
+    font-size: 0.76rem;
+  }
+}
+
+@media (max-width: 760px) {
+  .strata-ribbon {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+    padding: 8px 10px;
+    border: 1px solid var(--ink, #102541);
+    border-top: 3px solid var(--ink, #102541);
+    background: #f8f5ec;
+  }
+  .strata-ribbon p {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  .strata-ribbon-kicker {
+    font: 600 0.62rem/1.2 var(--mono, monospace);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--orange, #e5522d);
+  }
+  .strata-ribbon-quote {
+    font: 400 0.9rem/1.35 var(--serif, Georgia, serif);
+    color: var(--ink, #102541);
+  }
+  .strata-ribbon button {
+    appearance: none;
+    justify-self: start;
+    min-height: 40px;
+    padding: 6px 10px;
+    border: 1px solid var(--ink, #102541);
+    background: transparent;
+    color: var(--ink, #102541);
+    font: 600 0.7rem/1.2 var(--mono, monospace);
+    cursor: pointer;
+  }
+  .strata-shell-test {
+    grid-template-columns: 1fr;
+    gap: 2px;
   }
 }

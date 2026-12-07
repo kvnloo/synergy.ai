@@ -15,10 +15,10 @@ import {
 } from "./dream-data.js";
 
 const CASE_ORDER = [
-  { id: "night-heat-grid", tab: "Night Heat & Grid" },
-  { id: "sudan-corridor", tab: "Sudan Corridor" },
-  { id: "glp1-patent-counterfeit", tab: "GLP-1 & Counterfeits" },
-  { id: "ai-slop-consensus", tab: "AI Slop Consensus" }
+  { id: "night-heat-grid", tab: "Night Heat & Grid", short: "Heat" },
+  { id: "sudan-corridor", tab: "Sudan Corridor", short: "Sudan" },
+  { id: "glp1-patent-counterfeit", tab: "GLP-1 & Counterfeits", short: "GLP-1" },
+  { id: "ai-slop-consensus", tab: "AI Slop Consensus", short: "AI Slop" }
 ];
 
 const CASE_MAP = new Map(REFRACTION_CASES.map((c) => [c.id, c]));
@@ -59,46 +59,83 @@ const CASE_ANCHORS = {
 const SHELL_STYLES = {
   feed: {
     short: "Viral Feed",
+    pinTag: "FEED",
     compactLabel: "FEED · L4",
-    band: "OUTRAGE GLARE",
+    band: "L4 OUTRAGE BAND",
+    compactBand: "L4 OUTRAGE",
     rim: "#e5522d",
+    canvasRim: "#e5522d",
+    railColor: "#e5522d",
     darkInk: "#fff6ec",
     level: 4
   },
   ai: {
     short: "Synthetic AI",
+    pinTag: "AI",
     compactLabel: "AI · L4",
-    band: "SMOOTHED AVG",
-    rim: "#b474f5",
+    band: "L4 SMOOTHED AVG",
+    compactBand: "L4 SYNTHETIC",
+    rim: "#9c5de0",
+    canvasRim: "#b474f5",
+    railColor: "#7e46bd",
     darkInk: "#f3eaff",
     level: 4
   },
   agency: {
     short: "Agency Sitrep",
+    pinTag: "AGENCY",
     compactLabel: "AGENCY · L3",
-    band: "TELEMETRY CYAN",
-    rim: "#4ea8de",
+    band: "L3 MACRO TELEMETRY",
+    compactBand: "L3 TELEMETRY",
+    rim: "#277fb5",
+    canvasRim: "#4ea8de",
+    railColor: "#277fb5",
     darkInk: "#e4f5ff",
     level: 3
   },
   local: {
     short: "Field Responder",
+    pinTag: "FIELD",
     compactLabel: "FIELD IR · L1",
-    band: "THERMAL IR",
-    rim: "#e0482b",
+    band: "L1 FIELD THERMAL",
+    compactBand: "L1 THERMAL",
+    rim: "#1b6f50",
+    canvasRim: "#2ea376",
     secondary: "#57c492",
+    railColor: "#1b6f50",
     darkInk: "#fff4e6",
     level: 1
   },
   resident: {
     short: "Affected Person",
+    pinTag: "RES",
     compactLabel: "RESIDENT · L0",
-    band: "SOMATIC GOLD",
-    rim: "#dfb654",
+    band: "L0–L1 LIVED LOAD",
+    compactBand: "L0–L1 LIVED",
+    rim: "#b68a28",
+    canvasRim: "#dfb654",
+    railColor: "#9c7018",
     darkInk: "#fff8e5",
     level: 0
   }
 };
+
+const SHELL_PROVENANCE_LABELS = {
+  feed: "Feed synthesis · L4",
+  ai: "Simulated AI summary · L4",
+  agency: "Agency synthesis · L3",
+  local: "Composite field note · L1",
+  resident: "Composite resident note · L0–L1"
+};
+
+function stripOuterQuotes(raw) {
+  const s = String(raw || "").trim();
+  const m = /^“([^”]+)”\s*([\s\S]*)$/.exec(s);
+  if (m) {
+    return { main: m[1].trim(), note: m[2].trim() };
+  }
+  return { main: s.replace(/^[“"]+|[”"]+$/g, "").trim(), note: "" };
+}
 
 const DEFAULT_ACTIVE_SHELLS = ["feed", "agency", "local"];
 const REDUCED_MOTION_MQ = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -161,18 +198,22 @@ function activeCase() {
 function stageMetrics() {
   const w = state.width;
   const h = state.height;
+  const narrow = w <= 540;
   const compact = w < 640;
-  const padX = compact ? 28 : 54;
-  const padTop = compact ? 52 : 66;
-  const padBottom = compact ? 42 : 48;
-  return { w, h, compact, padX, padTop, padBottom };
+  const padX = narrow ? 24 : compact ? 28 : 54;
+  const padTop = narrow ? 44 : compact ? 52 : 64;
+  const padBottom = narrow ? 30 : compact ? 42 : 46;
+  return { w, h, narrow, compact, padX, padTop, padBottom };
 }
 
 function computeLensRadius(w, h) {
-  if (w < 640) {
-    return Math.round(clamp(Math.min(w * 0.195, h * 0.155), 62, 72));
+  if (w <= 540) {
+    return Math.round(clamp(Math.min(w * 0.142, h * 0.172), 46, 54));
   }
-  return Math.round(clamp(Math.min(w * 0.132, h * 0.305), 116, 174));
+  if (w < 640) {
+    return Math.round(clamp(Math.min(w * 0.155, h * 0.165), 52, 64));
+  }
+  return Math.round(clamp(Math.min(w * 0.122, h * 0.258), 104, 134));
 }
 
 function nodeToPixel(node) {
@@ -184,10 +225,11 @@ function nodeToPixel(node) {
 }
 
 function clampShellCenter(x, y, r = state.radius) {
+  const narrow = state.width <= 540;
   const compact = state.width < 640;
-  const marginX = r + (compact ? 12 : 16);
-  const marginTop = r + (compact ? 40 : 46);
-  const marginBottom = r + (compact ? 32 : 34);
+  const marginX = r + (narrow ? 10 : compact ? 12 : 16);
+  const marginTop = r + (narrow ? 34 : compact ? 40 : 44);
+  const marginBottom = r + (narrow ? 22 : compact ? 30 : 34);
   const minX = Math.min(marginX, state.width * 0.5);
   const maxX = Math.max(state.width - marginX, state.width * 0.5);
   const minY = Math.min(marginTop, state.height * 0.5);
@@ -208,9 +250,81 @@ function getAnchorPixels(c) {
   };
 }
 
+function separateInitialShells(positions, ids, minDist) {
+  const pts = ids.map((id) => ({ id, x: positions[id].x, y: positions[id].y }));
+  for (let iter = 0; iter < 60; iter += 1) {
+    let moved = false;
+    for (let i = 0; i < pts.length; i += 1) {
+      for (let j = i + 1; j < pts.length; j += 1) {
+        const a = pts[i];
+        const b = pts[j];
+        let dx = b.x - a.x;
+        let dy = b.y - a.y;
+        let d = hypot(dx, dy);
+        if (d < minDist) {
+          if (d < 0.001) {
+            dx = i % 2 === 0 ? 1 : -1;
+            dy = 0.4;
+            d = hypot(dx, dy);
+          }
+          const push = (minDist - d) * 0.56;
+          const ux = dx / d;
+          const uy = dy / d;
+          const nextA = clampShellCenter(a.x - ux * push, a.y - uy * push);
+          const nextB = clampShellCenter(b.x + ux * push, b.y + uy * push);
+          a.x = nextA.x;
+          a.y = nextA.y;
+          b.x = nextB.x;
+          b.y = nextB.y;
+          moved = true;
+        }
+      }
+    }
+    if (!moved) break;
+  }
+
+  // Fallback check: if any pair is still overlapping due to tight canvas bounds, arrange in clean triangle
+  let stillOverlapping = false;
+  for (let i = 0; i < pts.length; i += 1) {
+    for (let j = i + 1; j < pts.length; j += 1) {
+      if (hypot(pts[j].x - pts[i].x, pts[j].y - pts[i].y) < state.radius * 2 + 4) {
+        stillOverlapping = true;
+      }
+    }
+  }
+  if (stillOverlapping) {
+    const slots = [
+      clampShellCenter(state.width * 0.2, state.height * 0.34),
+      clampShellCenter(state.width * 0.5, state.height * 0.72),
+      clampShellCenter(state.width * 0.8, state.height * 0.36)
+    ];
+    // Assign each shell to the nearest available clean slot
+    const remaining = [...slots];
+    for (const p of pts) {
+      let bestIdx = 0;
+      let bestD = Infinity;
+      for (let k = 0; k < remaining.length; k += 1) {
+        const dd = hypot(remaining[k].x - p.x, remaining[k].y - p.y);
+        if (dd < bestD) {
+          bestD = dd;
+          bestIdx = k;
+        }
+      }
+      p.x = remaining[bestIdx].x;
+      p.y = remaining[bestIdx].y;
+      remaining.splice(bestIdx, 1);
+    }
+  }
+
+  for (const p of pts) {
+    positions[p.id] = { x: p.x, y: p.y };
+  }
+}
+
 function computePresetPositions(caseId, mode = "initial") {
   const c = CASE_MAP.get(caseId) || REFRACTION_CASES[0];
   const r = state.radius;
+  const { narrow } = stageMetrics();
   const { choke, acute, distractor } = getAnchorPixels(c);
   const dx = acute.x - choke.x;
   const dy = acute.y - choke.y;
@@ -225,7 +339,7 @@ function computePresetPositions(caseId, mode = "initial") {
   const fux = fdx / fdist;
   const fuy = fdy / fdist;
 
-  const feedPos = clampShellCenter(
+  let feedPos = clampShellCenter(
     distractor.x + fux * Math.min(20, r * 0.14),
     distractor.y + fuy * Math.min(18, r * 0.14)
   );
@@ -235,20 +349,47 @@ function computePresetPositions(caseId, mode = "initial") {
 
   if (mode === "triangulate") {
     // Agency and Field Responder overlap cleanly directly over the critical choke point,
-    // keeping choke inside the luminous Venn intersection and acute inside Field Responder.
-    const shiftChoke = 0.06 * r;
-    agencyPos = clampShellCenter(choke.x + ux * shiftChoke, choke.y + uy * shiftChoke);
-    const sep = state.width < 640 ? 0.74 * r : 0.78 * r;
+    // keeping choke strictly inside the luminous Venn intersection A ∩ B.
+    const sep = narrow ? 0.72 * r : 0.76 * r;
+    agencyPos = clampShellCenter(choke.x - ux * (0.24 * r), choke.y - uy * (0.24 * r));
     localPos = clampShellCenter(agencyPos.x + ux * sep, agencyPos.y + uy * sep);
+    // Guarantee choke stays strictly inside BOTH circles even near canvas edges
+    if (hypot(choke.x - localPos.x, choke.y - localPos.y) > r - 8) {
+      localPos = clampShellCenter(choke.x + ux * Math.min(sep * 0.65, r - 12), choke.y + uy * Math.min(sep * 0.65, r - 12));
+    }
+    if (hypot(choke.x - agencyPos.x, choke.y - agencyPos.y) > r - 8) {
+      agencyPos = clampShellCenter(choke.x - ux * Math.min(sep * 0.4, r - 12), choke.y - uy * Math.min(sep * 0.4, r - 12));
+    }
     const actualSep = hypot(localPos.x - agencyPos.x, localPos.y - agencyPos.y);
     if (actualSep < 0.52 * r) {
       agencyPos = clampShellCenter(localPos.x - ux * sep, localPos.y - uy * sep);
     }
+
+    // Keep Viral Feed cleanly separated from the triangulating pair (even on 390px mobile)
+    const feedClear = r * 2 + (narrow ? 8 : 14);
+    for (let k = 0; k < 16; k += 1) {
+      const dA = hypot(feedPos.x - agencyPos.x, feedPos.y - agencyPos.y);
+      const dL = hypot(feedPos.x - localPos.x, feedPos.y - localPos.y);
+      if (dA >= feedClear && dL >= feedClear) break;
+      const ref = dA < dL ? agencyPos : localPos;
+      const d = Math.max(1, Math.min(dA, dL));
+      const push = (feedClear - d) * 0.72;
+      feedPos = clampShellCenter(
+        feedPos.x + ((feedPos.x - ref.x) / d) * push,
+        feedPos.y + ((feedPos.y - ref.y) / d) * push
+      );
+    }
   } else {
-    // Initial state: Feed on distractor, Agency on choke, Local on acute
-    const away = state.width < 640 ? 0.10 * r : -0.06 * r;
-    agencyPos = clampShellCenter(choke.x + ux * away, choke.y + uy * away);
-    localPos = clampShellCenter(acute.x, acute.y);
+    // Arrival state: Feed, Agency, and Field Responder start cleanly separated
+    // so arrival reads "SEPARATE SHELLS · DRAG TO OVERLAP" with zero false-positive Venn.
+    agencyPos = clampShellCenter(choke.x - ux * (0.28 * r), choke.y - uy * (0.28 * r));
+    localPos = clampShellCenter(acute.x + ux * (0.28 * r), acute.y + uy * (0.28 * r));
+    const trio = { feed: feedPos, agency: agencyPos, local: localPos };
+    const minSep = r * 2 + (narrow ? 12 : 20);
+    separateInitialShells(trio, ["feed", "agency", "local"], minSep);
+    feedPos = trio.feed;
+    agencyPos = trio.agency;
+    localPos = trio.local;
   }
 
   // Extra spawn positions for optional shells (ai, resident)
@@ -375,15 +516,30 @@ function evaluateScene() {
   const vennPairs = computeVennPairs();
   const r = state.radius;
 
+  for (const p of vennPairs) {
+    p.groundedNodes = [];
+  }
+
   const nodeStates = c.physicalNodes.map((node) => {
     const pos = nodeToPixel(node);
     const covering = active.filter((sh) => hypot(pos.x - sh.x, pos.y - sh.y) <= r - 2);
     const seeing = covering.filter((sh) => node.spectrum.includes(sh.id));
     const filtering = covering.filter((sh) => !node.spectrum.includes(sh.id));
 
+    for (const p of vennPairs) {
+      if (
+        p.fullSpectrum &&
+        hypot(pos.x - p.a.x, pos.y - p.a.y) <= r - 2 &&
+        hypot(pos.x - p.b.x, pos.y - p.b.y) <= r - 2 &&
+        (node.spectrum.includes(p.a.id) || node.spectrum.includes(p.b.id))
+      ) {
+        p.groundedNodes.push(node);
+      }
+    }
+
     const vennHit = vennPairs.find(
       (p) =>
-        p.independent &&
+        p.fullSpectrum &&
         hypot(pos.x - p.a.x, pos.y - p.a.y) <= r - 2 &&
         hypot(pos.x - p.b.x, pos.y - p.b.y) <= r - 2 &&
         (node.spectrum.includes(p.a.id) || node.spectrum.includes(p.b.id))
@@ -402,8 +558,14 @@ function evaluateScene() {
     };
   });
 
-  const bestFullVenn = [...vennPairs].reverse().find((p) => p.fullSpectrum && p.overlapDepth >= 36) || null;
-  const bestIndependentVenn = [...vennPairs].reverse().find((p) => p.independent && p.overlapDepth >= 36) || null;
+  const bestFullVenn =
+    [...vennPairs].reverse().find((p) => p.fullSpectrum && p.overlapDepth >= 36 && p.groundedNodes.length > 0) || null;
+  const bestEmptyVenn =
+    !bestFullVenn
+      ? [...vennPairs].reverse().find((p) => p.fullSpectrum && p.overlapDepth >= 36 && p.groundedNodes.length === 0) || null
+      : null;
+  const bestEcho = vennPairs.find((p) => p.mode === "echo" && p.overlapDepth >= 36) || null;
+  const bestIndependentVenn = [...vennPairs].reverse().find((p) => p.independent && !p.fullSpectrum && p.overlapDepth >= 36) || null;
 
   return {
     caseData: c,
@@ -411,6 +573,8 @@ function evaluateScene() {
     vennPairs,
     nodeStates,
     bestFullVenn,
+    bestEmptyVenn,
+    bestEcho,
     bestIndependentVenn
   };
 }
@@ -1023,7 +1187,7 @@ function drawTerrainNetwork(ctx, scene, mode, t) {
 
 // ── BASE ARCHIVAL PLATE ────────────────────────────────────────────────────
 function drawBasePlate(ctx, scene, t) {
-  const { w, h, compact } = stageMetrics();
+  const { w, h, narrow, compact } = stageMetrics();
   if (!state.paperPattern) {
     state.paperPattern = buildPaperPattern(ctx);
   }
@@ -1046,31 +1210,34 @@ function drawBasePlate(ctx, scene, t) {
     const { x, y } = ns.pos;
     ctx.save();
     ctx.setLineDash([3, 3]);
-    ctx.strokeStyle = "rgba(74, 62, 46, 0.34)";
+    ctx.strokeStyle = "rgba(16, 37, 65, 0.28)";
     ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.arc(x, y, 16, 0, Math.PI * 2);
+    ctx.arc(x, y, narrow ? 12 : 16, 0, Math.PI * 2);
     ctx.stroke();
     ctx.setLineDash([]);
 
-    ctx.fillStyle = "rgba(74, 62, 46, 0.42)";
+    ctx.fillStyle = "rgba(16, 37, 65, 0.42)";
     ctx.beginPath();
     ctx.arc(x, y, 2.6, 0, Math.PI * 2);
     ctx.fill();
 
-    // Subtle engraved index stamp (quiet so real node labels ignite dramatically inside lenses)
-    ctx.font = `500 ${compact ? 8 : 9}px "DM Mono", monospace`;
-    ctx.fillStyle = "rgba(84, 71, 52, 0.48)";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "top";
-    ctx.fillText(`L0-0${i + 1}`, x, y + 19);
+    // Subtle engraved index stamp (suppressed on narrow viewports where numbered physical pins render cleanly)
+    if (!narrow) {
+      ctx.font = `500 ${compact ? 8 : 9}px "DM Mono", monospace`;
+      ctx.fillStyle = "rgba(64, 80, 100, 0.54)";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      const nearRim = scene.active.some((sh) => Math.abs(hypot(x - sh.x, y + 24 - sh.y) - state.radius) < 18);
+      if (!nearRim) ctx.fillText(`L0-0${i + 1}`, x, y + 19);
+    }
     ctx.restore();
   }
 
   // Engraved archival corner registration crosshairs & plate stamps
   ctx.save();
   const inset = 12;
-  ctx.strokeStyle = "rgba(42, 36, 26, 0.26)";
+  ctx.strokeStyle = "rgba(16, 37, 65, 0.26)";
   ctx.lineWidth = 0.85;
   const corners = [
     [inset, inset],
@@ -1088,8 +1255,8 @@ function drawBasePlate(ctx, scene, t) {
   }
 
   const anchors = CASE_ANCHORS[scene.caseData.id];
-  ctx.font = `500 ${compact ? 8.5 : 9.5}px "DM Mono", monospace`;
-  ctx.fillStyle = "rgba(62, 53, 40, 0.62)";
+  ctx.font = `500 ${compact ? 8 : 9.5}px "DM Mono", monospace`;
+  ctx.fillStyle = "rgba(16, 37, 65, 0.62)";
   ctx.textBaseline = "top";
   ctx.textAlign = "left";
   ctx.fillText(`PLATE 02 · ${anchors ? anchors.terrainTag : "PHYSICAL GROUND"}`, inset + 10, inset - 3);
@@ -1105,7 +1272,7 @@ function drawBasePlate(ctx, scene, t) {
 
   ctx.textAlign = "right";
   if (scene.bestFullVenn) {
-    ctx.fillStyle = "#8a5e10";
+    ctx.fillStyle = "#7a5512";
     const sA = SHELL_STYLES[scene.bestFullVenn.a.id].short.split(" ")[0].toUpperCase();
     const sB = SHELL_STYLES[scene.bestFullVenn.b.id].short.split(" ")[0].toUpperCase();
     ctx.fillText(
@@ -1113,12 +1280,18 @@ function drawBasePlate(ctx, scene, t) {
       w - inset - 10,
       h - inset + 3
     );
+  } else if (scene.bestEmptyVenn) {
+    ctx.fillStyle = "#405064";
+    ctx.fillText(compact ? "SLIDE OVER NODE" : "OVERLAP ON EMPTY GROUND · SLIDE ONTO A PHYSICAL NODE", w - inset - 10, h - inset + 3);
+  } else if (scene.bestEcho) {
+    ctx.fillStyle = "#6a2f4f";
+    ctx.fillText(compact ? "ECHO LOOP · L4∩L4" : "ECHO LOOP · 1 SHALLOW ROOT (NO TRIANGULATION)", w - inset - 10, h - inset + 3);
   } else if (scene.bestIndependentVenn) {
-    ctx.fillStyle = "#8a5e10";
+    ctx.fillStyle = "#7a5512";
     ctx.fillText(compact ? "BLIND SPOT EXPOSED" : "CONTRAST OVERLAP · BLIND SPOT EXPOSED", w - inset - 10, h - inset + 3);
   } else {
-    ctx.fillStyle = "rgba(62, 53, 40, 0.56)";
-    ctx.fillText(compact ? "OVERLAP 2 SHELLS" : "OVERLAP TWO INDEPENDENT SHELLS FOR FULL-SPECTRUM CLARITY", w - inset - 10, h - inset + 3);
+    ctx.fillStyle = "rgba(16, 37, 65, 0.58)";
+    ctx.fillText(compact ? "SEPARATE · DRAG TO OVERLAP" : "SEPARATE SHELLS · DRAG TO OVERLAP", w - inset - 10, h - inset + 3);
   }
   ctx.restore();
 }
@@ -1182,10 +1355,122 @@ function drawRoundedPill(ctx, x, y, w, h, radius) {
 }
 
 // ── SINGLE SHELL INTERIOR (CLIPPED TO CIRCLE) ──────────────────────────────
+// Flat archival filter tint: solid core with a short rim falloff (no glowing orb hotspot)
+function flatTintGradient(ctx, ...args) {
+  const g = ctx.createRadialGradient(...args);
+  const orig = g.addColorStop.bind(g);
+  let first = true;
+  g.addColorStop = (o, c) => {
+    if (first) { orig(0, c); orig(0.6, c); first = false; }
+    orig(0.6 + 0.4 * o, c);
+  };
+  return g;
+}
+
+function compactNodeLabel(label, max = 24) {
+  const head = String(label || "").split(":")[0].trim();
+  if (head.length <= max) return head;
+  const words = head.split(/\s+/);
+  let out = "";
+  for (const wd of words) {
+    if ((out + " " + wd).trim().length > max) break;
+    out = (out + " " + wd).trim();
+  }
+  out = out || head.slice(0, max).trim();
+  // Never leave an unclosed parenthesis or trailing conjunction/preposition
+  if (out.includes("(") && !out.includes(")")) {
+    out = out.replace(/\s*\([^)]*$/, "").trim();
+  }
+  out = out.replace(/\s+(?:vs\.?|&|and|or|of|in|on|at|to|for|with|[-–—/])$/i, "").trim();
+  return out || head.slice(0, max).trim();
+}
+
+function wrapWordsNoEllipsis(ctx, text, maxWidth) {
+  const words = String(text).trim().split(/\s+/).filter(Boolean);
+  const lines = [];
+  let line = "";
+  for (const word of words) {
+    const test = line ? `${line} ${word}` : word;
+    if (ctx.measureText(test).width <= maxWidth || !line) {
+      line = test;
+    } else {
+      lines.push(line);
+      line = word;
+    }
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+function drawFeedHeadlineScrim(ctx, sh, scene) {
+  const r = state.radius;
+  const { narrow, compact } = stageMetrics();
+  const stampText = scene.caseData.headlineCompressed.toUpperCase();
+
+  // Place the dark ink scrim in the clear vertical half opposite any feed-visible node inside this lens
+  const visibleFeedNode = scene.nodeStates.find(
+    (ns) => ns.node.spectrum.includes("feed") && hypot(ns.pos.x - sh.x, ns.pos.y - sh.y) < r - 4
+  );
+  const placeTop = visibleFeedNode ? visibleFeedNode.pos.y > sh.y + 4 : false;
+  const dy = (placeTop ? -1 : 1) * (narrow ? r * 0.34 : r * 0.42);
+  const centerY = sh.y + dy;
+
+  // Compute exact circle chord width at this band so scrim & headline never clip or truncate
+  const halfChord = Math.sqrt(Math.max(100, r * r - dy * dy));
+  const maxBoxW = Math.max(66, halfChord * 2 - (narrow ? 12 : 24));
+  const padX = narrow ? 6 : 10;
+  const padY = narrow ? 4 : 6;
+  const maxTextW = Math.max(54, maxBoxW - padX * 2);
+
+  let fontSize = narrow ? 8.5 : compact ? 10 : 12.5;
+  const minFont = narrow ? 6.6 : 8.5;
+  let lines = [stampText];
+
+  ctx.save();
+  for (let fs = fontSize; fs >= minFont; fs -= 0.5) {
+    ctx.font = `600 ${fs}px "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif`;
+    const candidate = wrapWordsNoEllipsis(ctx, stampText, maxTextW);
+    const widest = Math.max(...candidate.map((ln) => ctx.measureText(ln).width));
+    if (candidate.length <= (narrow ? 3 : 2) && widest <= maxTextW + 1) {
+      fontSize = fs;
+      lines = candidate;
+      break;
+    }
+    fontSize = fs;
+    lines = candidate;
+  }
+
+  ctx.font = `600 ${fontSize}px "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif`;
+  const lineH = fontSize * 1.24;
+  const textW = Math.max(...lines.map((ln) => ctx.measureText(ln).width));
+  const boxW = Math.min(maxBoxW, Math.ceil(textW) + padX * 2);
+  const boxH = Math.ceil(lines.length * lineH) + padY * 2;
+  const boxX = sh.x - boxW * 0.5;
+  const boxY = centerY - boxH * 0.5;
+
+  // High-contrast Prussian navy ink scrim behind surface headline (zero beige-on-orange glare!)
+  drawRoundedPill(ctx, boxX, boxY, boxW, boxH, 2);
+  ctx.fillStyle = "rgba(16, 37, 65, 0.92)";
+  ctx.fill();
+  ctx.strokeStyle = "rgba(255, 220, 184, 0.62)";
+  ctx.lineWidth = 0.9;
+  ctx.stroke();
+
+  ctx.fillStyle = "#fff9ef";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  const startY = boxY + padY + lineH * 0.5;
+  lines.forEach((ln, idx) => {
+    ctx.fillText(ln, sh.x, startY + idx * lineH);
+  });
+  scene.feedScrimRect = { x: boxX - 4, y: boxY - 4, w: boxW + 8, h: boxH + 8 };
+  ctx.restore();
+}
+
 function drawShellInterior(ctx, sh, scene, t) {
   const r = state.radius;
-  const { caseData, nodeStates } = scene;
-  const { compact } = stageMetrics();
+  const { nodeStates } = scene;
+  const { narrow, compact } = stageMetrics();
   const pulse = state.reducedMotion ? 0 : Math.sin(t * 2.4);
 
   ctx.save();
@@ -1196,7 +1481,7 @@ function drawShellInterior(ctx, sh, scene, t) {
   // 1. Spectral optical field fill
   if (sh.id === "feed") {
     // Outrage blinding orange glare
-    const grad = ctx.createRadialGradient(sh.x - r * 0.15, sh.y - r * 0.15, r * 0.08, sh.x, sh.y, r);
+    const grad = flatTintGradient(ctx, sh.x - r * 0.15, sh.y - r * 0.15, r * 0.08, sh.x, sh.y, r);
     grad.addColorStop(0, "rgba(255, 168, 92, 0.94)");
     grad.addColorStop(0.52, "rgba(232, 92, 40, 0.92)");
     grad.addColorStop(1, "rgba(182, 46, 18, 0.94)");
@@ -1212,23 +1497,9 @@ function drawShellInterior(ctx, sh, scene, t) {
       ctx.lineTo(sh.x + r, sy);
       ctx.stroke();
     }
-
-    // Deceptive uniform surface headline haze (e.g., "41°C SUMMER HIGH")
-    ctx.save();
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    const stampText = caseData.headlineCompressed.toUpperCase();
-    ctx.font = `400 ${compact ? 14 : 20}px "Instrument Serif", Georgia, serif`;
-    ctx.fillStyle = "rgba(255, 245, 232, 0.34)";
-    const stampLines = wrapLines(ctx, stampText, r * 1.48, 2);
-    const stampY = sh.y + r * 0.42;
-    stampLines.forEach((ln, idx) => {
-      ctx.fillText(ln, sh.x, stampY + idx * (compact ? 15 : 21));
-    });
-    ctx.restore();
   } else if (sh.id === "ai") {
     // Smooth lavender-violet frosted synthetic consensus
-    const grad = ctx.createRadialGradient(sh.x, sh.y, r * 0.08, sh.x, sh.y, r);
+    const grad = flatTintGradient(ctx, sh.x, sh.y, r * 0.08, sh.x, sh.y, r);
     grad.addColorStop(0, "rgba(62, 45, 92, 0.92)");
     grad.addColorStop(0.65, "rgba(42, 30, 64, 0.94)");
     grad.addColorStop(1, "rgba(28, 20, 46, 0.96)");
@@ -1240,13 +1511,13 @@ function drawShellInterior(ctx, sh, scene, t) {
     for (let by = sh.y - r * 0.65; by < sh.y + r * 0.72; by += 18) {
       ctx.fillRect(sh.x - r * 0.7, by, r * 1.4, 5);
     }
-    ctx.font = `500 ${compact ? 8 : 9}px "DM Mono", monospace`;
-    ctx.fillStyle = "rgba(218, 186, 255, 0.42)";
+    ctx.font = `500 ${narrow ? 7 : compact ? 8 : 9}px "DM Mono", monospace`;
+    ctx.fillStyle = "rgba(234, 214, 255, 0.68)";
     ctx.textAlign = "center";
-    ctx.fillText("ZERO-CLICK SYNTHESIS · SMOOTHED", sh.x, sh.y + r * 0.56);
+    ctx.fillText(narrow ? "SMOOTHED AVG" : "ZERO-CLICK SYNTHESIS · SMOOTHED", sh.x, sh.y + r * 0.56);
   } else if (sh.id === "agency") {
     // Deep Prussian blueprint telemetry cyan-blue
-    const grad = ctx.createRadialGradient(sh.x, sh.y, r * 0.05, sh.x, sh.y, r);
+    const grad = flatTintGradient(ctx, sh.x, sh.y, r * 0.05, sh.x, sh.y, r);
     grad.addColorStop(0, "rgba(18, 52, 78, 0.94)");
     grad.addColorStop(0.7, "rgba(12, 36, 56, 0.95)");
     grad.addColorStop(1, "rgba(8, 24, 40, 0.97)");
@@ -1270,7 +1541,7 @@ function drawShellInterior(ctx, sh, scene, t) {
     ctx.stroke();
   } else if (sh.id === "local") {
     // Deep thermal-infrared obsidian floor where crimson-amber veins IGNITE
-    const grad = ctx.createRadialGradient(sh.x, sh.y, r * 0.08, sh.x, sh.y, r);
+    const grad = flatTintGradient(ctx, sh.x, sh.y, r * 0.08, sh.x, sh.y, r);
     grad.addColorStop(0, "rgba(38, 17, 18, 0.94)");
     grad.addColorStop(0.7, "rgba(24, 12, 14, 0.96)");
     grad.addColorStop(1, "rgba(15, 8, 10, 0.98)");
@@ -1278,7 +1549,7 @@ function drawShellInterior(ctx, sh, scene, t) {
     ctx.fillRect(sh.x - r, sh.y - r, r * 2, r * 2);
   } else {
     // resident — deep warm embodied umber-gold
-    const grad = ctx.createRadialGradient(sh.x, sh.y, r * 0.08, sh.x, sh.y, r);
+    const grad = flatTintGradient(ctx, sh.x, sh.y, r * 0.08, sh.x, sh.y, r);
     grad.addColorStop(0, "rgba(48, 36, 18, 0.93)");
     grad.addColorStop(0.7, "rgba(31, 23, 12, 0.95)");
     grad.addColorStop(1, "rgba(20, 14, 8, 0.97)");
@@ -1300,7 +1571,7 @@ function drawShellInterior(ctx, sh, scene, t) {
       if (sh.id === "feed") {
         // Blown-up viral flare halo!
         const flareR = (compact ? 22 : 30) + pulse * 3;
-        const fg = ctx.createRadialGradient(x, y, 2, x, y, flareR);
+        const fg = flatTintGradient(ctx, x, y, 2, x, y, flareR);
         fg.addColorStop(0, "rgba(255, 255, 245, 0.96)");
         fg.addColorStop(0.45, "rgba(255, 206, 98, 0.72)");
         fg.addColorStop(1, "rgba(255, 118, 42, 0)");
@@ -1394,6 +1665,11 @@ function drawShellInterior(ctx, sh, scene, t) {
     }
   }
 
+  // 4. Crisp dark-ink scrim headline inside Viral Feed ring (drawn over flare so contrast stays high)
+  if (sh.id === "feed") {
+    drawFeedHeadlineScrim(ctx, sh, scene);
+  }
+
   ctx.restore();
 }
 
@@ -1423,6 +1699,35 @@ function drawVennInterior(ctx, pair, scene, t, vennPlaques) {
   ctx.beginPath();
   ctx.arc(b.x, b.y, r, 0, Math.PI * 2);
   ctx.clip();
+
+  if (pair.mode === "echo") {
+    // Algorithmic echo loop: flat washed-out vermilion-violet glare, no depth, no recovered terrain
+    ctx.fillStyle = "#cfa3ad";
+    ctx.fillRect(mx - r, my - r, r * 2, r * 2);
+    ctx.strokeStyle = "rgba(96, 40, 76, 0.34)";
+    ctx.lineWidth = 1;
+    for (let k = -r * 2; k < r * 2; k += 7) {
+      ctx.beginPath();
+      ctx.moveTo(mx + k - r, my + r);
+      ctx.lineTo(mx + k + r, my - r);
+      ctx.stroke();
+    }
+    const stamp = "ECHO LOOP · 1 SHALLOW ROOT (NO TRIANGULATION)";
+    const sets = [[stamp], ["ECHO LOOP", "1 SHALLOW ROOT (NO TRIANGULATION)"], ["ECHO LOOP", "1 SHALLOW ROOT", "(NO TRIANGULATION)"]];
+    ctx.font = `600 ${compact ? 6.5 : 8}px "DM Mono", monospace`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    const avail = Math.max(40, chordSpan * 0.8);
+    const lines = sets.find((ls) => ls.every((ln) => ctx.measureText(ln).width <= avail)) || sets[2];
+    const lh = compact ? 9 : 11;
+    const bw = Math.max(...lines.map((ln) => ctx.measureText(ln).width)) + 10;
+    ctx.fillStyle = "rgba(242, 237, 224, 0.9)";
+    ctx.fillRect(mx - bw / 2, my - (lines.length * lh) / 2 - 2, bw, lines.length * lh + 4);
+    ctx.fillStyle = "#4a1f3a";
+    lines.forEach((ln, i) => ctx.fillText(ln, mx, my + (i - (lines.length - 1) / 2) * lh));
+    ctx.restore();
+    return;
+  }
 
   if (independent) {
     // Luminous archival ivory-gold full-spectrum recombination!
@@ -1464,7 +1769,7 @@ function drawVennInterior(ctx, pair, scene, t, vennPlaques) {
       const { x, y } = ns.pos;
       // Dual-band gold verified diamond reticle
       ctx.save();
-      ctx.fillStyle = "#1a1610";
+      ctx.fillStyle = "#102541";
       ctx.beginPath();
       ctx.arc(x, y, 5, 0, Math.PI * 2);
       ctx.fill();
@@ -1480,11 +1785,11 @@ function drawVennInterior(ctx, pair, scene, t, vennPlaques) {
       ctx.stroke();
 
       // Inner shell color dots
-      ctx.fillStyle = SHELL_STYLES[a.id].rim;
+      ctx.fillStyle = SHELL_STYLES[a.id].railColor || SHELL_STYLES[a.id].rim;
       ctx.beginPath();
       ctx.arc(x - 16, y, 2.6, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = SHELL_STYLES[b.id].rim;
+      ctx.fillStyle = SHELL_STYLES[b.id].railColor || SHELL_STYLES[b.id].rim;
       ctx.beginPath();
       ctx.arc(x + 16, y, 2.6, 0, Math.PI * 2);
       ctx.fill();
@@ -1492,34 +1797,8 @@ function drawVennInterior(ctx, pair, scene, t, vennPlaques) {
     }
 
     // Queue consensus quote plaque if Venn intersection has comfortable optical area
-    if (fullSpectrum && overlapDepth >= (compact ? 54 : 112) && chordSpan >= (compact ? 84 : 158)) {
+    if (fullSpectrum && pair.groundedNodes && pair.groundedNodes.length > 0 && overlapDepth >= (compact ? 54 : 112) && chordSpan >= (compact ? 84 : 158)) {
       vennPlaques.push(pair);
-    }
-  } else {
-    // Echo Loop (L4 Feed ∩ L4 Synthetic AI): murky circular distortion warning
-    const grad = ctx.createRadialGradient(mx, my, 4, mx, my, Math.max(overlapDepth, chordSpan) * 0.6);
-    grad.addColorStop(0, "rgba(116, 48, 86, 0.94)");
-    grad.addColorStop(1, "rgba(72, 28, 58, 0.96)");
-    ctx.fillStyle = grad;
-    ctx.fillRect(mx - r, my - r, r * 2, r * 2);
-
-    ctx.strokeStyle = "rgba(255, 168, 198, 0.24)";
-    ctx.lineWidth = 1;
-    for (let rad = 14; rad < Math.min(overlapDepth, chordSpan) * 0.52; rad += 14) {
-      ctx.beginPath();
-      ctx.arc(mx, my, rad, 0, Math.PI * 2);
-      ctx.stroke();
-    }
-
-    if (overlapDepth >= 78 && chordSpan >= 100) {
-      ctx.font = `500 ${compact ? 8 : 9.5}px "DM Mono", monospace`;
-      ctx.fillStyle = "#ffd6e6";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText("ECHO LOOP · L4 ∩ L4", mx, my - 6);
-      ctx.font = `400 ${compact ? 7.5 : 8.5}px "DM Sans", sans-serif`;
-      ctx.fillStyle = "rgba(255, 224, 236, 0.85)";
-      ctx.fillText("No independent ground", mx, my + 8);
     }
   }
 
@@ -1617,7 +1896,7 @@ function drawVennConsensusPlaque(ctx, pair, scene, placedRects) {
   const maxBoxW = clamp(Math.min(overlapDepth * 1.02, 232), 166, 232);
   ctx.save();
   ctx.font = `500 11px "Newsreader", Georgia, serif`;
-  const lines = wrapLines(ctx, `“${caseData.whatHolds}”`, maxBoxW - 20, 6);
+  const lines = wrapLines(ctx, caseData.whatHolds, maxBoxW - 20, 6);
   const lineH = 13.8;
   const headerH = 15;
   const padV = 8;
@@ -1742,7 +2021,7 @@ function drawLensRingHardware(ctx, sh) {
   ctx.stroke();
 
   // Subtle lower-right caustic bounce arc
-  ctx.strokeStyle = style.rim;
+  ctx.strokeStyle = style.canvasRim || style.rim;
   ctx.globalAlpha = 0.38;
   ctx.lineWidth = 2;
   ctx.beginPath();
@@ -1760,14 +2039,14 @@ function drawLensRingHardware(ctx, sh) {
   // Inner chromatic optical edge ring
   ctx.beginPath();
   ctx.arc(sh.x, sh.y, r, 0, Math.PI * 2);
-  ctx.strokeStyle = style.rim;
-  ctx.lineWidth = isDragging || isHovered ? 2.4 : 1.75;
+  ctx.strokeStyle = style.canvasRim || style.rim;
+  ctx.lineWidth = isDragging || isHovered ? 2.4 : 1.8;
   ctx.stroke();
 
-  // Outer machined graphite ring
+  // Outer machined Prussian navy ring
   ctx.beginPath();
   ctx.arc(sh.x, sh.y, outerR, 0, Math.PI * 2);
-  ctx.strokeStyle = isSelected || isHovered ? "rgba(26, 24, 20, 0.72)" : "rgba(26, 24, 20, 0.42)";
+  ctx.strokeStyle = isSelected || isHovered ? "rgba(16, 37, 65, 0.78)" : "rgba(16, 37, 65, 0.42)";
   ctx.lineWidth = isDragging ? 1.5 : 1.05;
   ctx.stroke();
 
@@ -1782,13 +2061,13 @@ function drawLensRingHardware(ctx, sh) {
     ctx.beginPath();
     ctx.moveTo(sh.x + Math.cos(rad) * r0, sh.y + Math.sin(rad) * r0);
     ctx.lineTo(sh.x + Math.cos(rad) * r1, sh.y + Math.sin(rad) * r1);
-    ctx.strokeStyle = isMajor ? "rgba(26, 24, 20, 0.68)" : "rgba(26, 24, 20, 0.30)";
+    ctx.strokeStyle = isMajor ? "rgba(16, 37, 65, 0.66)" : "rgba(16, 37, 65, 0.28)";
     ctx.lineWidth = isMajor ? 1.0 : 0.6;
     ctx.stroke();
   }
 
   // Cardinal optical degree numerals (kept clear of 12 & 6 rim plaques)
-  const degreeLabels = compact ? [] : [0, 90, 180, 270];
+  const degreeLabels = [];
   ctx.font = `500 7.5px "DM Mono", monospace`;
   ctx.fillStyle = "rgba(42, 36, 28, 0.66)";
   ctx.textAlign = "center";
@@ -1811,12 +2090,12 @@ function drawLensRimTabs(ctx, sh, scene, placedRects) {
   const r = state.radius;
   const style = SHELL_STYLES[sh.id];
   const shellMeta = SHELL_MAP.get(sh.id);
-  const shellCase = scene.caseData.shells[sh.id];
-  const { compact } = stageMetrics();
+  const { narrow, compact } = stageMetrics();
   const isDragging = state.dragging && state.dragging.shellId === sh.id;
   const isSelected = state.selectedShellId === sh.id;
   const bezelW = compact ? 7 : 10.5;
   const outerR = r + bezelW;
+  const dotColor = style.railColor || style.rim;
 
   ctx.save();
 
@@ -1824,118 +2103,214 @@ function drawLensRimTabs(ctx, sh, scene, placedRects) {
   const titleText = compact
     ? style.compactLabel
     : `${shellMeta.name.toUpperCase()} · ${shellMeta.layer}`;
-  ctx.font = `600 ${compact ? 7.8 : 9.5}px "DM Mono", monospace`;
+  ctx.font = `600 ${narrow ? 7.5 : compact ? 7.8 : 9.5}px "DM Mono", monospace`;
   const textW = ctx.measureText(titleText).width;
-  const pillW = Math.ceil(textW) + (compact ? 30 : 38);
-  const pillH = compact ? 16 : 20;
+  const pillW = Math.ceil(textW) + (narrow ? 24 : compact ? 28 : 38);
+  const pillH = narrow ? 15 : compact ? 16 : 20;
 
   let pillX = clamp(sh.x - pillW * 0.5, 8, state.width - pillW - 8);
-  let pillY = clamp(sh.y - outerR - pillH * 0.56, 25, state.height - pillH - 25);
+  let pillY = clamp(sh.y - outerR - pillH * 0.62, 23, state.height - pillH - 23);
 
-  // Nudge horizontally/vertically if another rim pill already occupies this exact band
+  // Nudge horizontally/vertically if another rim pill or sibling rim collides with this nameplate
   const pillCand = [
     [pillX, pillY],
+    [pillX, sh.y + outerR - pillH * 0.38],
     [pillX, pillY - pillH - 3],
-    [pillX + 24, pillY],
-    [pillX - 24, pillY]
+    [pillX + 26, pillY],
+    [pillX - 26, pillY],
+    [pillX + 26, sh.y + outerR - pillH * 0.38],
+    [pillX - 26, sh.y + outerR - pillH * 0.38]
   ];
-  for (const [cx, cy] of pillCand) {
+  let bestPill = null;
+  let bestPillPen = Infinity;
+  for (let idx = 0; idx < pillCand.length; idx += 1) {
+    const [cx, cy] = pillCand[idx];
     const test = {
       x: clamp(cx, 8, state.width - pillW - 8),
-      y: clamp(cy, 25, state.height - pillH - 25),
+      y: clamp(cy, 23, state.height - pillH - 23),
       w: pillW,
       h: pillH
     };
-    if (!placedRects.some((pr) => rectsOverlap(test, pr, 3))) {
-      pillX = test.x;
-      pillY = test.y;
-      break;
+    let pen = idx * 8;
+    for (const pr of placedRects) {
+      if (rectsOverlap(test, pr, 3)) pen += 1200;
+    }
+    // Avoid overlapping sibling lens circles on tight mobile screens
+    for (const other of scene.active) {
+      if (other.id === sh.id) continue;
+      const mx = test.x + test.w * 0.5;
+      const my = test.y + test.h * 0.5;
+      const d = hypot(mx - other.x, my - other.y);
+      if (d < outerR + pillH * 0.55) pen += 380;
+    }
+    if (pen < bestPillPen) {
+      bestPillPen = pen;
+      bestPill = test;
     }
   }
+  if (bestPill) {
+    pillX = bestPill.x;
+    pillY = bestPill.y;
+  }
 
-  drawRoundedPill(ctx, pillX, pillY, pillW, pillH, 2.5);
-  ctx.fillStyle = isDragging || isSelected ? "#1a1814" : "#f7f3e8";
+  drawRoundedPill(ctx, pillX, pillY, pillW, pillH, 2);
+  ctx.fillStyle = isDragging || isSelected ? "#102541" : "#f7f3e8";
   ctx.fill();
-  ctx.strokeStyle = isDragging || isSelected ? style.rim : "rgba(26, 24, 20, 0.58)";
+  ctx.strokeStyle = isDragging || isSelected ? (style.canvasRim || dotColor) : "rgba(16, 37, 65, 0.58)";
   ctx.lineWidth = 1.1;
   ctx.stroke();
 
   // Colored spectral lens dot
-  ctx.fillStyle = style.rim;
+  ctx.fillStyle = isDragging || isSelected ? (style.canvasRim || dotColor) : dotColor;
   ctx.beginPath();
-  ctx.arc(pillX + 8.5, pillY + pillH * 0.5, compact ? 2.7 : 3.2, 0, Math.PI * 2);
+  ctx.arc(pillX + (narrow ? 7.5 : 8.5), pillY + pillH * 0.5, narrow ? 2.5 : compact ? 2.7 : 3.2, 0, Math.PI * 2);
   ctx.fill();
 
   // Title text
-  ctx.fillStyle = isDragging || isSelected ? "#f6f2e7" : "#1a1814";
+  ctx.fillStyle = isDragging || isSelected ? "#f6f2e7" : "#102541";
   ctx.textAlign = "left";
   ctx.textBaseline = "middle";
-  ctx.fillText(titleText, pillX + 15, pillY + pillH * 0.5 + 0.5);
+  ctx.fillText(titleText, pillX + (narrow ? 13 : 15), pillY + pillH * 0.5 + 0.5);
 
-  // Clean machined knurl grip ticks well clear of the text (zero braille)
-  const knurlX = pillX + pillW - 10;
-  ctx.strokeStyle = isDragging || isSelected ? "rgba(246,242,231,0.48)" : "rgba(26,24,20,0.34)";
-  ctx.lineWidth = 0.85;
-  for (let ki = 0; ki < 3; ki += 1) {
-    ctx.beginPath();
-    ctx.moveTo(knurlX + ki * 2.4, pillY + 4.5);
-    ctx.lineTo(knurlX + ki * 2.4, pillY + pillH - 4.5);
-    ctx.stroke();
+  // Clean machined knurl grip ticks on desktop/tablet
+  if (!narrow) {
+    const knurlX = pillX + pillW - 10;
+    ctx.strokeStyle = isDragging || isSelected ? "rgba(246,242,231,0.48)" : "rgba(16,37,65,0.34)";
+    ctx.lineWidth = 0.85;
+    for (let ki = 0; ki < 3; ki += 1) {
+      ctx.beginPath();
+      ctx.moveTo(knurlX + ki * 2.4, pillY + 4.5);
+      ctx.lineTo(knurlX + ki * 2.4, pillY + pillH - 4.5);
+      ctx.stroke();
+    }
   }
   placedRects.push({ x: pillX, y: pillY, w: pillW, h: pillH });
 
-  // 2. Mounted 6-o'clock micro-telemetry readout (distortion & band)
-  const distPct = Math.round((shellCase ? shellCase.distortion : 0.5) * 100);
-  const footText = compact ? `${distPct}% DIST` : `${style.band} · ${distPct}% DIST`;
-  ctx.font = `500 ${compact ? 7 : 8.5}px "DM Mono", monospace`;
-  const fw = Math.ceil(ctx.measureText(footText).width) + 12;
-  const fh = compact ? 14 : 17;
-  let fx = clamp(sh.x - fw * 0.5, 8, state.width - fw - 8);
-  let fy = clamp(sh.y + outerR - fh * 0.48, 25, state.height - fh - 25);
+  // 2. Mounted 6-o'clock qualitative layer band stamp (no invented % distortion; suppressed on narrow mobile to prevent rim collision)
+  if (!narrow) {
+    const footText = compact ? style.compactBand : style.band;
+    ctx.font = `500 ${compact ? 7 : 8.5}px "DM Mono", monospace`;
+    const fw = Math.ceil(ctx.measureText(footText).width) + 12;
+    const fh = compact ? 14 : 17;
+    let fx = clamp(sh.x - fw * 0.5, 8, state.width - fw - 8);
+    let fy = clamp(sh.y + outerR - fh * 0.48, 25, state.height - fh - 25);
 
-  const footCand = [
-    [fx, fy],
-    [fx, fy + fh + 2],
-    [fx - 26, fy],
-    [fx + 26, fy]
-  ];
-  let footPlaced = false;
-  for (const [cx, cy] of footCand) {
-    const test = {
-      x: clamp(cx, 8, state.width - fw - 8),
-      y: clamp(cy, 25, state.height - fh - 25),
-      w: fw,
-      h: fh
-    };
-    if (!placedRects.some((pr) => rectsOverlap(test, pr, 3))) {
-      fx = test.x;
-      fy = test.y;
-      footPlaced = true;
-      break;
+    const footCand = [
+      [fx, fy],
+      [fx, sh.y - outerR - fh * 0.52],
+      [fx, fy + fh + 3],
+      [fx - 34, fy],
+      [fx + 34, fy]
+    ];
+    let footPlaced = false;
+    for (const [cx, cy] of footCand) {
+      const test = {
+        x: clamp(cx, 8, state.width - fw - 8),
+        y: clamp(cy, 25, state.height - fh - 25),
+        w: fw,
+        h: fh
+      };
+      if (!placedRects.some((pr) => rectsOverlap(test, pr, 4))) {
+        fx = test.x;
+        fy = test.y;
+        footPlaced = true;
+        break;
+      }
     }
-  }
 
-  if (footPlaced || !compact) {
-    drawRoundedPill(ctx, fx, fy, fw, fh, 2);
-    ctx.fillStyle = "rgba(244, 238, 224, 0.96)";
-    ctx.fill();
-    ctx.strokeStyle = "rgba(26, 24, 20, 0.42)";
-    ctx.lineWidth = 0.85;
-    ctx.stroke();
+    if (footPlaced) {
+      drawRoundedPill(ctx, fx, fy, fw, fh, 2);
+      ctx.fillStyle = "rgba(244, 238, 224, 0.96)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(16, 37, 65, 0.40)";
+      ctx.lineWidth = 0.85;
+      ctx.stroke();
 
-    ctx.fillStyle = sh.id === "feed" ? "#a62b0e" : "#302a20";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText(footText, fx + fw * 0.5, fy + fh * 0.5 + 0.5);
-    placedRects.push({ x: fx, y: fy, w: fw, h: fh });
+      ctx.fillStyle = sh.id === "feed" ? "#a62b0e" : sh.id === "local" ? "#1b6f50" : "#102541";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(footText, fx + fw * 0.5, fy + fh * 0.5 + 0.5);
+      placedRects.push({ x: fx, y: fy, w: fw, h: fh });
+    }
   }
 
   ctx.restore();
 }
 
 // ── NON-OVERLAPPING NODE CALLOUT ENGINE ────────────────────────────────────
+function drawNarrowNumberedPins(ctx, scene) {
+  for (let i = 0; i < scene.nodeStates.length; i += 1) {
+    const ns = scene.nodeStates[i];
+    const { x, y } = ns.pos;
+    const num = String(i + 1);
+    const isVenn = ns.vennVerified;
+    const isVisible = ns.visible;
+    const isErased = !isVisible && ns.erasedBy.length > 0;
+    const primaryShell = isVisible
+      ? ns.seeing[ns.seeing.length - 1]
+      : isErased
+        ? ns.erasedBy[ns.erasedBy.length - 1]
+        : null;
+    const style = primaryShell ? SHELL_STYLES[primaryShell.id] : null;
+
+    ctx.save();
+    if (isVenn) {
+      ctx.fillStyle = "#102541";
+      ctx.beginPath();
+      ctx.arc(x, y, 9.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#c48d24";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.fillStyle = "#fffdf5";
+    } else if (isVisible && style) {
+      ctx.fillStyle = style.railColor || style.rim;
+      ctx.beginPath();
+      ctx.arc(x, y, 8.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#fffdf7";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.fillStyle = "#fffdf7";
+    } else if (isErased) {
+      ctx.fillStyle = "rgba(24, 18, 16, 0.82)";
+      ctx.beginPath();
+      ctx.arc(x, y, 8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.setLineDash([2.5, 2]);
+      ctx.strokeStyle = "rgba(255, 196, 156, 0.82)";
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = "#ffd9bf";
+    } else {
+      ctx.fillStyle = "rgba(246, 242, 231, 0.92)";
+      ctx.beginPath();
+      ctx.arc(x, y, 7.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(16, 37, 65, 0.44)";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.fillStyle = "#405064";
+    }
+
+    ctx.font = `600 8.5px "DM Mono", monospace`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(num, x, y + 0.5);
+    ctx.restore();
+  }
+}
+
 function drawNodeCallouts(ctx, scene, placedRects) {
-  const { w, h, compact } = stageMetrics();
+  const { w, h, narrow, compact } = stageMetrics();
+  // On narrow mobile viewports (width <= 540), suppress overlapping floating node callout boxes
+  // and draw crisp numbered/colored physical pins inside the lenses; full visible/hidden readout sits in #vr-nodes below.
+  if (narrow) {
+    drawNarrowNumberedPins(ctx, scene);
+    return;
+  }
+
   const margin = 10;
 
   // Prioritize Venn-verified nodes, then visible nodes, then actively-erased blind-spot nodes
@@ -1954,19 +2329,21 @@ function drawNodeCallouts(ctx, scene, placedRects) {
     const style = SHELL_STYLES[primaryShell.id];
 
     const mainText = isVisible
-      ? (compact && ns.node.label.length > 26 ? `${ns.node.label.slice(0, 24).trimEnd()}…` : ns.node.label).toUpperCase()
+      ? (compact && ns.node.label.length > 26 ? compactNodeLabel(ns.node.label) : ns.node.label).toUpperCase()
       : `FILTERED OUT · ${ns.node.label.split(":")[0].toUpperCase()}`;
 
     const subText = isVenn
       ? compact ? "VENN RECOMBINED" : "VERIFIED IN VENN RECOMBINATION"
       : isVisible
         ? primaryShell.id === "local"
-          ? `THERMAL ${Math.round(ns.node.thermal * 100)}% · FIELD DIRECT`
+          ? ns.node.thermal >= 0.85
+            ? "L1 FIELD THERMAL · ACUTE"
+            : "L1 FIELD THERMAL · DIRECT"
           : primaryShell.id === "agency"
-            ? "AGENCY TELEMETRY LOCK"
+            ? "L3 MACRO TELEMETRY LOCK"
             : primaryShell.id === "feed"
-              ? "AMPLIFIED BY FEED"
-              : `${style.short.toUpperCase()} LOCK`
+              ? "L4 OUTRAGE BAND · AMPLIFIED"
+              : `${style.band}`
         : `BLIND SPOT IN ${style.short.toUpperCase()}`;
 
     ctx.save();
@@ -2051,7 +2428,7 @@ function drawNodeCallouts(ctx, scene, placedRects) {
     ctx.strokeStyle = isVenn
       ? "rgba(176, 124, 24, 0.85)"
       : isVisible
-        ? style.rim
+        ? style.canvasRim || style.rim
         : "rgba(255, 210, 178, 0.55)";
     ctx.lineWidth = 1;
     ctx.beginPath();
@@ -2067,18 +2444,18 @@ function drawNodeCallouts(ctx, scene, placedRects) {
     } else if (isVisible) {
       ctx.fillStyle =
         primaryShell.id === "feed"
-          ? "rgba(138, 28, 8, 0.92)"
+          ? "rgba(16, 37, 65, 0.94)"
           : primaryShell.id === "agency"
             ? "rgba(10, 32, 50, 0.94)"
             : primaryShell.id === "local"
-              ? "rgba(32, 12, 14, 0.94)"
+              ? "rgba(16, 36, 28, 0.94)"
               : primaryShell.id === "resident"
                 ? "rgba(34, 24, 10, 0.94)"
                 : "rgba(36, 24, 56, 0.94)";
-      ctx.strokeStyle = primaryShell.id === "local" ? "#ff7a3d" : style.rim;
+      ctx.strokeStyle = style.canvasRim || style.rim;
     } else {
       // Filtered-out ghost badge
-      ctx.fillStyle = "rgba(36, 22, 16, 0.72)";
+      ctx.fillStyle = "rgba(26, 22, 20, 0.78)";
       ctx.strokeStyle = "rgba(255, 186, 138, 0.55)";
     }
     ctx.lineWidth = isVenn ? 1.25 : 1;
@@ -2086,14 +2463,14 @@ function drawNodeCallouts(ctx, scene, placedRects) {
     ctx.stroke();
 
     // Left spectral strip
-    ctx.fillStyle = isVenn ? "#c98f1e" : isVisible ? (primaryShell.id === "local" ? "#ff6830" : style.rim) : "rgba(255,186,138,0.55)";
+    ctx.fillStyle = isVenn ? "#c98f1e" : isVisible ? (style.canvasRim || style.rim) : "rgba(255,186,138,0.55)";
     ctx.fillRect(chosen.x + 1, chosen.y + 1, 3, chosen.h - 2);
 
     // Label typography
     ctx.textAlign = "left";
     ctx.textBaseline = "top";
     ctx.font = `600 ${compact ? 7.8 : 10}px "DM Mono", monospace`;
-    ctx.fillStyle = isVenn ? "#19150e" : isVisible ? "#fff9f0" : "rgba(255, 220, 194, 0.84)";
+    ctx.fillStyle = isVenn ? "#102541" : isVisible ? "#fff9f0" : "rgba(255, 220, 194, 0.88)";
     ctx.fillText(mainText, chosen.x + padX + 2, chosen.y + (compact ? 3.5 : 5));
 
     ctx.font = `500 ${compact ? 6.8 : 8}px "DM Mono", monospace`;
@@ -2101,11 +2478,13 @@ function drawNodeCallouts(ctx, scene, placedRects) {
       ? "#8a5e10"
       : isVisible
         ? primaryShell.id === "local"
-          ? "#ffba75"
+          ? "#8be0ba"
           : primaryShell.id === "agency"
             ? "#8fd8ff"
-            : "rgba(255, 236, 206, 0.82)"
-        : "rgba(255, 194, 152, 0.74)";
+            : primaryShell.id === "feed"
+              ? "#ffbe8f"
+              : "rgba(255, 236, 206, 0.84)"
+        : "rgba(255, 194, 152, 0.78)";
     ctx.fillText(subText, chosen.x + padX + 2, chosen.y + (compact ? 14 : 18));
 
     ctx.restore();
@@ -2145,6 +2524,9 @@ function renderFrame() {
     { x: 0, y: 0, w: state.width, h: 24 },
     { x: 0, y: state.height - 24, w: state.width, h: 24 }
   ];
+  if (scene.feedScrimRect) {
+    placedRects.push(scene.feedScrimRect);
+  }
 
   // 4. Precision optical glass rings, 0°–360° degree ticks, specular highlights (ALL rings first!)
   for (const sh of scene.active) {
@@ -2158,7 +2540,7 @@ function renderFrame() {
 
   // 6. Consensus quote plaque inside the clearest wide full-spectrum Venn lens
   if (vennPlaques.length) {
-    drawVennConsensusPlaque(ctx, vennPlaques[vennPlaques.length - 1], scene, placedRects);
+    // What-holds synthesis now lives in the docked #venn-readout strip (no floating plaque over bezels)
   }
 
   // 7. Non-overlapping node callouts
@@ -2182,17 +2564,29 @@ function updateBroadsheet(scene) {
       ? state.selectedShellId
       : active[active.length - 1]?.id || "local";
 
+  updateVennReadout(scene);
   const sig = [
     caseData.id,
     focusedId,
     active.map((s) => s.id).join(","),
     visibleNodes.map((n) => `${n.node.id}:${n.vennVerified ? "V" : n.seeing.map((s) => s.id).join("+")}`).join("|"),
     blindNodes.map((n) => `${n.node.id}:${n.erasedBy.map((s) => s.id).join("+")}`).join("|"),
-    bestFullVenn ? `${bestFullVenn.a.id}&${bestFullVenn.b.id}` : bestIndependentVenn ? "contrast" : "none"
+    bestFullVenn
+      ? `${bestFullVenn.a.id}&${bestFullVenn.b.id}`
+      : scene.bestEmptyVenn
+        ? "empty-overlap"
+        : scene.bestEcho
+          ? "echo"
+          : bestIndependentVenn
+            ? "contrast"
+            : "none"
   ].join(";");
 
   if (sig === state.lastDomSig) return;
   state.lastDomSig = sig;
+
+  renderWitnesses(caseData, active);
+  renderDockedNodes(scene);
 
   // Visible count & list
   dom.visibleCount.textContent = `${visibleNodes.length} / ${nodeStates.length} physical nodes`;
@@ -2204,7 +2598,7 @@ function updateBroadsheet(scene) {
         const badges = ns.seeing
           .map((sh) => {
             const st = SHELL_STYLES[sh.id];
-            return `<span class="spec-badge"><span class="spec-dot" style="--dot-color:${st.rim}"></span>${escapeHtml(st.short)}</span>`;
+            return `<span class="spec-badge"><span class="spec-dot" style="--dot-color:${st.railColor || st.rim}"></span>${escapeHtml(st.short)}</span>`;
           })
           .join("");
         const vennTag = ns.vennVerified
@@ -2218,16 +2612,19 @@ function updateBroadsheet(scene) {
       .join("");
   }
 
-  // Focused shell live voice & visible facts
+  // Focused shell live voice & visible facts (qualitative band tag, zero invented % distortion)
   const focusedMeta = SHELL_MAP.get(focusedId);
   const focusedCase = caseData.shells[focusedId];
+  const focusedStyle = SHELL_STYLES[focusedId];
   if (focusedMeta && focusedCase) {
+    const clean = stripOuterQuotes(focusedCase.excerpt);
     const facts = (focusedCase.visibleFacts || [])
       .map((f) => `<span class="fact-chip">${escapeHtml(f)}</span>`)
       .join("");
+    const prov = SHELL_PROVENANCE_LABELS[focusedId] || `${focusedMeta.name} synthesis`;
     dom.focusedShellBox.innerHTML = `
-      <p class="shell-facts-label">Focused Shell · ${escapeHtml(focusedMeta.name)} (${escapeHtml(focusedMeta.layer)} · ${Math.round(focusedCase.distortion * 100)}% distortion)</p>
-      <p class="shell-quote-line"><strong>${escapeHtml(focusedCase.headline)}</strong> — ${escapeHtml(focusedCase.excerpt)}</p>
+      <p class="shell-facts-label">Focused Shell · ${escapeHtml(focusedMeta.name)} (${escapeHtml(focusedStyle ? focusedStyle.band : focusedMeta.layer)} · ${escapeHtml(prov)})</p>
+      <p class="shell-quote-line"><strong>${escapeHtml(focusedCase.headline)}</strong> — ${escapeHtml(clean.main)}${clean.note ? ` ${escapeHtml(clean.note)}` : ""}</p>
       <div class="fact-chips">${facts}</div>
     `;
   }
@@ -2274,11 +2671,127 @@ function updateBroadsheet(scene) {
     const sA = SHELL_STYLES[bestFullVenn.a.id].short;
     const sB = SHELL_STYLES[bestFullVenn.b.id].short;
     dom.colHolds.classList.add("is-recombined");
-    dom.kickerHolds.textContent = `What holds · Venn Recombined (${sA} ∩ ${sB})`;
+    dom.kickerHolds.textContent = `WHAT HOLDS · VENN RECOMBINED (${sA} ∩ ${sB})`;
   } else {
     dom.colHolds.classList.remove("is-recombined");
-    dom.kickerHolds.textContent = "What holds";
+    dom.kickerHolds.textContent = "WHAT HOLDS";
   }
+}
+
+const RECEIPT_DEFS = [
+  { label: "UN OCHA", re: /OCHA/i, fallback: "https://www.unocha.org/" },
+  { label: "WHO", re: /^(WHO\b|World Health)/i, fallback: "https://www.who.int/" },
+  { label: "Lancet", re: /Lancet/i, fallback: "https://www.lancetcountdown.org/" },
+  { label: "IEA", re: /\bIEA\b|International Energy/i, fallback: "https://www.iea.org/" },
+  { label: "MSF", re: /\bMSF\b|M[ée]decins/i, fallback: "https://www.msf.org/" },
+  { label: "Reuters DNR", re: /Reuters/i, fallback: "https://reutersinstitute.politics.ox.ac.uk/digital-news-report" }
+];
+
+function collectSources(node, out, depth = 0) {
+  if (!node || typeof node !== "object" || depth > 6) return out;
+  if (Array.isArray(node)) { node.forEach((n) => collectSources(n, out, depth + 1)); return out; }
+  if (typeof node.org === "string" && typeof node.url === "string" && node.url.startsWith("https://")) out.push(node);
+  for (const v of Object.values(node)) if (v && typeof v === "object") collectSources(v, out, depth + 1);
+  return out;
+}
+
+function renderReceipts(c) {
+  if (!dom.receipts) return;
+  const own = collectSources([ARTICLE_MAP.get(c.articleId), ARTICLE_MAP.get(c.secondaryArticleId)], []);
+  const all = collectSources(articles, []);
+  const caseText = JSON.stringify(c);
+  dom.receipts.innerHTML = RECEIPT_DEFS.map((d) => {
+    const hit = own.find((s) => d.re.test(s.org));
+    const any = hit || all.find((s) => d.re.test(s.org));
+    const cited = Boolean(hit) || d.re.test(caseText);
+    const url = any ? any.url : d.fallback;
+    return `<a class="receipt-link${cited ? " is-cited" : ""}" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(d.label)} ↗</a>`;
+  }).join("");
+}
+
+function renderWitnesses(caseData, active) {
+  if (!dom.railQuotes) return;
+  dom.railQuotes.innerHTML = active
+    .map((sh) => {
+      const meta = SHELL_MAP.get(sh.id);
+      const sc = caseData.shells[sh.id];
+      const st = SHELL_STYLES[sh.id];
+      if (!meta || !sc) return "";
+      const clean = stripOuterQuotes(sc.excerpt);
+      const provLabel = SHELL_PROVENANCE_LABELS[sh.id] || "Lens synthesis";
+      const accent = st.railColor || st.rim;
+      return `<figure class="witness" style="--w-color:${escapeHtml(accent)}"><span class="synth-tag">${escapeHtml(provLabel)}</span><p class="note-body">${escapeHtml(clean.main)}</p>${clean.note ? `<span class="quote-note">${escapeHtml(clean.note)}</span>` : ""}<cite>${escapeHtml(meta.name)} · ${escapeHtml(sc.headline)}</cite></figure>`;
+    })
+    .join("");
+}
+
+function renderDockedNodes(scene) {
+  if (!dom.vrNodes) return;
+  dom.vrNodes.innerHTML = scene.nodeStates
+    .map((ns, idx) => {
+      const num = idx + 1;
+      const isVenn = ns.vennVerified;
+      const isVisible = ns.visible;
+      const isErased = !isVisible && ns.erasedBy.length > 0;
+      const primaryShell = isVisible
+        ? ns.seeing[ns.seeing.length - 1]
+        : isErased
+          ? ns.erasedBy[ns.erasedBy.length - 1]
+          : null;
+      const st = primaryShell ? SHELL_STYLES[primaryShell.id] : null;
+      const cls = isVenn ? " is-venn" : isErased ? " is-erased" : !isVisible ? " is-blind" : "";
+      const pinStyle =
+        !isVenn && isVisible && st
+          ? ` style="--pin-bg:${escapeHtml(st.railColor || st.rim)};--pin-fg:#fffdf7;--pin-border:${escapeHtml(st.railColor || st.rim)}"`
+          : "";
+      const tag = isVenn
+        ? "VENN"
+        : isVisible && st
+          ? st.pinTag
+          : isErased
+            ? "DROPPED"
+            : "OUT";
+      const shortName = compactNodeLabel(ns.node.label, 20);
+      return `<li class="vr-node${cls}"${pinStyle}><span class="vr-node-pin">${num}</span><span class="vr-node-label">${escapeHtml(shortName)}</span><span class="vr-node-tag">${escapeHtml(tag)}</span></li>`;
+    })
+    .join("");
+}
+
+function updateVennReadout(scene) {
+  if (!dom.vennReadout) return;
+  const { bestFullVenn: f, bestEmptyVenn: empty, bestEcho: e, bestIndependentVenn: ind, nodeStates } = scene;
+  const visCount = nodeStates.filter((n) => n.visible).length;
+  const totalCount = nodeStates.length;
+  let st = "idle", stamp = "", text = "", pair = null;
+  if (f) {
+    st = "full"; pair = f;
+    const locked = f.groundedNodes.map((n) => compactNodeLabel(n.label, 24)).join(" + ");
+    stamp = `TRIANGULATED · ${SHELL_STYLES[f.a.id].compactLabel} ∩ ${SHELL_STYLES[f.b.id].compactLabel}`;
+    text = `Locked on ${locked} · ${visCount}/${totalCount} physical nodes visible · ${stageMetrics().narrow ? "synthesis below ↓" : "synthesis in rail →"}`;
+  } else if (empty) {
+    st = "empty-overlap"; pair = empty;
+    stamp = `OVERLAP ON EMPTY GROUND · NO NODE LOCKED`;
+    text = `Slide ${SHELL_STYLES[empty.a.id].short} ∩ ${SHELL_STYLES[empty.b.id].short} onto a physical node to triangulate.`;
+  } else if (e) {
+    st = "echo"; pair = e;
+    stamp = "ECHO LOOP · L4 ∩ L4 (1 SHALLOW ROOT)";
+    text = "Viral Feed & Synthetic AI repeat one another — zero independent confirmation.";
+  } else if (ind) {
+    st = "contrast"; pair = ind;
+    stamp = `CONTRAST APERTURE · ${SHELL_STYLES[ind.a.id].compactLabel} ∩ ${SHELL_STYLES[ind.b.id].compactLabel}`;
+    text = `Exposes L4 blind spots (${visCount}/${totalCount} visible); overlap two grounded shells (L0–L3) to triangulate.`;
+  } else {
+    stamp = "SEPARATE SHELLS · DRAG TO OVERLAP";
+    text = `${visCount}/${totalCount} physical nodes visible — drag Agency & Field onto one node or Snap to Triangulate.`;
+  }
+  const key = st + "|" + stamp + "|" + text;
+  if (dom.vennReadout.dataset.key !== key) {
+    dom.vennReadout.dataset.key = key;
+    dom.vennReadout.dataset.state = st;
+    dom.vrStamp.textContent = stamp;
+    dom.vrText.textContent = text;
+  }
+  if (pair) dom.vennReadout.style.setProperty("--caret-x", `${clamp((pair.mx / state.width) * 100, 4, 96).toFixed(1)}%`);
 }
 
 function updateCaseStaticDom() {
@@ -2288,7 +2801,8 @@ function updateCaseStaticDom() {
   dom.caseTitle.textContent = c.title;
   dom.textHolds.textContent = c.whatHolds;
   dom.textPulls.textContent = c.whereTheyPullApart;
-  dom.textOpen.innerHTML = `<strong>Still open</strong> ${escapeHtml(c.stillOpen)}`;
+  dom.textOpen.textContent = c.stillOpen;
+  renderReceipts(c);
   dom.textLever.textContent = c.lever;
 
   // Real provenance stats from `articles` & `diversityStats`
@@ -2618,7 +3132,7 @@ function buildStaticUi() {
       role="tab"
       data-case-id="${escapeHtml(item.id)}"
       aria-selected="${item.id === state.caseId ? "true" : "false"}"
-    >${escapeHtml(item.tab)}</button>`
+    ><span class="t-long">${escapeHtml(item.tab)}</span><span class="t-short" aria-hidden="true">${escapeHtml(item.short)}</span></button>`
   ).join("");
 
   dom.folioTabs.addEventListener("click", (e) => {
@@ -2627,7 +3141,7 @@ function buildStaticUi() {
     selectCase(btn.dataset.caseId);
   });
 
-  // 5 observer shell toggles inside the minimal glass tray
+  // 5 observer shell switches inside the archival broadsheet tray
   const frag = document.createDocumentFragment();
   for (const s of OBSERVER_SHELLS) {
     const btn = document.createElement("button");
@@ -2635,7 +3149,7 @@ function buildStaticUi() {
     btn.className = "tray-toggle";
     btn.dataset.shellId = s.id;
     btn.setAttribute("aria-pressed", DEFAULT_ACTIVE_SHELLS.includes(s.id) ? "true" : "false");
-    btn.style.setProperty("--shell-color", SHELL_STYLES[s.id]?.rim || s.color);
+    btn.style.setProperty("--shell-color", SHELL_STYLES[s.id]?.railColor || SHELL_STYLES[s.id]?.rim || s.color);
     btn.innerHTML = `<span class="lens-ring" aria-hidden="true"></span><span>${escapeHtml(s.name)}</span><span class="lens-layer">${escapeHtml(s.layer)}</span>`;
     btn.addEventListener("click", () => toggleShell(s.id));
     frag.appendChild(btn);
@@ -2679,6 +3193,8 @@ function getMetrics() {
       overlapPx: Math.round(p.overlapDepth)
     })),
     hasFullSpectrumVenn: Boolean(scene.bestFullVenn),
+    hasEchoLoop: Boolean(scene.bestEcho),
+    receiptCount: dom.receipts ? dom.receipts.querySelectorAll("a").length : 0,
     vennOverlapPx: scene.bestFullVenn ? Math.round(scene.bestFullVenn.overlapDepth) : 0,
     canvasSize: {
       width: state.width,
@@ -2730,6 +3246,14 @@ function init() {
   dom.textLever = document.getElementById("text-lever");
   dom.layerScale = document.getElementById("layer-scale");
   dom.provenanceNote = document.getElementById("provenance-note");
+  dom.receipts = document.getElementById("receipts");
+  dom.railQuotes = document.getElementById("rail-quotes");
+  dom.vennReadout = document.getElementById("venn-readout");
+  dom.vrStamp = document.getElementById("vr-stamp");
+  dom.vrText = document.getElementById("vr-text");
+  dom.vrNodes = document.getElementById("vr-nodes");
+  const tele = document.getElementById("telemetry-details");
+  if (tele && window.innerWidth <= 640) tele.removeAttribute("open");
 
   buildStaticUi();
   updateCaseStaticDom();

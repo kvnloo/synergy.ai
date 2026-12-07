@@ -20,33 +20,36 @@ const WALL_STYLE = {
   feed: {
     plate: "WALL I",
     shortPlate: "I",
-    accent: "#e5522d",
-    accentDeep: "#b83617",
-    penumbraA: "rgba(229, 82, 45, 0.42)",
-    penumbraB: "rgba(31, 111, 159, 0.22)",
-    beamRgb: "229, 82, 45",
+    shortLamp: "FEED",
+    accent: "#d94824",
+    accentDeep: "#9e2a0e",
+    penumbraA: "rgba(217, 72, 36, 0.42)",
+    penumbraB: "rgba(27, 101, 145, 0.22)",
+    beamRgb: "217, 72, 36",
     facetTint: [232, 168, 146],
     phase: 0.2
   },
   agency: {
     plate: "WALL II",
     shortPlate: "II",
-    accent: "#1f6f9f",
-    accentDeep: "#155175",
-    penumbraA: "rgba(31, 111, 159, 0.36)",
-    penumbraB: "rgba(229, 82, 45, 0.16)",
-    beamRgb: "31, 111, 159",
+    shortLamp: "AGENCY",
+    accent: "#1b6591",
+    accentDeep: "#134f73",
+    penumbraA: "rgba(27, 101, 145, 0.36)",
+    penumbraB: "rgba(217, 72, 36, 0.16)",
+    beamRgb: "27, 101, 145",
     facetTint: [168, 198, 218],
     phase: 2.1
   },
   local: {
     plate: "WALL III",
     shortPlate: "III",
-    accent: "#2d7a59",
-    accentDeep: "#1f5940",
-    penumbraA: "rgba(45, 122, 89, 0.34)",
-    penumbraB: "rgba(31, 111, 159, 0.18)",
-    beamRgb: "45, 122, 89",
+    shortLamp: "FIELD",
+    accent: "#266c4e",
+    accentDeep: "#1b573e",
+    penumbraA: "rgba(38, 108, 78, 0.34)",
+    penumbraB: "rgba(27, 101, 145, 0.18)",
+    beamRgb: "38, 108, 78",
     facetTint: [173, 206, 187],
     phase: 4.1
   }
@@ -297,15 +300,120 @@ function createPlasterPattern(ctx) {
   return ctx.createPattern(tile, "repeat");
 }
 
-/* ---------- Text Wrapping Utilities ---------- */
+/* ---------- Text Wrapping, Title Case & Epistemic Quote Hygiene ---------- */
 
-function wrapLines(ctx, text, maxWidth, maxLines) {
+const UPPER_ACRONYMS = new Set([
+  "AI", "DM", "UN", "ER", "ERR", "WHO", "IEA", "US", "EU",
+  "UNHCR", "OCHA", "NRC", "ICRC", "MSF", "GLP-1", "HNRP", "DNR"
+]);
+
+const SMALL_TITLE_WORDS = new Set([
+  "a", "an", "and", "as", "at", "but", "by", "for",
+  "in", "nor", "of", "on", "or", "per", "the", "to", "vs", "vs."
+]);
+
+function formatWallHeadline(raw, shellId) {
+  const text = String(raw || "").trim();
+  if (!text) return "";
+  const letters = text.replace(/[^A-Za-z]/g, "");
+  const isAllCaps = shellId === "feed" || (letters.length > 6 && letters === letters.toUpperCase());
+  if (!isAllCaps) return text;
+
+  const tokens = text.split(/(\s+)/);
+  let forceCap = true;
+  return tokens
+    .map((tok) => {
+      if (/^\s+$/.test(tok)) return tok;
+      if (/^[—–+:|/]$/.test(tok)) {
+        forceCap = true;
+        return tok;
+      }
+      const parts = tok.split("-");
+      const converted = parts
+        .map((part, pi) => {
+          const m = part.match(/^(['"“‘($]*)(.*?)([.,;:!?'”’)]*)$/);
+          if (!m) return part;
+          const [, lead, core, trail] = m;
+          if (!core) return part;
+          const upper = core.toUpperCase();
+          const lower = core.toLowerCase();
+          let out;
+          if (UPPER_ACRONYMS.has(upper)) {
+            out = upper;
+          } else if (/^\d/.test(core)) {
+            out = core;
+          } else if (!forceCap && (pi > 0 || !lead) && SMALL_TITLE_WORDS.has(lower)) {
+            out = lower;
+          } else {
+            out = lower.charAt(0).toUpperCase() + lower.slice(1);
+          }
+          return `${lead}${out}${trail}`;
+        })
+        .join("-");
+      forceCap = false;
+      return converted;
+    })
+    .join("");
+}
+
+function stripOuterQuotes(text) {
+  return String(text || "")
+    .trim()
+    .replace(/^[“”"']+/, "")
+    .replace(/[“”"']+$/, "")
+    .trim();
+}
+
+function extractAgencyAttribution(headline) {
+  const m = String(headline || "").match(/\(([^)]+)\)\s*$/);
+  return m ? m[1].trim() : "Primary agencies";
+}
+
+function formatShellPassage(shellId, shellData) {
+  const raw = String(shellData?.excerpt || "").trim();
+  if (shellId === "agency") {
+    const attr = extractAgencyAttribution(shellData?.headline);
+    // Remove curly quotes from multi-agency or composite statistical summaries
+    return {
+      tag: `Agency brief · ${attr}`,
+      body: stripOuterQuotes(raw).replace(/[“”]/g, "")
+    };
+  }
+  if (shellId === "local") {
+    return {
+      tag: "Composite field note",
+      body: stripOuterQuotes(raw).replace(/[“”]/g, "")
+    };
+  }
+  if (shellId === "resident") {
+    return {
+      tag: "Composite affected-person note",
+      body: stripOuterQuotes(raw).replace(/[“”]/g, "")
+    };
+  }
+  if (shellId === "ai") {
+    return {
+      tag: "Illustrative synthetic AI summary",
+      body: stripOuterQuotes(raw).replace(/[“”]/g, "")
+    };
+  }
+  return {
+    tag: "Observed feed pattern",
+    body: stripOuterQuotes(raw).replace(/[“”]/g, "")
+  };
+}
+
+function getUnifiedFactCounts(shellData) {
+  const totalFacts = (state.currentCase?.physicalNodes || []).length || 5;
+  const litFacts = Math.min(totalFacts, (shellData?.visibleFacts || []).length);
+  return { litFacts, totalFacts };
+}
+
+function wrapLines(ctx, text, maxWidth) {
   const words = String(text || "").trim().split(/\s+/).filter(Boolean);
   if (!words.length) return [];
-
   const lines = [];
   let current = words[0];
-
   for (let i = 1; i < words.length; i += 1) {
     const candidate = `${current} ${words[i]}`;
     if (ctx.measureText(candidate).width <= maxWidth) {
@@ -313,32 +421,10 @@ function wrapLines(ctx, text, maxWidth, maxLines) {
     } else {
       lines.push(current);
       current = words[i];
-      if (lines.length === maxLines - 1) {
-        // Pack remaining words onto the last line with clean truncation
-        const rest = [current].concat(words.slice(i + 1)).join(" ");
-        lines.push(truncateText(ctx, rest, maxWidth));
-        return lines;
-      }
     }
   }
-  lines.push(truncateText(ctx, current, maxWidth));
-  return lines.slice(0, maxLines);
-}
-
-function truncateText(ctx, text, maxWidth) {
-  const str = String(text || "");
-  if (ctx.measureText(str).width <= maxWidth) return str;
-  let lo = 0;
-  let hi = str.length;
-  while (lo < hi) {
-    const mid = (lo + hi + 1) >> 1;
-    if (ctx.measureText(`${str.slice(0, mid)}…`).width <= maxWidth) {
-      lo = mid;
-    } else {
-      hi = mid - 1;
-    }
-  }
-  return lo > 1 ? `${str.slice(0, lo).trimEnd()}…` : "…";
+  lines.push(current);
+  return lines;
 }
 
 /* ---------- Application State ---------- */
@@ -375,6 +461,8 @@ const state = {
 
 /* ---------- DOM Handles ---------- */
 
+const stageWrap = document.getElementById("stage-wrap");
+const floorRailEl = document.getElementById("floor-rail");
 const canvas = document.getElementById("cave-canvas");
 const canvasFrame = document.getElementById("canvas-frame");
 const ctx = canvas.getContext("2d");
@@ -395,6 +483,90 @@ const edLeverEl = document.getElementById("ed-lever");
 const convergenceStatEl = document.getElementById("convergence-stat");
 const openStatEl = document.getElementById("open-stat");
 const colophonEl = document.getElementById("colophon");
+const sourceLinksEl = document.getElementById("source-links");
+const shellTabs = Array.from(document.querySelectorAll(".shell-tab"));
+const shellCardEl = document.getElementById("shell-card");
+let inspectedShell = "feed";
+const placardCache = new Map();
+
+function renderShellCard() {
+  if (!shellCardEl) return;
+  const sd = state.currentCase.shells[inspectedShell];
+  if (!sd) return;
+  const passage = formatShellPassage(inspectedShell, sd);
+  const { litFacts, totalFacts } = getUnifiedFactCounts(sd);
+
+  shellCardEl.dataset.shell = inspectedShell;
+  shellCardEl.innerHTML = "";
+
+  const meta = document.createElement("div");
+  meta.className = "shell-card-meta";
+  const tagSpan = document.createElement("span");
+  tagSpan.textContent = passage.tag;
+  const countSpan = document.createElement("span");
+  countSpan.textContent = `${litFacts}/${totalFacts} facts lit`;
+  meta.append(tagSpan, countSpan);
+
+  const h = document.createElement("h3");
+  h.className = "shell-card-head";
+  h.textContent = formatWallHeadline(sd.headline, inspectedShell);
+
+  const q = document.createElement("p");
+  q.className = "shell-card-quote";
+  q.textContent = passage.body;
+
+  const lit = document.createElement("p");
+  lit.className = "shell-card-facts";
+  const litB = document.createElement("strong");
+  litB.textContent = `Lit (${litFacts}/${totalFacts}) · `;
+  lit.append(litB, document.createTextNode((sd.visibleFacts || []).join(" · ")));
+
+  const dark = document.createElement("p");
+  dark.className = "shell-card-facts";
+  const darkB = document.createElement("strong");
+  darkB.textContent = "Umbra · hidden in this shell · ";
+  dark.append(darkB, document.createTextNode((sd.hiddenFacts || []).map((f) => `∅ ${f}`).join("   ")));
+
+  shellCardEl.append(meta, h, q, lit, dark);
+  shellTabs.forEach((t) => {
+    const on = t.dataset.shell === inspectedShell;
+    t.classList.toggle("is-active", on);
+    t.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+}
+
+function renderBriefReceipts(linkedArticle) {
+  if (!sourceLinksEl) return;
+  sourceLinksEl.innerHTML = "";
+  const lbl = document.createElement("span");
+  lbl.className = "source-links-label";
+  lbl.textContent = "Brief receipts";
+  sourceLinksEl.appendChild(lbl);
+
+  const seen = new Set();
+  const list = [];
+  for (const slide of linkedArticle?.slides || []) {
+    for (const src of slide.sources || []) {
+      if (!src?.url || !/^https?:\/\//i.test(src.url)) continue;
+      const org = String(src.org || src.title || "Primary source").split("—")[0].split(":")[0].trim();
+      const key = org.toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      list.push({ org, url: src.url });
+      if (list.length >= 6) break;
+    }
+    if (list.length >= 6) break;
+  }
+
+  for (const item of list) {
+    const a = document.createElement("a");
+    a.href = item.url;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    a.textContent = `${item.org} ↗`;
+    sourceLinksEl.appendChild(a);
+  }
+}
 
 /* ---------- UI Synchronization ---------- */
 
@@ -409,11 +581,7 @@ function updateCaseDOM() {
   edHoldsEl.textContent = c.whatHolds;
   edApartEl.textContent = c.whereTheyPullApart;
   edOpenEl.textContent = c.stillOpen;
-
-  edLeverEl.innerHTML = "";
-  const leverLabel = document.createElement("strong");
-  leverLabel.textContent = "Lever";
-  edLeverEl.append(leverLabel, document.createTextNode(c.lever));
+  edLeverEl.textContent = c.lever;
 
   // Connect authentic Synergy brief & diversityStats + PROJECTION_LAYERS depth trace
   const linkedArticle = articleById[c.articleId];
@@ -427,11 +595,11 @@ function updateCaseDOM() {
   const leftSpan = document.createElement("span");
   if (linkedArticle && stats) {
     const b = document.createElement("strong");
-    b.textContent = `Synergy brief: `;
+    b.textContent = "Synergy brief: ";
     leftSpan.append(
       b,
       document.createTextNode(
-        `“${linkedArticle.title}” · ${stats.sources} sources · ${stats.lenses} lenses · ${stats.quoted} quoted`
+        `${linkedArticle.title} · ${stats.sources} sources · ${stats.lenses} lenses · ${stats.quoted} quoted`
       )
     );
   } else {
@@ -440,6 +608,9 @@ function updateCaseDOM() {
   const rightSpan = document.createElement("span");
   rightSpan.textContent = layerTrace;
   colophonEl.append(leftSpan, rightSpan);
+
+  renderBriefReceipts(linkedArticle);
+  renderShellCard();
 
   // Sync folio buttons
   const buttons = folioNav.querySelectorAll(".folio-btn");
@@ -460,12 +631,13 @@ function updateControlsDOM() {
   ampValueEl.classList.toggle("is-strobe", isStrobe);
   ampRegimeEl.classList.toggle("is-strobe", isStrobe);
 
+  const isCompact = state.width < 820;
   if (state.feedAmp < 0.22) {
-    ampRegimeEl.textContent = "Collimated · Crisp triangulation";
+    ampRegimeEl.textContent = isCompact ? "Collimated · Crisp" : "Collimated · Crisp triangulation";
   } else if (state.feedAmp < 0.55) {
-    ampRegimeEl.textContent = "Wide-angle skew · Emerging echo";
+    ampRegimeEl.textContent = isCompact ? "Wide-angle skew" : "Wide-angle skew · Emerging echo";
   } else {
-    ampRegimeEl.textContent = "Red strobe · 6× echo clones · Center dimmed";
+    ampRegimeEl.textContent = isCompact ? "Red strobe · 6× echo" : "Red strobe · 6× echo clones · Center dimmed";
   }
 
   lampButtons.forEach((btn) => {
@@ -513,99 +685,64 @@ function selectCase(idOrIndex, instant = false) {
 
 /* ---------- Chamber Layout Computation (Desktop vs Mobile) ---------- */
 
+function getMobileRailHeight() {
+  if (!floorRailEl) return 104;
+  const h = Math.ceil(floorRailEl.getBoundingClientRect().height);
+  return h > 30 ? h : 104;
+}
+
+const MOBILE_STAGE_BOTTOM = 232;
+const MOBILE_RAIL_GAP_TOP = 6;
+const MOBILE_RAIL_GAP_BOT = 10;
+const MOBILE_WALL_GAP = 9;
+const MOBILE_WALL_H = 248;
+
 function computeChamberGeometry(W, H) {
   const compact = W < 820;
 
   if (!compact) {
-    const padX = Math.max(18, Math.round(W * 0.016));
-    const padTop = Math.max(14, Math.round(H * 0.026));
-    const padBot = Math.max(20, Math.round(H * 0.036));
-    const leftWallRight = Math.round(W * 0.305);
-    const rightWallLeft = Math.round(W * 0.695);
-    const rightSplitTop = Math.round(H * 0.482);
-    const rightSplitBot = Math.round(H * 0.514);
-    const perspInset = Math.round(H * 0.036);
+    const padX = Math.max(16, Math.round(W * 0.014));
+    const padTop = 10;
+    const padBot = 24;
+    const leftWallRight = Math.round(W * 0.308);
+    const rightWallLeft = Math.round(W * 0.692);
+    const rightGap = 10;
+    const availH = H - padTop - padBot;
+    const rightHalfH = Math.floor((availH - rightGap) / 2);
+    const rightSplitBot = padTop + rightHalfH + rightGap;
+
+    const makeRectWall = (id, x, y, w, h) => ({
+      id,
+      rect: { x, y, w, h },
+      quad: [
+        { x, y },
+        { x: x + w, y },
+        { x: x + w, y: y + h },
+        { x, y: y + h }
+      ],
+      innerBox: { x: x + 11, y: y + 9, w: w - 22, h: h - 18 }
+    });
 
     const walls = {
-      feed: {
-        id: "feed",
-        rect: {
-          x: padX,
-          y: padTop,
-          w: leftWallRight - padX,
-          h: H - padTop - padBot
-        },
-        quad: [
-          { x: padX, y: padTop },
-          { x: leftWallRight, y: padTop + perspInset },
-          { x: leftWallRight, y: H - padBot - perspInset },
-          { x: padX, y: H - padBot }
-        ],
-        innerBox: {
-          x: padX + 14,
-          y: padTop + perspInset + 8,
-          w: leftWallRight - padX - 28,
-          h: H - padTop - padBot - perspInset * 2 - 16
-        }
-      },
-      agency: {
-        id: "agency",
-        rect: {
-          x: rightWallLeft,
-          y: padTop,
-          w: W - padX - rightWallLeft,
-          h: rightSplitTop - padTop
-        },
-        quad: [
-          { x: rightWallLeft, y: padTop + Math.round(perspInset * 0.65) },
-          { x: W - padX, y: padTop },
-          { x: W - padX, y: rightSplitTop },
-          { x: rightWallLeft, y: rightSplitTop - 6 }
-        ],
-        innerBox: {
-          x: rightWallLeft + 14,
-          y: padTop + Math.round(perspInset * 0.65) + 6,
-          w: W - padX - rightWallLeft - 28,
-          h: rightSplitTop - padTop - Math.round(perspInset * 0.65) - 14
-        }
-      },
-      local: {
-        id: "local",
-        rect: {
-          x: rightWallLeft,
-          y: rightSplitBot,
-          w: W - padX - rightWallLeft,
-          h: H - padBot - rightSplitBot
-        },
-        quad: [
-          { x: rightWallLeft, y: rightSplitBot + 6 },
-          { x: W - padX, y: rightSplitBot },
-          { x: W - padX, y: H - padBot },
-          { x: rightWallLeft, y: H - padBot - Math.round(perspInset * 0.65) }
-        ],
-        innerBox: {
-          x: rightWallLeft + 14,
-          y: rightSplitBot + 10,
-          w: W - padX - rightWallLeft - 28,
-          h: H - padBot - rightSplitBot - Math.round(perspInset * 0.65) - 16
-        }
-      }
+      feed: makeRectWall("feed", padX, padTop, leftWallRight - padX, availH),
+      agency: makeRectWall("agency", rightWallLeft, padTop, W - padX - rightWallLeft, rightHalfH),
+      local: makeRectWall("local", rightWallLeft, rightSplitBot, W - padX - rightWallLeft, availH - rightHalfH - rightGap)
     };
 
     const centerZone = {
-      x: leftWallRight + 10,
+      x: leftWallRight + 8,
       y: padTop,
-      w: rightWallLeft - leftWallRight - 20,
-      h: H - padTop - padBot
+      w: rightWallLeft - leftWallRight - 16,
+      h: availH
     };
 
     const cx = W * 0.5;
-    const cy = H * 0.49;
-    const radius = Math.min(centerZone.w * 0.235, centerZone.h * 0.255, 134);
+    const cy = padTop + availH * 0.485;
+    const radius = Math.min(centerZone.w * 0.225, centerZone.h * 0.245, 124);
 
     // Lamp positions around the central chamber perimeter
-    const feedRailFarX = cx + radius * 1.48;
-    const feedRailNearX = cx + radius * 1.04;
+    const feedRailFarX = cx + radius * 1.82;
+    const feedRailNearX = cx + radius * 1.38;
     const feedRailY = cy + radius * 0.08;
     const lamps = {
       feed: {
@@ -616,26 +753,36 @@ function computeChamberGeometry(W, H) {
       },
       agency: {
         x: cx - radius * 1.16,
-        y: cy + radius * 1.08
+        y: cy + radius * 1.06
       },
       local: {
         x: cx - radius * 1.16,
-        y: cy - radius * 1.08
+        y: cy - radius * 1.06
       }
     };
 
-    return { compact: false, walls, centerZone, cx, cy, radius, lamps };
+    return {
+      compact: false,
+      corridor: { x: leftWallRight, y: 0, w: rightWallLeft - leftWallRight, h: H },
+      walls,
+      centerZone,
+      cx,
+      cy,
+      radius,
+      lamps
+    };
   }
 
   // Compact mobile architectural section (390x844 target)
   const pad = 8;
-  const stageBottom = 208;
-  const midGap = 8;
-  const row1Top = stageBottom + midGap;
-  const row1H = 144;
-  const row2Top = row1Top + row1H + midGap;
-  const row2H = Math.max(122, H - row2Top - pad);
-  const halfW = (W - pad * 3) / 2;
+  const stageBottom = MOBILE_STAGE_BOTTOM;
+  const railH = getMobileRailHeight();
+  const row1Top = stageBottom + MOBILE_RAIL_GAP_TOP + railH + MOBILE_RAIL_GAP_BOT;
+  const midGap = MOBILE_WALL_GAP;
+  const rowH = Math.max(MOBILE_WALL_H, Math.floor((H - row1Top - pad - midGap * 2) / 3));
+  const row2Top = row1Top + rowH + midGap;
+  const row3Top = row2Top + rowH + midGap;
+  const fullW = W - pad * 2;
 
   const makeBoxWall = (id, x, y, w, h) => ({
     id,
@@ -646,13 +793,13 @@ function computeChamberGeometry(W, H) {
       { x: x + w, y: y + h },
       { x, y: y + h }
     ],
-    innerBox: { x: x + 8, y: y + 6, w: w - 16, h: h - 12 }
+    innerBox: { x: x + 9, y: y + 8, w: w - 18, h: h - 16 }
   });
 
   const walls = {
-    feed: makeBoxWall("feed", pad, row1Top, halfW, row1H),
-    agency: makeBoxWall("agency", pad * 2 + halfW, row1Top, halfW, row1H),
-    local: makeBoxWall("local", pad, row2Top, W - pad * 2, row2H)
+    feed: makeBoxWall("feed", pad, row1Top, fullW, rowH),
+    agency: makeBoxWall("agency", pad, row2Top, fullW, rowH),
+    local: makeBoxWall("local", pad, row3Top, fullW, rowH)
   };
 
   const centerZone = {
@@ -663,13 +810,13 @@ function computeChamberGeometry(W, H) {
   };
 
   const cx = W * 0.5;
-  const cy = 100;
-  const radius = Math.min(W * 0.125, 45);
+  const cy = 104;
+  const radius = Math.min(W * 0.102, 36);
 
-  // Place mobile lamps in upper/lower optical halo clear of left/right node columns
-  const feedFar = cx + radius * 1.32;
-  const feedNear = cx + radius * 0.92;
-  const feedY = cy + radius * 1.24;
+  // Place mobile lamps in upper/lower central optical corridor clear of left/right node columns
+  const feedFar = cx + 42;
+  const feedNear = cx + 22;
+  const feedY = cy + radius + 24;
   const lamps = {
     feed: {
       x: lerp(feedFar, feedNear, state.feedAmp),
@@ -678,19 +825,84 @@ function computeChamberGeometry(W, H) {
       railEnd: { x: feedNear, y: feedY }
     },
     agency: {
-      x: cx - radius * 0.74,
-      y: cy + radius * 1.28
+      x: cx - 32,
+      y: cy + radius + 24
     },
     local: {
-      x: cx - radius * 0.74,
-      y: cy - radius * 1.26
+      x: cx,
+      y: cy - radius - 22
     }
   };
 
-  return { compact: true, walls, centerZone, cx, cy, radius, lamps };
+  return { compact: true, railTop: stageBottom + MOBILE_RAIL_GAP_TOP, walls, centerZone, cx, cy, radius, lamps };
 }
 
 /* ---------- 3D Sculpture & Optical Projection Math ---------- */
+
+function layoutPlacard(id, inner, compact) {
+  const key = `${id}|${state.currentCase.id}|${Math.round(inner.w)}|${Math.round(inner.h)}|${compact}`;
+  const cached = placardCache.get(key);
+  if (cached) return cached;
+  const sd = state.currentCase.shells[id];
+  const headlineText = formatWallHeadline(sd.headline, id);
+  const passage = formatShellPassage(id, sd);
+  const headerH = compact ? 22 : 24;
+  const minStage = compact ? 58 : 66;
+  const plPad = compact ? 7 : 8;
+  const textW = inner.w - plPad * 2 - 4;
+  const availH = inner.h - headerH - minStage - 4;
+  let out = null;
+  for (const s of [1, 0.94, 0.88, 0.82, 0.76, 0.71]) {
+    const hf = (compact ? 14 : 16) * s;
+    const pf = (compact ? 8 : 8.5) * s;
+    const qf = (compact ? 11 : 11.8) * s;
+    const kf = (compact ? 8.2 : 8.5) * s;
+    const uf = (compact ? 10.5 : 11) * s;
+    const headFont = `400 ${hf}px "Instrument Serif", "Newsreader", Georgia, serif`;
+    const provFont = `500 ${pf}px "DM Mono", monospace`;
+    const quoteFont = `400 ${qf}px "Newsreader", Georgia, serif`;
+    const kickFont = `500 ${kf}px "DM Mono", monospace`;
+    const itemFont = `500 ${uf}px "DM Sans", sans-serif`;
+    ctx.font = headFont;
+    const head = wrapLines(ctx, headlineText, textW);
+    ctx.font = quoteFont;
+    const quote = wrapLines(ctx, passage.body, textW);
+    ctx.font = itemFont;
+    const items = (sd.hiddenFacts || []).map((f) => wrapLines(ctx, `∅ ${f}`, textW - 6));
+    const headLead = hf * 1.16;
+    const provLead = pf + 4;
+    const quoteLead = qf * 1.28;
+    const kickLead = kf + 5;
+    const itemLead = uf * 1.24;
+    const itemLines = items.reduce((a, l) => a + l.length, 0);
+    const total =
+      plPad + head.length * headLead + 3 + provLead + 2 + quote.length * quoteLead + plPad * 0.55 +
+      4 + kickLead + itemLines * itemLead + items.length * 1.5 + plPad * 0.75;
+    out = {
+      headerH,
+      minStage,
+      plPad,
+      head,
+      provTag: passage.tag.toUpperCase(),
+      quote,
+      items,
+      headFont,
+      provFont,
+      quoteFont,
+      kickFont,
+      itemFont,
+      headLead,
+      provLead,
+      quoteLead,
+      kickLead,
+      itemLead,
+      total
+    };
+    if (total <= availH) break;
+  }
+  placardCache.set(key, out);
+  return out;
+}
 
 function computeOpticalScene(geom) {
   const { vertices, faces, edges, nodeAssignments } = state.poly;
@@ -713,6 +925,7 @@ function computeOpticalScene(geom) {
 
   // Compute faces with normals, depth, and multi-lamp Lambert illumination
   const activeCount = WALL_IDS.filter((id) => state.lampPower[id] > 0.08).length;
+  const glare = state.feedAmp * state.lampPower.feed;
   let totalFrontFaces = 0;
   let litFaces = 0;
   let convergenceFaces = 0;
@@ -741,7 +954,7 @@ function computeOpticalScene(geom) {
     }
 
     // Grazing facets with no square illumination (<0.42) fall into hatched umbra ("Still open")
-    const litBy = maxDot < 0.42 ? [] : softLitBy;
+    const litBy = maxDot < 0.42 + 0.5 * glare ? [] : softLitBy;
 
     if (visible) {
       totalFrontFaces += 1;
@@ -776,7 +989,7 @@ function computeOpticalScene(geom) {
       const pwr = state.lampPower[id];
       const facing = dot3(n, WALL_BASES[id].toLamp);
       const inSpectrum = Array.isArray(node.spectrum) && node.spectrum.includes(id);
-      const seenByWall = pwr > 0.1 && (facing > 0.24 || (inSpectrum && facing > -0.18));
+      const seenByWall = pwr > 0.1 && (Array.isArray(node.spectrum) ? inSpectrum : facing > 0.24);
       wallVisible[id] = seenByWall;
       if (seenByWall) litByLamps.push(id);
     }
@@ -801,9 +1014,9 @@ function computeOpticalScene(geom) {
     const isFeed = id === "feed";
     const amp = isFeed ? state.feedAmp : 0;
 
-    // Perspective lamp distance: collimated (18) -> harsh close point-strobe (2.7)
-    const lampDist = isFeed ? 18.0 * Math.pow(0.15, amp) : 18.0;
-    const flare = isFeed ? 1 + amp * 0.56 : 1.0;
+    // Perspective lamp distance: collimated (18) -> harsh close point-strobe (3.4)
+    const lampDist = isFeed ? 18.0 * Math.pow(0.19, amp) : 18.0;
+    const flare = isFeed ? 1 + amp * 0.30 : 1.0;
 
     const projVerts = rotVerts.map((p) => {
       const depth = dot3(p, basis.dir); // negative = closer to lamp
@@ -816,24 +1029,26 @@ function computeOpticalScene(geom) {
 
     // Map (u, v) into wall's dedicated shadow projection stage
     const inner = wall.innerBox;
-    const headerH = geom.compact ? 22 : 28;
-    const umbraH = geom.compact ? 30 : (isFeed ? 76 : 56);
+    const placard = layoutPlacard(id, inner, geom.compact);
+    const headerH = placard.headerH;
+    const umbraH = placard.total;
     const stage = {
       x: inner.x,
       y: inner.y + headerH,
       w: inner.w,
-      h: Math.max(48, inner.h - headerH - umbraH)
+      h: Math.max(placard.minStage, inner.h - headerH - placard.total - 4)
     };
 
     const scx = stage.x + stage.w * 0.5;
     const scy = stage.y + stage.h * 0.50;
-    // Oblique grazing projection spans generously across wide architectural walls
+    // Oblique grazing projection framed cleanly inside each architectural wall
+    const feedFit = isFeed ? (1 - amp * 0.16) : 1;
     const scaleX = isFeed
-      ? Math.min(stage.w * 0.28, stage.h * 0.30)
-      : Math.min(stage.w * 0.31, stage.h * (geom.compact ? 0.62 : 0.68));
+      ? Math.min(stage.w * 0.24, stage.h * 0.25) * feedFit
+      : Math.min(stage.w * 0.34, stage.h * (geom.compact ? 0.66 : 0.72));
     const scaleY = isFeed
-      ? Math.min(stage.w * 0.28, stage.h * 0.30)
-      : Math.min(stage.w * 0.28, stage.h * 0.37);
+      ? Math.min(stage.w * 0.24, stage.h * 0.25) * feedFit
+      : Math.min(stage.w * 0.30, stage.h * 0.42);
 
     // Slight anamorphic wall perspective drift linked to rotation
     const mappedPoints = projVerts.map((pv) => ({
@@ -859,6 +1074,7 @@ function computeOpticalScene(geom) {
       stage,
       headerH,
       umbraH,
+      placard,
       scx,
       scy,
       unitScale: scaleX,
@@ -869,6 +1085,10 @@ function computeOpticalScene(geom) {
       power: state.lampPower[id]
     };
   }
+
+  const feedShell = state.currentCase.shells.feed || {};
+  const baseUnlit = nodeStates.filter((n) => n.inUmbra).length / Math.max(1, nodeStates.length);
+  const obscuredRatio = clamp(baseUnlit + (1 - baseUnlit) * (feedShell.distortion || 0.5) * glare, 0, 1);
 
   return {
     rotVerts,
@@ -881,7 +1101,8 @@ function computeOpticalScene(geom) {
       totalFrontFaces: Math.max(1, totalFrontFaces),
       litFacetRatio: litFaces / Math.max(1, totalFrontFaces),
       convergenceFacetRatio: convergenceFaces / Math.max(1, totalFrontFaces),
-      unlitFacetRatio: unlitFaces / Math.max(1, totalFrontFaces)
+      unlitFacetRatio: unlitFaces / Math.max(1, totalFrontFaces),
+      obscuredRatio
     }
   };
 }
@@ -941,21 +1162,26 @@ function drawGalleryFloor(geom) {
     ctx.restore();
   }
 
-  // Feed strobe glare wash over the chamber floor when cranked high
-  if (state.feedAmp > 0.25 && state.lampPower.feed > 0.05) {
-    const glareAlpha = (state.feedAmp - 0.25) * 0.16 * state.lampPower.feed;
+  // Desktop-only subtle corridor strobe wash (strictly excluded on mobile so Wall I border stays clean)
+  if (!compact && state.feedAmp > 0.25 && state.lampPower.feed > 0.05 && geom.corridor) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(geom.corridor.x, geom.corridor.y, geom.corridor.w, geom.corridor.h);
+    ctx.clip();
+    const glareAlpha = (state.feedAmp - 0.25) * 0.14 * state.lampPower.feed;
     const glare = ctx.createRadialGradient(
       geom.lamps.feed.x,
       geom.lamps.feed.y,
       10,
-      geom.walls.feed.rect.x + geom.walls.feed.rect.w * 0.5,
+      cx,
       cy,
-      W * 0.55
+      geom.corridor.w * 0.85
     );
-    glare.addColorStop(0, `rgba(229, 82, 45, ${glareAlpha})`);
-    glare.addColorStop(1, "rgba(229, 82, 45, 0)");
+    glare.addColorStop(0, `rgba(217, 72, 36, ${glareAlpha})`);
+    glare.addColorStop(1, "rgba(217, 72, 36, 0)");
     ctx.fillStyle = glare;
-    ctx.fillRect(0, 0, W, H);
+    ctx.fillRect(geom.corridor.x, geom.corridor.y, geom.corridor.w, geom.corridor.h);
+    ctx.restore();
   }
 
   // Architectural floor perspective guidelines & compass plinth under 3D sculpture
@@ -1005,18 +1231,28 @@ function drawGalleryFloor(geom) {
   ctx.ellipse(cx, cy + radius * 0.88, radius * 0.92, radius * 0.24, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // Whisper-quiet gallery floor inscription at bottom center (desktop only to keep mobile crisp)
+  // Crisp gallery floor inscription (high contrast WCAG AAA on plaster)
   if (!compact) {
     const degY = Math.round((((state.rotY * 180) / Math.PI) % 360 + 360) % 360);
     const degX = Math.round((state.rotX * 180) / Math.PI);
-    ctx.fillStyle = "rgba(14, 27, 42, 0.46)";
-    ctx.font = '400 9.5px "DM Mono", monospace';
+    ctx.fillStyle = "#243342";
+    ctx.font = '500 9.5px "DM Mono", monospace';
     ctx.textAlign = "center";
     ctx.textBaseline = "bottom";
     ctx.fillText(
       `DRAG SCULPTURE TO ORBIT (${degY}° / ${degX >= 0 ? "+" : ""}${degX}°)  ·  ALABASTER = CONVERGENCE  ·  HATCHED = STILL OPEN`,
       cx,
-      H - 8
+      H - 7
+    );
+  } else {
+    ctx.fillStyle = "#243342";
+    ctx.font = '500 8.5px "DM Mono", monospace';
+    ctx.textAlign = "center";
+    ctx.textBaseline = "bottom";
+    ctx.fillText(
+      "DRAG CRYSTAL TO ORBIT  ·  ALABASTER = CONVERGENCE",
+      cx,
+      geom.centerZone.y + geom.centerZone.h - 2
     );
   }
   ctx.restore();
@@ -1065,16 +1301,32 @@ function drawOpticalBeams(geom, scene) {
         tB = wp.wall.quad[3];
       }
     } else {
-      tA = { x: wp.stage.x + 12, y: wp.stage.y };
-      tB = { x: wp.stage.x + wp.stage.w - 12, y: wp.stage.y };
+      // On mobile, project clean directional cones across the sculpture strictly inside centerZone
+      // so red strobe beams never cross the docked floor rail or Wall I's border.
+      const dx = cx - lamp.x;
+      const dy = cy - lamp.y;
+      const d = Math.hypot(dx, dy) || 1;
+      const ux = dx / d;
+      const uy = dy / d;
+      const px = -uy;
+      const py = ux;
+      const reach = d + radius * 1.45;
+      const spread = radius * 1.15;
+      tA = { x: lamp.x + ux * reach + px * spread, y: lamp.y + uy * reach + py * spread };
+      tB = { x: lamp.x + ux * reach - px * spread, y: lamp.y + uy * reach - py * spread };
     }
 
     // Subtle volumetric cone from lamp aperture across sculpture onto wall
     const coneAlpha = isFeed
-      ? (0.05 + state.feedAmp * 0.14) * pwr
+      ? (0.05 + state.feedAmp * (compact ? 0.11 : 0.14)) * pwr
       : 0.045 * pwr;
 
     ctx.save();
+    if (compact) {
+      ctx.beginPath();
+      ctx.rect(geom.centerZone.x, geom.centerZone.y, geom.centerZone.w, geom.centerZone.h - 14);
+      ctx.clip();
+    }
     const grad = ctx.createLinearGradient(lamp.x, lamp.y, (tA.x + tB.x) * 0.5, (tA.y + tB.y) * 0.5);
     grad.addColorStop(0, `rgba(${style.beamRgb}, ${coneAlpha * 1.45})`);
     grad.addColorStop(0.55, `rgba(${style.beamRgb}, ${coneAlpha * 0.65})`);
@@ -1089,9 +1341,9 @@ function drawOpticalBeams(geom, scene) {
     ctx.fill();
 
     // Precision optical tangent ray lines passing sculpture edge
-    const rayAlpha = isFeed ? (0.16 + state.feedAmp * 0.28) * pwr : 0.16 * pwr;
+    const rayAlpha = isFeed ? (0.16 + state.feedAmp * 0.24) * pwr : 0.16 * pwr;
     ctx.strokeStyle = `rgba(${style.beamRgb}, ${rayAlpha})`;
-    ctx.lineWidth = isFeed ? 1 + state.feedAmp * 0.6 : 0.85;
+    ctx.lineWidth = isFeed ? 1 + state.feedAmp * 0.5 : 0.85;
     ctx.setLineDash(isFeed && state.feedAmp > 0.45 ? [5, 4] : [2, 4]);
     ctx.beginPath();
     ctx.moveTo(lamp.x, lamp.y);
@@ -1145,12 +1397,12 @@ function drawOpticalBeams(geom, scene) {
     ctx.fill();
     ctx.restore();
 
-    // Miniature optical emitter label (desktop only, parked cleanly clear of node tags)
+    // Optical emitter label (parked clear of node tags on desktop & compact mobile)
+    ctx.save();
+    ctx.font = `500 ${compact ? 8 : 8.5}px "DM Mono", monospace`;
+    ctx.fillStyle = pwr > 0.1 ? style.accentDeep : "#364352";
+    ctx.textBaseline = "middle";
     if (!compact) {
-      ctx.save();
-      ctx.font = '500 8.5px "DM Mono", monospace';
-      ctx.fillStyle = pwr > 0.1 ? style.accentDeep : "rgba(14, 27, 42, 0.34)";
-      ctx.textBaseline = "middle";
       const label = isFeed
         ? (state.feedAmp >= 0.55 ? "STROBE" : "FEED LAMP")
         : (id === "agency" ? "AGENCY LAMP" : "FIELD LAMP");
@@ -1161,8 +1413,20 @@ function drawOpticalBeams(geom, scene) {
         ctx.textAlign = "right";
         ctx.fillText(label, lamp.x - 12, lamp.y);
       }
-      ctx.restore();
+    } else {
+      const label = isFeed && state.feedAmp >= 0.55 ? "STROBE" : style.shortLamp;
+      if (id === "local") {
+        ctx.textAlign = "center";
+        ctx.fillText(label, lamp.x, lamp.y - 12);
+      } else if (isFeed) {
+        ctx.textAlign = "left";
+        ctx.fillText(label, lamp.x + 10, lamp.y + 13);
+      } else {
+        ctx.textAlign = "right";
+        ctx.fillText(label, lamp.x - 10, lamp.y + 13);
+      }
     }
+    ctx.restore();
   }
 }
 
@@ -1306,15 +1570,15 @@ function drawEventSculpture(geom, scene) {
     ctx.font = `500 ${geom.compact ? 8 : 9}px "DM Mono", monospace`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    const pillText = "PHYSICAL CENTER DIMMED BY STROBE";
+    const pillText = geom.compact ? "CENTER DIMMED BY STROBE" : "PHYSICAL CENTER DIMMED BY STROBE";
     const tw = ctx.measureText(pillText).width + 12;
     const pillY = geom.compact
-      ? geom.centerZone.y + geom.centerZone.h - 18
+      ? geom.centerZone.y + 2
       : cy + radius + 12;
-    ctx.fillStyle = "rgba(14, 27, 42, 0.84)";
-    ctx.fillRect(cx - tw / 2, pillY, tw, 16);
-    ctx.fillStyle = "#f4f0e5";
-    ctx.fillText(pillText, cx, pillY + 8);
+    ctx.fillStyle = "rgba(14, 27, 42, 0.92)";
+    ctx.fillRect(cx - tw / 2, pillY, tw, 15);
+    ctx.fillStyle = "#fbf8f0";
+    ctx.fillText(pillText, cx, pillY + 7.5);
     ctx.restore();
   }
 }
@@ -1323,24 +1587,30 @@ function drawEventSculpture(geom, scene) {
 
 function drawPhysicalNodeLabels(geom, scene) {
   const { centerZone, cx, cy, radius, compact } = geom;
-  const fontSize = compact ? 9 : 10;
-  const tagH = compact ? 18 : 21;
-  const minGap = compact ? 23 : 29;
+  const fontSize = compact ? 8.8 : 9.8;
+  const lineH = compact ? 10.5 : 12;
+  const padY = compact ? 4 : 5;
+  const gapY = compact ? 5 : 7;
 
   ctx.save();
   ctx.font = `500 ${fontSize}px "DM Mono", monospace`;
 
-  // Split 5 nodes cleanly into Left & Right columns (max 3 per side)
+  // Split 5 nodes cleanly into Left & Right columns (max 3 per side) with full wrapped text (zero ellipsis!)
   const items = scene.nodeStates.map((ns) => {
-    const rawLabel = ns.node.label;
-    const maxTagW = compact ? Math.min(118, (centerZone.w - radius * 2.15) * 0.5) : Math.min(156, centerZone.w * 0.42);
-    const labelText = truncateText(ctx, rawLabel, Math.max(66, maxTagW - 18));
-    const textW = ctx.measureText(labelText).width;
-    const boxW = Math.min(maxTagW, textW + 20);
+    const rawLabel = String(ns.node.label || "").trim();
+    const maxTagW = compact
+      ? Math.min(132, Math.floor((centerZone.w - radius * 2.02) * 0.5))
+      : Math.min(170, Math.floor(centerZone.w * 0.44));
+    const maxTextW = Math.max(76, maxTagW - 19);
+    const lines = wrapLines(ctx, rawLabel, maxTextW);
+    const longestW = lines.reduce((m, line) => Math.max(m, ctx.measureText(line).width), 0);
+    const boxW = Math.min(maxTagW, Math.ceil(longestW) + 19);
+    const tagH = lines.length * lineH + padY * 2;
     return {
       ns,
-      labelText,
+      lines,
       boxW,
+      tagH,
       side: ns.screen.x < cx ? "left" : "right",
       targetY: ns.screen.y
     };
@@ -1363,62 +1633,72 @@ function drawPhysicalNodeLabels(geom, scene) {
     leftItems.push(moved);
   }
 
-  const yMin = centerZone.y + (compact ? 16 : 24);
-  const yMax = centerZone.y + centerZone.h - (compact ? 38 : 44);
+  const yMin = centerZone.y + (compact ? 24 : 24);
+  const yMax = centerZone.y + centerZone.h - (compact ? 26 : 40);
 
   function resolveColumn(col, avoidBand) {
     col.sort((a, b) => a.targetY - b.targetY);
     col.forEach((item) => {
-      item.y = clamp(item.targetY, yMin, yMax);
+      const half = item.tagH * 0.5;
+      item.y = clamp(item.targetY, yMin + half, yMax - half);
     });
     // Push items out of any lamp housing/label keep-out band
     if (avoidBand) {
       const [lo, hi] = avoidBand;
       const mid = (lo + hi) * 0.5;
       col.forEach((item) => {
-        if (item.y > lo && item.y < hi) {
-          item.y = item.y < mid ? lo : hi;
+        const half = item.tagH * 0.5;
+        if (item.y + half > lo && item.y - half < hi) {
+          item.y = item.y < mid ? lo - half : hi + half;
         }
       });
     }
-    // Forward push down
+    // Forward push down respecting variable tag heights
     for (let i = 1; i < col.length; i += 1) {
-      if (col[i].y - col[i - 1].y < minGap) {
-        col[i].y = col[i - 1].y + minGap;
+      const req = (col[i - 1].tagH + col[i].tagH) * 0.5 + gapY;
+      if (col[i].y - col[i - 1].y < req) {
+        col[i].y = col[i - 1].y + req;
       }
     }
     // Re-check keep-out after forward push
     if (avoidBand) {
       const [lo, hi] = avoidBand;
       for (let i = 0; i < col.length; i += 1) {
-        if (col[i].y > lo && col[i].y < hi) {
-          col[i].y = hi;
+        const half = col[i].tagH * 0.5;
+        if (col[i].y + half > lo && col[i].y - half < hi) {
+          col[i].y = hi + half;
           for (let j = i + 1; j < col.length; j += 1) {
-            if (col[j].y - col[j - 1].y < minGap) {
-              col[j].y = col[j - 1].y + minGap;
+            const req = (col[j - 1].tagH + col[j].tagH) * 0.5 + gapY;
+            if (col[j].y - col[j - 1].y < req) {
+              col[j].y = col[j - 1].y + req;
             }
           }
         }
       }
     }
     // Clamp bottom & backward push up
-    if (col.length && col[col.length - 1].y > yMax) {
-      col[col.length - 1].y = yMax;
-      for (let i = col.length - 2; i >= 0; i -= 1) {
-        if (col[i + 1].y - col[i].y < minGap) {
-          col[i].y = col[i + 1].y - minGap;
+    if (col.length) {
+      const last = col[col.length - 1];
+      if (last.y + last.tagH * 0.5 > yMax) {
+        last.y = yMax - last.tagH * 0.5;
+        for (let i = col.length - 2; i >= 0; i -= 1) {
+          const req = (col[i].tagH + col[i + 1].tagH) * 0.5 + gapY;
+          if (col[i + 1].y - col[i].y < req) {
+            col[i].y = col[i + 1].y - req;
+          }
         }
       }
     }
     // Final safety clamp
     col.forEach((item) => {
-      item.y = clamp(item.y, yMin, yMax);
+      const half = item.tagH * 0.5;
+      item.y = clamp(item.y, yMin + half, yMax - half);
     });
   }
 
   // Reserve a clean vertical pocket around the Feed Lamp + rail + caption on desktop right column
   const rightKeepOut = !compact
-    ? [geom.lamps.feed.y - 24, geom.lamps.feed.y + 38]
+    ? [geom.lamps.feed.y - 36, geom.lamps.feed.y + 48]
     : null;
   resolveColumn(leftItems, null);
   resolveColumn(rightItems, rightKeepOut);
@@ -1426,17 +1706,17 @@ function drawPhysicalNodeLabels(geom, scene) {
   const hitTargets = [];
 
   for (const item of [...leftItems, ...rightItems]) {
-    const { ns, labelText, boxW, side, y } = item;
+    const { ns, lines, boxW, tagH, side, y } = item;
     const isHovered = state.hoveredNodeId === ns.node.id;
 
     // Place tag box cleanly outside the 3D sculpture silhouette, inside centerZone
     let boxX;
     if (side === "left") {
-      const preferredRight = Math.min(cx - radius - (compact ? 8 : 14), centerZone.x + boxW + 6);
+      const preferredRight = Math.min(cx - radius - (compact ? 7 : 14), centerZone.x + boxW + 6);
       boxX = clamp(preferredRight - boxW, centerZone.x + 2, cx - radius * 0.72 - boxW);
       if (boxX < centerZone.x + 2) boxX = centerZone.x + 2;
     } else {
-      const preferredLeft = Math.max(cx + radius + (compact ? 8 : 14), centerZone.x + centerZone.w - boxW - 6);
+      const preferredLeft = Math.max(cx + radius + (compact ? 7 : 14), centerZone.x + centerZone.w - boxW - 6);
       boxX = clamp(preferredLeft, cx + radius * 0.72, centerZone.x + centerZone.w - boxW - 2);
       if (boxX + boxW > centerZone.x + centerZone.w - 2) {
         boxX = centerZone.x + centerZone.w - boxW - 2;
@@ -1449,54 +1729,57 @@ function drawPhysicalNodeLabels(geom, scene) {
     // Leader line from 3D vertex pin to tag edge
     ctx.save();
     ctx.strokeStyle = ns.inUmbra
-      ? "rgba(14, 27, 42, 0.28)"
-      : (isHovered ? "#e5522d" : "rgba(14, 27, 42, 0.44)");
+      ? "rgba(14, 27, 42, 0.34)"
+      : (isHovered ? "#d94824" : "rgba(14, 27, 42, 0.48)");
     ctx.lineWidth = isHovered ? 1.3 : 0.9;
     if (ns.inUmbra) ctx.setLineDash([2.5, 2.5]);
     ctx.beginPath();
     ctx.moveTo(ns.screen.x, ns.screen.y);
-    const elbowX = side === "left" ? edgeX + 7 : edgeX - 7;
+    const elbowX = side === "left" ? edgeX + 6 : edgeX - 6;
     ctx.lineTo(elbowX, y);
     ctx.lineTo(edgeX, y);
     ctx.stroke();
     ctx.setLineDash([]);
 
-    // Tag pill background (rag plaster card)
+    // Tag pill background (archival rag plaster card)
     ctx.fillStyle = ns.inUmbra
-      ? "rgba(232, 225, 210, 0.86)"
-      : (isHovered ? "#0e1b2a" : "rgba(248, 245, 236, 0.92)");
+      ? "rgba(232, 225, 210, 0.92)"
+      : (isHovered ? "#0e1b2a" : "rgba(251, 248, 240, 0.95)");
     ctx.strokeStyle = ns.inUmbra
-      ? "rgba(14, 27, 42, 0.25)"
-      : (isHovered ? "#e5522d" : "rgba(14, 27, 42, 0.34)");
+      ? "rgba(14, 27, 42, 0.34)"
+      : (isHovered ? "#d94824" : "rgba(14, 27, 42, 0.42)");
     ctx.lineWidth = 0.9;
     ctx.fillRect(boxX, boxY, boxW, tagH);
     ctx.strokeRect(boxX, boxY, boxW, tagH);
 
     // Status indicator dot inside tag
-    const dotX = boxX + 7.5;
+    const dotX = boxX + 7;
     ctx.beginPath();
     ctx.arc(dotX, y, 2.5, 0, Math.PI * 2);
     if (ns.inUmbra) {
-      ctx.strokeStyle = "rgba(14, 27, 42, 0.52)";
-      ctx.lineWidth = 1.1;
+      ctx.strokeStyle = "#243342";
+      ctx.lineWidth = 1.15;
       ctx.stroke();
     } else {
       const dotFill =
         ns.litByLamps.length >= 2
-          ? (isHovered ? "#f4f0e5" : "#2d7a59")
-          : WALL_STYLE[ns.litByLamps[0]].accent;
+          ? (isHovered ? "#fbf8f0" : "#1b573e")
+          : WALL_STYLE[ns.litByLamps[0]].accentDeep;
       ctx.fillStyle = dotFill;
       ctx.fill();
     }
 
-    // Crisp node label
+    // Crisp unclipped node label (1 or 2 lines, WCAG AAA contrast)
     ctx.fillStyle = ns.inUmbra
-      ? "rgba(14, 27, 42, 0.56)"
-      : (isHovered ? "#f4f0e5" : "#0e1b2a");
+      ? "#243342"
+      : (isHovered ? "#fbf8f0" : "#0e1b2a");
     ctx.font = `500 ${fontSize}px "DM Mono", monospace`;
     ctx.textAlign = "left";
     ctx.textBaseline = "middle";
-    ctx.fillText(labelText, boxX + 14, y + 0.5);
+    const startTextY = boxY + padY + lineH * 0.5;
+    lines.forEach((line, li) => {
+      ctx.fillText(line, boxX + 13.5, startTextY + li * lineH);
+    });
     ctx.restore();
 
     hitTargets.push({
@@ -1515,7 +1798,7 @@ function drawPhysicalNodeLabels(geom, scene) {
 /* ---------- Contradictory 2D Shadow Wall Panels ---------- */
 
 function drawWallPanel(geom, wp) {
-  const { id, wall, stage, headerH, umbraH, hull, projectedEdges, wallNodes, power } = wp;
+  const { id, wall, stage, headerH, hull, projectedEdges, wallNodes, power } = wp;
   const style = WALL_STYLE[id];
   const shellMeta = shellById[id];
   const shellData = state.currentCase.shells[id];
@@ -1562,27 +1845,24 @@ function drawWallPanel(geom, wp) {
 
   const inner = wall.innerBox;
 
-  // 2. Wall Header Band
+  // 2. Wall Header Band (opaque ink, never competes with shadow)
   const headerY = inner.y + headerH * 0.46;
-  ctx.font = `500 ${compact ? 8.5 : 10}px "DM Mono", monospace`;
+  const INKC = "#0e1b2a";
+  ctx.font = `500 ${compact ? 9 : 10}px "DM Mono", monospace`;
   ctx.textBaseline = "middle";
   ctx.textAlign = "left";
-  ctx.fillStyle = power > 0.08 ? style.accentDeep : "rgba(14, 27, 42, 0.42)";
-  const headerTitle = compact
-    ? `${style.shortPlate} · ${shellMeta.name.toUpperCase()}`
-    : `${style.plate} · ${shellMeta.name.toUpperCase()} · ${shellMeta.layer}`;
+  ctx.fillStyle = INKC;
+  const headerTitle = `${compact ? style.shortPlate : style.plate} · ${shellMeta.name.toUpperCase()}`;
   ctx.fillText(headerTitle, inner.x, headerY);
 
   ctx.textAlign = "right";
-  ctx.fillStyle = power > 0.08
-    ? (isFeed && amp >= 0.55 ? style.accentDeep : "rgba(14, 27, 42, 0.62)")
-    : "rgba(14, 27, 42, 0.36)";
+  const { litFacts: litN, totalFacts: totN } = getUnifiedFactCounts(shellData);
   const headerRight =
     power < 0.08
       ? "OFF"
-      : (isFeed && amp >= 0.5
-        ? `STROBE ${Math.round(amp * 100)}%`
-        : `${wp.visibleNodeCount}/${wallNodes.length} LIT`);
+      : (isFeed && amp >= 0.28
+        ? `${litN}/${totN} LIT · STROBE ${Math.round(amp * 100)}%`
+        : `${litN}/${totN} FACTS LIT`);
   ctx.fillText(headerRight, inner.x + inner.w, headerY);
 
   // Header divider hairline
@@ -1598,12 +1878,14 @@ function drawWallPanel(geom, wp) {
   ctx.beginPath();
   ctx.rect(stage.x, stage.y, stage.w, stage.h);
   ctx.clip();
+  ctx.fillStyle = "#f7f2e5";
+  ctx.fillRect(stage.x, stage.y, stage.w, stage.h);
 
   if (power < 0.06) {
     // Lamp OFF -> empty quiet hatched plaster
     drawHatchInClip(stage, 10, -45, "rgba(14, 27, 42, 0.06)", 0.8);
     ctx.font = `500 ${compact ? 8.5 : 10}px "DM Mono", monospace`;
-    ctx.fillStyle = "rgba(14, 27, 42, 0.42)";
+    ctx.fillStyle = "#0e1b2a";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText("LAMP EXTINGUISHED · NO PROJECTION", stage.x + stage.w * 0.5, stage.y + stage.h * 0.5);
@@ -1688,213 +1970,64 @@ function drawWallPanel(geom, wp) {
       ctx.restore();
     }
 
-    // 3d. Dual-Pass Optical Skewed & Eclipsed Wall Typography
-    // Pass A (light plaster) in muted ink + Pass B (clipped to live convex hull!) in crisp ivory
-    const phase = style.phase;
-    const skewX = Math.sin(state.rotX * 1.15 + phase) * (isFeed ? 0.04 + amp * 0.085 : 0.03);
-    const skewY = Math.sin(state.rotY + phase) * (isFeed ? 0.05 + amp * 0.095 : 0.032);
-    const scaleX = 1 + Math.cos(state.rotY * 1.2 + phase) * (isFeed ? 0.04 + amp * 0.07 : 0.025);
-    const shiftX = Math.sin(state.rotY + phase) * (isFeed ? 6 + amp * 9 : 5);
-    const shiftY = Math.sin(state.rotX + phase) * (isFeed ? 4 + amp * 5 : 3.5);
-
-    const outrageMode = isFeed && amp >= 0.48;
-    const headFontSize = compact
-      ? (outrageMode ? 10.5 : 11.5)
-      : (isFeed ? (outrageMode ? 17.5 : 19) : 16.5);
-    const headFont = outrageMode
-      ? `700 ${headFontSize}px "DM Sans", sans-serif`
-      : `400 ${headFontSize}px "Instrument Serif", "Newsreader", Georgia, serif`;
-    const headLeading = compact ? 13 : (isFeed ? 21 : 19);
-
-    const factFontSize = compact ? 8 : 10;
-    const factFont = `500 ${factFontSize}px "DM Mono", monospace`;
-    const excerptFontSize = compact ? 8.5 : 11;
-    const excerptFont = `400 ${excerptFontSize}px "Newsreader", Georgia, serif`;
-
-    const textMaxW = stage.w - (compact ? 14 : 24);
-    ctx.font = headFont;
-    const headLines = wrapLines(ctx, shellData.headline, textMaxW, compact ? 3 : (isFeed ? 3 : 2));
-
-    ctx.font = factFont;
-    const visibleSummary = (shellData.visibleFacts || []).join(" · ");
-    const factLines = wrapLines(ctx, visibleSummary, textMaxW, compact ? 1 : 2);
-
-    ctx.font = excerptFont;
-    const showExcerpt = !compact && stage.h >= 120;
-    const excerptLines = showExcerpt
-      ? wrapLines(ctx, shellData.excerpt, textMaxW, isFeed ? 3 : 2)
-      : [];
-
-    const totalTextH =
-      headLines.length * headLeading +
-      (factLines.length ? 6 + factLines.length * (factFontSize + 3.5) : 0) +
-      (excerptLines.length ? 6 + excerptLines.length * (excerptFontSize + 4) : 0);
-
-    const showEchoBanner = isFeed && amp >= 0.28;
-    const textCenterY = stage.y + stage.h * 0.5 + shiftY - (showEchoBanner ? (compact ? 9 : 11) : 0);
-
-    const drawSkewedProjectionText = (mode) => {
-      ctx.save();
-      ctx.translate(stage.x + stage.w * 0.5 + shiftX, textCenterY);
-      ctx.transform(scaleX, skewY, skewX, 1, 0, 0);
-
-      let cursorY = -totalTextH * 0.5;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "top";
-
-      // Headline
-      ctx.font = headFont;
-      ctx.fillStyle =
-        mode === "shadow"
-          ? (outrageMode ? "#fff2eb" : "#f7f3e8")
-          : (outrageMode ? "rgba(128, 28, 12, 0.80)" : "rgba(14, 27, 42, 0.64)");
-      for (const line of headLines) {
-        ctx.fillText(line, 0, cursorY);
-        cursorY += headLeading;
-      }
-
-      // Visible-facts micro-line
-      if (factLines.length) {
-        cursorY += 5;
-        ctx.font = factFont;
-        ctx.fillStyle =
-          mode === "shadow"
-            ? (isFeed ? "#ffcab8" : (id === "agency" ? "#b7dcf2" : "#b8e3cd"))
-            : "rgba(14, 27, 42, 0.58)";
-        for (const line of factLines) {
-          ctx.fillText(line, 0, cursorY);
-          cursorY += factFontSize + 3.5;
-        }
-      }
-
-      // Excerpt snippet (desktop walls)
-      if (excerptLines.length) {
-        cursorY += 5;
-        ctx.font = excerptFont;
-        ctx.fillStyle =
-          mode === "shadow"
-            ? "rgba(244, 240, 229, 0.88)"
-            : "rgba(14, 27, 42, 0.56)";
-        for (const line of excerptLines) {
-          ctx.fillText(line, 0, cursorY);
-          cursorY += excerptFontSize + 4;
-        }
-      }
-
-      ctx.restore();
-    };
-
-    // Pass A: Etched onto lit gallery plaster
-    drawSkewedProjectionText("plaster");
-
-    // Pass B: Razor-sharp inverted-knockout clipped directly inside the live 2D Convex-Hull shadow!
-    if (hull.length >= 3) {
-      ctx.save();
-      tracePoly(hull);
-      ctx.clip();
-      drawSkewedProjectionText("shadow");
-      ctx.restore();
-    }
-
-    // 3e. Explicit Strobe Echo Caption on Viral Feed wall when Amplification rises
-    if (isFeed && amp >= 0.28) {
-      ctx.save();
-      const badgeText = compact
-        ? "6× ECHO · 10 REPOSTS · 1 ROOT"
-        : "6× ECHO CLONES · “10 REPOSTS · 1 UNVERIFIED ROOT”";
-      ctx.font = `500 ${compact ? 7.5 : 9}px "DM Mono", monospace`;
-      const bw = Math.min(stage.w - 8, ctx.measureText(badgeText).width + 12);
-      const bx = stage.x + (stage.w - bw) * 0.5;
-      const by = stage.y + stage.h - (compact ? 17 : 22);
-      ctx.fillStyle = `rgba(184, 54, 23, ${clamp(amp * 0.95, 0.35, 0.94)})`;
-      ctx.fillRect(bx, by, bw, compact ? 14 : 17);
-      ctx.fillStyle = "#fff7f2";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(
-        truncateText(ctx, badgeText, bw - 8),
-        bx + bw * 0.5,
-        by + (compact ? 7.5 : 9)
-      );
-      ctx.restore();
-    }
   }
   ctx.restore(); // End shadow projection stage clip
 
-  // 4. Dedicated Umbra Strip ("HIDDEN IN THIS SHELL") at bottom of wall
-  const umbraTop = stage.y + stage.h + 4;
-  const umbraRect = {
-    x: inner.x,
-    y: umbraTop,
-    w: inner.w,
-    h: Math.max(24, inner.y + inner.h - umbraTop)
-  };
-
+  // 4. Opaque archival-ink placard: headline, full quote, UMBRA (never overlaps the shadow window)
+  const pl = wp.placard;
+  const plTop = stage.y + stage.h + 4;
+  const plBottom = inner.y + inner.h;
+  const plPad = pl.plPad;
+  const textX = inner.x + plPad + 4;
   ctx.save();
-  ctx.beginPath();
-  ctx.rect(umbraRect.x, umbraRect.y, umbraRect.w, umbraRect.h);
-  ctx.clip();
-
-  // Subtle hatched plaster strip signifying shadow blind spot
-  ctx.fillStyle = "rgba(14, 27, 42, 0.045)";
-  ctx.fillRect(umbraRect.x, umbraRect.y, umbraRect.w, umbraRect.h);
-  drawHatchInClip(umbraRect, 7, -45, "rgba(14, 27, 42, 0.055)", 0.7);
-
-  // Dashed divider line
-  ctx.strokeStyle = "rgba(14, 27, 42, 0.28)";
-  ctx.lineWidth = 0.85;
-  ctx.setLineDash([3, 3]);
-  ctx.beginPath();
-  ctx.moveTo(umbraRect.x, umbraRect.y + 0.5);
-  ctx.lineTo(umbraRect.x + umbraRect.w, umbraRect.y + 0.5);
-  ctx.stroke();
-  ctx.setLineDash([]);
-
-  // Combine static shell blind spots + dynamically eclipsed 3D nodes (smart stem dedup)
-  const stemTokens = (str) =>
-    String(str || "")
-      .toLowerCase()
-      .replace(/[^a-z0-9\s]/g, " ")
-      .split(/\s+/)
-      .filter((w) => w.length >= 4 && !["from", "with", "that", "this", "page", "local", "fake"].includes(w));
-
-  const dynamicEclipsed = wallNodes
-    .filter((wn) => !wn.visibleOnWall)
-    .map((wn) => wn.node.label);
-  const hiddenCombined = [...(shellData.hiddenFacts || [])];
-  for (const lbl of dynamicEclipsed) {
-    const lblTokens = stemTokens(lbl);
-    const duplicate = hiddenCombined.some((existing) => {
-      const exTokens = stemTokens(existing);
-      return lblTokens.some((t) => exTokens.includes(t));
-    });
-    if (!duplicate) {
-      hiddenCombined.push(lbl);
-    }
-  }
-
-  ctx.font = `500 ${compact ? 7.5 : 8.5}px "DM Mono", monospace`;
+  ctx.fillStyle = "#fbf8f0";
+  ctx.fillRect(inner.x, plTop, inner.w, plBottom - plTop);
+  ctx.fillStyle = style.accent;
+  ctx.fillRect(inner.x, plTop, 4, plBottom - plTop);
+  ctx.strokeStyle = "rgba(14, 27, 42, 0.5)";
+  ctx.lineWidth = 1;
+  ctx.strokeRect(inner.x + 0.5, stage.y + 0.5, inner.w - 1, stage.h + (plBottom - plTop) + 3);
   ctx.textAlign = "left";
   ctx.textBaseline = "top";
-  ctx.fillStyle = isFeed ? style.accentDeep : "rgba(14, 27, 42, 0.66)";
-  const umbraKicker = power < 0.08
-    ? "UMBRA · ALL PHYSICAL FACETS HIDDEN (LAMP OFF)"
-    : "UMBRA · HIDDEN IN THIS SHELL";
-  ctx.fillText(truncateText(ctx, umbraKicker, umbraRect.w - 8), umbraRect.x + 5, umbraRect.y + 4);
-
-  ctx.font = `400 ${compact ? 8 : 9.5}px "DM Sans", sans-serif`;
-  ctx.fillStyle = "rgba(14, 27, 42, 0.78)";
-  const hiddenLineStr = hiddenCombined.map((item) => `∅ ${item}`).join("   ");
-  const hiddenLines = wrapLines(
-    ctx,
-    hiddenLineStr,
-    umbraRect.w - 10,
-    compact ? 1 : (isFeed ? 3 : 2)
-  );
-  let hy = umbraRect.y + (compact ? 15 : 17);
-  for (const line of hiddenLines) {
-    ctx.fillText(line, umbraRect.x + 5, hy);
-    hy += compact ? 10 : 13;
+  ctx.fillStyle = INKC;
+  let ty = plTop + plPad;
+  ctx.font = pl.headFont;
+  for (const line of pl.head) {
+    ctx.fillText(line, textX, ty);
+    ty += pl.headLead;
+  }
+  ty += 3;
+  ctx.fillStyle = style.accentDeep;
+  ctx.font = pl.provFont;
+  ctx.fillText(pl.provTag, textX, ty);
+  ty += pl.provLead + 2;
+  ctx.fillStyle = INKC;
+  ctx.font = pl.quoteFont;
+  for (const line of pl.quote) {
+    ctx.fillText(line, textX, ty);
+    ty += pl.quoteLead;
+  }
+  ty += plPad * 0.55;
+  ctx.fillStyle = "#ece5d3";
+  ctx.fillRect(inner.x + 4, ty, inner.w - 4, Math.max(0, plBottom - ty));
+  ctx.strokeStyle = "rgba(14, 27, 42, 0.45)";
+  ctx.setLineDash([3, 3]);
+  ctx.beginPath();
+  ctx.moveTo(inner.x + 4, ty + 0.5);
+  ctx.lineTo(inner.x + inner.w, ty + 0.5);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = INKC;
+  ctx.font = pl.kickFont;
+  ctx.fillText("UMBRA · HIDDEN IN THIS SHELL", textX, ty + 4);
+  ty += 4 + pl.kickLead;
+  ctx.font = pl.itemFont;
+  for (const lines of pl.items) {
+    lines.forEach((line, li) => {
+      ctx.fillText(line, textX + (li ? 6 : 0), ty);
+      ty += pl.itemLead;
+    });
+    ty += 2;
   }
   ctx.restore();
 
@@ -1939,18 +2072,39 @@ function renderFrame() {
   drawEventSculpture(geom, scene);
 
   // 5. Collision-Free Physical Node Specimen Tags
+  // Feed glare dims the physical polyhedron monotonically with strobe level
+  const glareDim = state.feedAmp * state.lampPower.feed;
+  if (glareDim > 0.02) {
+    ctx.save();
+    const dg = ctx.createRadialGradient(geom.cx, geom.cy, 0, geom.cx, geom.cy, geom.radius * 1.3);
+    dg.addColorStop(0, `rgba(14, 27, 42, ${0.62 * glareDim})`);
+    dg.addColorStop(1, `rgba(14, 27, 42, ${0.3 * glareDim})`);
+    ctx.fillStyle = dg;
+    ctx.beginPath();
+    ctx.arc(geom.cx, geom.cy, geom.radius * 1.3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
   drawPhysicalNodeLabels(geom, scene);
 
   ctx.restore();
 
-  // Live micro-telemetry in editorial footer kickers
-  const convPct = Math.round(scene.stats.convergenceFacetRatio * 100);
-  const unlitPct = Math.round(scene.stats.unlitFacetRatio * 100);
+  // Honest qualitative regime & discrete node-count telemetry (zero slider-coupled % theater)
+  const totalNodes = scene.nodeStates.length || 5;
+  const umbraNodes = scene.nodeStates.filter((n) => n.inUmbra).length;
+  const sharedNodes = scene.nodeStates.filter((n) => n.litByLamps.length >= 2).length;
   if (convergenceStatEl) {
-    convergenceStatEl.textContent = `${convPct}% multi-lamp convergence`;
+    convergenceStatEl.textContent =
+      state.lampMode === "all"
+        ? (state.feedAmp >= 0.55 ? `${sharedNodes}/${totalNodes} shared · strobe glare` : `${sharedNodes}/${totalNodes} nodes shared`)
+        : "Single-lamp view";
   }
   if (openStatEl) {
-    openStatEl.textContent = `${unlitPct}% unlit umbra`;
+    openStatEl.textContent =
+      umbraNodes > 0
+        ? `${umbraNodes}/${totalNodes} nodes in umbra`
+        : "All 5 nodes lit · check wall blind spots";
   }
 
   // Cache metrics for window.__dreamApi.getMetrics()
@@ -1969,7 +2123,8 @@ function renderFrame() {
     activeLamps: WALL_IDS.filter((id) => state.lampPower[id] > 0.1),
     litFacetRatio: Number(scene.stats.litFacetRatio.toFixed(3)),
     convergenceFacetRatio: Number(scene.stats.convergenceFacetRatio.toFixed(3)),
-    unlitFacetRatio: Number(scene.stats.unlitFacetRatio.toFixed(3)),
+    unlitFacetRatio: Number(scene.stats.obscuredRatio.toFixed(3)),
+    geometricUnlitRatio: Number(scene.stats.unlitFacetRatio.toFixed(3)),
     visibleNodesByWall,
     echoCount: state.feedAmp > 0.04 && state.lampPower.feed > 0.1 ? 6 : 0,
     canvasWidth: W,
@@ -2019,7 +2174,32 @@ function tick(ts) {
 
 /* ---------- Resize & Retina Scaling ---------- */
 
+function syncCompactRailLayout() {
+  if (!stageWrap) return;
+  const frameW = Math.round(canvasFrame.getBoundingClientRect().width);
+  const isCompact = frameW < 820;
+  stageWrap.classList.toggle("is-compact", isCompact);
+  if (isCompact) {
+    const railTop = MOBILE_STAGE_BOTTOM + MOBILE_RAIL_GAP_TOP;
+    stageWrap.style.setProperty("--mobile-rail-top", `${railTop}px`);
+    const railH = getMobileRailHeight();
+    const neededH =
+      railTop + railH + MOBILE_RAIL_GAP_BOT + MOBILE_WALL_H * 3 + MOBILE_WALL_GAP * 2 + 8;
+    const currentH = Math.round(canvasFrame.getBoundingClientRect().height);
+    if (Math.abs(currentH - neededH) > 2) {
+      canvasFrame.style.height = `${neededH}px`;
+    }
+  } else {
+    stageWrap.style.removeProperty("--mobile-rail-top");
+    if (canvasFrame.style.height) {
+      canvasFrame.style.removeProperty("height");
+    }
+  }
+}
+
 function resizeCanvas() {
+  placardCache.clear();
+  syncCompactRailLayout();
   const rect = canvasFrame.getBoundingClientRect();
   const w = Math.max(280, Math.round(rect.width));
   const h = Math.max(320, Math.round(rect.height));
@@ -2031,6 +2211,7 @@ function resizeCanvas() {
 
   canvas.width = Math.round(w * dpr);
   canvas.height = Math.round(h * dpr);
+  updateControlsDOM();
   renderFrame();
 }
 
@@ -2187,13 +2368,24 @@ window.__dreamApi = {
 
 /* ---------- Boot ---------- */
 
+shellTabs.forEach((t) => {
+  t.addEventListener("click", () => {
+    inspectedShell = t.dataset.shell;
+    renderBriefReceipts(linkedArticle);
+  renderShellCard();
+  });
+});
+
 updateCaseDOM();
 updateControlsDOM();
 resizeCanvas();
 
 // Re-render once Google Fonts finish loading so canvas typography uses Instrument Serif & DM Mono cleanly
 if (document.fonts && document.fonts.ready) {
-  document.fonts.ready.then(() => renderFrame());
+  document.fonts.ready.then(() => {
+    placardCache.clear();
+    renderFrame();
+  });
 }
 
 if (rafId) cancelAnimationFrame(rafId);

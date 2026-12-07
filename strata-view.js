@@ -14,7 +14,9 @@ import {
   getLayerById,
   computeStrataHeights,
   stepStrataSprings,
-  computeStrataReadout
+  computeStrataReadout,
+  evaluateIndependence,
+  depthRatioToLayerId
 } from "./strata-core.js";
 import { diversityStats, escapeHtml } from "./perspectives.js";
 
@@ -132,6 +134,7 @@ export function setupEpistemicStrata({ articles = [], openBrief = () => {} } = {
         >
           <span class="strata-case-code">${escapeHtml(c.code)}</span>
           <span class="strata-case-name">${escapeHtml(c.shortTitle)}</span>
+          <span class="strata-case-tiny">${escapeHtml(c.tinyTitle || c.shortTitle)}</span>
         </button>
       `;
     }).join("");
@@ -220,7 +223,7 @@ export function setupEpistemicStrata({ articles = [], openBrief = () => {} } = {
           <div class="strata-cadence-pair">
             <span class="strata-flat-chip">Flat headline: ${escapeHtml(scenario.l2HeadlineCompressed)}</span>
             <span class="strata-cadence-sep" aria-hidden="true">≠</span>
-            <span class="strata-spoken-line">${escapeHtml(scenario.l2SpokenCadence)}</span>
+            <span class="strata-spoken-line">Composite voice: ${escapeHtml(scenario.l2SpokenCadence.replace(/^[“"]|[”"]$/g, ""))}</span>
           </div>
         `;
       } else if (layer.id === "L1") {
@@ -399,6 +402,7 @@ export function setupEpistemicStrata({ articles = [], openBrief = () => {} } = {
         <a class="strata-dream-link" href="dream-lab/index.html">Compare 6 Dream Lab instruments ↗</a>
       </div>
     `;
+    decorateDossier();
   }
 
   function drawProvenanceGutter() {
@@ -561,7 +565,202 @@ export function setupEpistemicStrata({ articles = [], openBrief = () => {} } = {
       ctx.arc(cx, l0.mid, 3.5, 0, Math.PI * 2);
       ctx.stroke();
     }
+
+    drawGutterLabels(ctx, cssWidth, rootY, l0, readout.independence.canTriangulate);
+    syncProbe(boxes);
   }
+
+  // ── Gutter micro-labels: drawn last over an opaque paper knock-out, clamped inside gutter width ──
+  function drawGutterLabel(ctx, text, cx, y, maxW) {
+    ctx.font = '600 7.5px "DM Mono", monospace';
+    const w = ctx.measureText(text).width;
+    if (w > maxW) return;
+    ctx.fillStyle = "#f3efe4";
+    ctx.fillRect(cx - w / 2 - 2, y - 7.5, w + 4, 10);
+    ctx.fillStyle = "rgba(16, 37, 65, 0.85)";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "alphabetic";
+    ctx.fillText(text, cx, y);
+  }
+
+  function drawGutterLabels(ctx, cssWidth, rootY, l0, triangulated) {
+    const cx = cssWidth * 0.5;
+    const maxW = cssWidth - 4;
+    drawGutterLabel(ctx, "10→1", cx, Math.max(9, rootY - 9), maxW);
+    if (triangulated) drawGutterLabel(ctx, "L3∩L1", cx, l0.mid + 21, maxW);
+  }
+
+  // ── Tactile depth probe: drag / arrow-key scrub along the USGS ruler ──
+  let scrubbing = false;
+  let probeRaf = 0;
+
+  function measuredHeights() {
+    const out = {};
+    stackEl.querySelectorAll("[data-strata-layer]").forEach((el) => {
+      out[el.getAttribute("data-strata-layer")] = el.getBoundingClientRect().height;
+    });
+    return out;
+  }
+
+  function setProbeY(px) {
+    if (rulerEl) rulerEl.style.setProperty("--strata-probe-y", `${px.toFixed(1)}px`);
+  }
+
+  function syncProbe(boxes) {
+    if (!rulerEl || scrubbing) return;
+    const b = boxes && boxes[state.selectedLayerId];
+    if (b) setProbeY(b.mid);
+    const idx = LAYER_ORDER.indexOf(state.selectedLayerId);
+    const layer = getLayerById(state.selectedLayerId);
+    rulerEl.setAttribute("aria-valuenow", String(idx));
+    rulerEl.setAttribute("aria-valuetext", `${layer.id} ${layer.name}, ${layer.depthLabel}`);
+  }
+
+  function scrubTo(clientY) {
+    const rect = rulerEl.getBoundingClientRect();
+    if (!rect.height) return;
+    const ratio = Math.min(1, Math.max(0, (clientY - rect.top) / rect.height));
+    setProbeY(ratio * rect.height);
+    const id = depthRatioToLayerId(ratio, measuredHeights());
+    if (id !== state.selectedLayerId) selectLayer(id);
+  }
+
+  function setupRulerProbe() {
+    if (!rulerEl) return;
+    rulerEl.removeAttribute("aria-hidden");
+    rulerEl.setAttribute("role", "slider");
+    rulerEl.setAttribute("tabindex", "0");
+    rulerEl.setAttribute("aria-label", "Excavation depth probe, 0 m to −120 m");
+    rulerEl.setAttribute("aria-orientation", "vertical");
+    rulerEl.setAttribute("aria-valuemin", "0");
+    rulerEl.setAttribute("aria-valuemax", String(LAYER_ORDER.length - 1));
+
+    rulerEl.addEventListener("pointerdown", (event) => {
+      if (event.pointerType === "mouse" && event.button !== 0) return;
+      scrubbing = true;
+      rulerEl.classList.add("is-scrubbing");
+      try {
+        rulerEl.setPointerCapture(event.pointerId);
+      } catch (_) {
+        /* synthetic pointers may not be capturable */
+      }
+      scrubTo(event.clientY);
+      event.preventDefault();
+    });
+    rulerEl.addEventListener("pointermove", (event) => {
+      if (scrubbing) scrubTo(event.clientY);
+    });
+    const endScrub = () => {
+      if (!scrubbing) return;
+      scrubbing = false;
+      rulerEl.classList.remove("is-scrubbing");
+      window.cancelAnimationFrame(probeRaf);
+      probeRaf = window.requestAnimationFrame(drawProvenanceGutter);
+    };
+    rulerEl.addEventListener("pointerup", endScrub);
+    rulerEl.addEventListener("pointercancel", endScrub);
+    rulerEl.addEventListener("lostpointercapture", endScrub);
+
+    rulerEl.addEventListener("keydown", (event) => {
+      const idx = LAYER_ORDER.indexOf(state.selectedLayerId);
+      let next = idx;
+      if (event.key === "ArrowDown" || event.key === "ArrowRight") next = Math.min(LAYER_ORDER.length - 1, idx + 1);
+      else if (event.key === "ArrowUp" || event.key === "ArrowLeft") next = Math.max(0, idx - 1);
+      else if (event.key === "Home") next = 0;
+      else if (event.key === "End") next = LAYER_ORDER.length - 1;
+      else return;
+      event.preventDefault();
+      if (next !== idx) selectLayer(LAYER_ORDER[next]);
+    });
+  }
+
+  // ── Shell Intersection check + mobile Active Stratum ribbon ──
+  const shellTest = { drillId: "", mode: "" };
+  let ribbonEl = null;
+
+  function shellMode() {
+    if (shellTest.drillId !== state.drillId) {
+      shellTest.drillId = state.drillId;
+      shellTest.mode = state.drillId === "triangulate" ? "grounded" : "feed";
+    }
+    return shellTest.mode;
+  }
+
+  function shellResult(mode) {
+    const ev = evaluateIndependence(mode === "feed" ? ["feed", "ai"] : ["agency", "local", "resident"]);
+    const text = ev.canTriangulate
+      ? `Agency L3 ∩ Field L1 ∩ Affected · ${ev.independentRoots} independent shells · locks WHAT HOLDS`
+      : `Viral Feed L4 + Synthetic AI L4 · ${ev.independentRoots} shallow root · echo loop — fails triangulation`;
+    return { ev, text };
+  }
+
+  function decorateDossier() {
+    const box = dossierEl.querySelector(".strata-umwelt-box");
+    if (box) {
+      const mode = shellMode();
+      const { ev, text } = shellResult(mode);
+      const row = document.createElement("div");
+      row.className = "strata-shell-test";
+      row.innerHTML = `
+        <span class="strata-umwelt-tag">Shell test</span>
+        <div class="strata-shell-body">
+          <div class="strata-shell-toggle" role="group" aria-label="Shell intersection check">
+            <button type="button" data-strata-shell-test="feed" aria-pressed="${mode === "feed"}">Feed + AI</button>
+            <button type="button" data-strata-shell-test="grounded" aria-pressed="${mode === "grounded"}">Agency ∩ Field</button>
+          </div>
+          <p class="strata-shell-result${ev.canTriangulate ? " is-converged" : ""}">${escapeHtml(text)}</p>
+        </div>`;
+      box.appendChild(row);
+      const holds = dossierEl.querySelector(".strata-synth-card.is-holds");
+      if (holds) {
+        holds.classList.toggle("is-converged", ev.canTriangulate);
+        const drillTri = computeStrataReadout(state.caseId, state.drillId).independence.canTriangulate;
+        const badge = holds.querySelector(".strata-synth-head span");
+        if (badge && ev.canTriangulate !== drillTri) {
+          badge.textContent = ev.canTriangulate ? "Converged · L3 ∩ L1" : "Echo loop · 1 shallow root";
+        }
+      }
+    }
+    renderRibbon();
+  }
+
+  function renderRibbon() {
+    const plate = stackEl.closest(".strata-plate");
+    if (!plate) return;
+    if (!ribbonEl) {
+      ribbonEl = document.createElement("div");
+      ribbonEl.className = "strata-ribbon";
+      ribbonEl.setAttribute("data-strata-ribbon", "");
+      ribbonEl.addEventListener("click", (event) => {
+        if (event.target.closest("[data-strata-ribbon-open]")) {
+          openBrief(getCaseById(state.caseId).articleId);
+        }
+      });
+      plate.insertAdjacentElement("afterend", ribbonEl);
+    }
+    const scenario = getCaseById(state.caseId);
+    const layer = getLayerById(state.selectedLayerId);
+    const quote =
+      layer.id === "L4" ? scenario.l4Headline
+      : layer.id === "L3" ? scenario.l3Quote
+      : layer.id === "L2" ? scenario.l2SpokenCadence
+      : layer.id === "L1" ? scenario.l1FieldQuote
+      : scenario.l0PhysicalGround;
+    ribbonEl.innerHTML = `
+      <p class="strata-ribbon-kicker">${escapeHtml(layer.id)} · ${escapeHtml(layer.depthLabel)} · ${escapeHtml(layer.name)}</p>
+      <p class="strata-ribbon-quote">${escapeHtml(quote)}</p>
+      <button type="button" data-strata-ribbon-open>Open multi-source seminar →</button>`;
+  }
+
+  dossierEl.addEventListener("click", (event) => {
+    const btn = event.target.closest("[data-strata-shell-test]");
+    if (!btn) return;
+    shellTest.drillId = state.drillId;
+    shellTest.mode = btn.getAttribute("data-strata-shell-test");
+    renderDossier();
+  });
+
+  setupRulerProbe();
 
   function announce(msg) {
     if (liveStatusEl) liveStatusEl.textContent = msg;

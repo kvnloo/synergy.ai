@@ -3,9 +3,9 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Synergy Dream 03: The Cymatic Interferometer — 2D wave-equation interference tank for independent witnesses, algorithmic echo glare, and silent gaps.">
-    <meta name="theme-color" content="#0c0c0a">
-    <title>Synergy · Dream 03 — The Cymatic Interferometer</title>
+    <meta name="description" content="Synergy Dream 03: The Cymatic Interferometer — a wave tank where independent vantage points form standing nodal crossings, dissent shows as phase opposition, and cloned echoes add no roots.">
+    <meta name="theme-color" content="#f3efe4">
+    <title>The Cymatic Interferometer · Synergy Dream 03</title>
     <link rel="icon" href="../favicon.svg" type="image/svg+xml">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,1232 +13,210 @@
     <script type="module" src="./v3-cymatic-interferometer.js"></script>
     <style>
       :root {
-        --bg: #0c0c0a;
-        --bg-elevated: #13120f;
-        --bg-plate: #161511;
-        --bg-glass: rgba(12, 12, 10, 0.80);
-        --bone: #ece8df;
-        --bone-dim: #b4aea0;
-        --bone-muted: #827c6f;
-        --gold: #e6cd96;
-        --gold-bright: #f7e6bf;
-        --gold-deep: #9d824b;
-        --gold-soft: rgba(230, 205, 150, 0.14);
-        --vermilion: #e5522d;
-        --vermilion-bright: #ff865c;
-        --vermilion-soft: rgba(229, 82, 45, 0.16);
-        --sage: #57c492;
-        --sky: #4ea8de;
-        --violet: #c084fc;
-        --hairline: rgba(230, 205, 150, 0.16);
-        --hairline-strong: rgba(230, 205, 150, 0.34);
-        --radius-sm: 6px;
-        --radius-md: 12px;
-        --radius-lg: 18px;
-        --font-display: "Instrument Serif", Georgia, "Times New Roman", serif;
-        --font-serif: "Newsreader", Georgia, serif;
-        --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
-        --font-mono: "DM Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-      }
-
-      *, *::before, *::after {
-        box-sizing: border-box;
-      }
-
-      html, body {
-        margin: 0;
-        padding: 0;
-        background-color: var(--bg);
-        color: var(--bone);
-        font-family: var(--font-sans);
-        -webkit-font-smoothing: antialiased;
-        text-rendering: optimizeLegibility;
-        overflow-x: hidden;
-      }
-
-      body {
-        min-height: 100vh;
-        background-image:
-          radial-gradient(ellipse 70% 55% at 32% 28%, rgba(230, 205, 150, 0.045), transparent 72%),
-          radial-gradient(ellipse 60% 50% at 78% 72%, rgba(229, 82, 45, 0.03), transparent 70%);
-        transition: background-image 360ms ease;
-      }
-
-      body[data-regime="echo"] {
-        background-image:
-          radial-gradient(ellipse 72% 58% at 32% 30%, rgba(229, 82, 45, 0.10), transparent 70%),
-          radial-gradient(ellipse 55% 45% at 75% 70%, rgba(229, 82, 45, 0.04), transparent 72%);
-      }
-
-      button {
-        font: inherit;
-        color: inherit;
-        cursor: pointer;
-        background: none;
-        border: none;
-        padding: 0;
-      }
-
-      button:focus-visible,
-      summary:focus-visible,
-      a:focus-visible {
-        outline: 2px solid var(--gold);
-        outline-offset: 2px;
-      }
-
-      /* ── Top Editorial Strip ───────────────────────────────────────── */
-      .folio-bar {
-        position: sticky;
-        top: 0;
-        z-index: 30;
-        background: rgba(12, 12, 10, 0.90);
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
-        border-bottom: 1px solid var(--hairline);
-      }
-
-      .folio-inner {
-        max-width: 1400px;
-        margin: 0 auto;
-        padding: 12px 24px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 16px;
-        flex-wrap: wrap;
-      }
-
-      .brand-lockup {
-        display: flex;
-        align-items: baseline;
-        gap: 12px;
-        flex-wrap: wrap;
-      }
-
-      .brand-kicker {
-        font-family: var(--font-mono);
-        font-size: 11px;
-        letter-spacing: 0.14em;
-        text-transform: uppercase;
-        color: var(--gold);
-      }
-
-      .brand-divider {
-        color: var(--bone-muted);
-        font-family: var(--font-mono);
-        font-size: 11px;
-      }
-
-      .brand-title {
-        margin: 0;
-        font-family: var(--font-display);
-        font-weight: 400;
-        font-size: 22px;
-        letter-spacing: 0.02em;
-        color: var(--bone);
-        line-height: 1;
-      }
-
-      .brand-sanskrit {
-        font-family: var(--font-serif);
-        font-style: italic;
-        font-size: 13px;
-        color: var(--bone-muted);
-      }
-
-      .case-tabs {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        flex-wrap: wrap;
-      }
-
-      .case-tab {
-        padding: 7px 12px;
-        border-radius: 999px;
-        border: 1px solid rgba(230, 205, 150, 0.18);
-        background: rgba(22, 21, 17, 0.72);
-        font-family: var(--font-mono);
-        font-size: 11.5px;
-        letter-spacing: 0.03em;
-        color: var(--bone-dim);
-        transition: border-color 180ms ease, background-color 180ms ease, color 180ms ease;
-        white-space: nowrap;
-      }
-
-      .case-tab:hover {
-        border-color: var(--hairline-strong);
-        color: var(--bone);
-      }
-
-      .case-tab[aria-selected="true"] {
-        border-color: var(--gold);
-        background: rgba(230, 205, 150, 0.14);
-        color: var(--gold-bright);
-      }
-
-      body[data-regime="echo"] .case-tab[aria-selected="true"] {
-        border-color: var(--vermilion);
-        background: rgba(229, 82, 45, 0.18);
-        color: #ffd5c2;
-      }
-
-      /* ── Main Two-Column Stage ─────────────────────────────────────── */
-      .stage-shell {
-        max-width: 1400px;
-        margin: 0 auto;
-        padding: 20px 24px 44px;
-      }
-
-      .stage-grid {
-        display: grid;
-        grid-template-columns: minmax(0, 680px) minmax(360px, 1fr);
-        gap: 28px;
-        align-items: start;
-      }
-
-      /* ── Left / Center: Interferometer Instrument ──────────────────── */
-      .instrument-column {
-        display: flex;
-        flex-direction: column;
-        gap: 14px;
-        min-width: 0;
-      }
-
-      .case-banner {
-        display: flex;
-        flex-direction: column;
-        gap: 4px;
-        padding-bottom: 10px;
-        border-bottom: 1px solid var(--hairline);
-      }
-
-      .case-meta-row {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        flex-wrap: wrap;
-      }
-
-      .case-domain {
-        font-family: var(--font-mono);
-        font-size: 11px;
-        letter-spacing: 0.12em;
-        text-transform: uppercase;
-        color: var(--gold);
-      }
-
-      .case-gap {
-        font-family: var(--font-mono);
-        font-size: 11px;
-        color: var(--bone-muted);
-      }
-
-      .case-title {
-        margin: 0;
-        font-family: var(--font-display);
-        font-weight: 400;
-        font-size: clamp(24px, 2.5vw, 33px);
-        line-height: 1.12;
-        color: var(--bone);
-      }
-
-      /* ── Circular Liquid Tank + Rim Transducer Stage ───────────────── */
-      .tank-stage {
-        position: relative;
-        width: 100%;
-        max-width: 660px;
-        height: 528px;
-        margin: 0 auto;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        user-select: none;
-      }
-
-      .dish-wrap {
-        position: relative;
-        width: 416px;
-        height: 416px;
-        border-radius: 50%;
-        transform: translateY(-20px);
-        box-shadow:
-          0 0 0 1px rgba(230, 205, 150, 0.24),
-          0 0 42px rgba(0, 0, 0, 0.85),
-          0 0 64px rgba(230, 205, 150, 0.06);
-        transition: box-shadow 300ms ease;
-      }
-
-      body[data-regime="echo"] .dish-wrap {
-        box-shadow:
-          0 0 0 1px rgba(229, 82, 45, 0.52),
-          0 0 48px rgba(0, 0, 0, 0.88),
-          0 0 72px rgba(229, 82, 45, 0.20);
-      }
-
-      .bezel-svg {
-        position: absolute;
-        inset: -24px;
-        width: calc(100% + 48px);
-        height: calc(100% + 48px);
-        pointer-events: none;
-        z-index: 4;
-      }
-
-      .bezel-tick {
-        stroke: rgba(230, 205, 150, 0.28);
-        stroke-width: 1;
-      }
-
-      .bezel-tick-major {
-        stroke: rgba(230, 205, 150, 0.56);
-        stroke-width: 1.25;
-      }
-
-      .bezel-ring-outer {
-        fill: none;
-        stroke: rgba(230, 205, 150, 0.26);
-        stroke-width: 1;
-      }
-
-      .bezel-ring-inner {
-        fill: none;
-        stroke: rgba(230, 205, 150, 0.44);
-        stroke-width: 1.4;
-      }
-
-      body[data-regime="echo"] .bezel-ring-inner {
-        stroke: rgba(229, 82, 45, 0.72);
-      }
-
-      .bezel-deg {
-        fill: rgba(230, 205, 150, 0.62);
-        font-family: var(--font-mono);
-        font-size: 9px;
-        letter-spacing: 0.08em;
-        text-anchor: middle;
-        dominant-baseline: middle;
-      }
-
-      .rim-pin {
-        transition: fill 200ms ease, stroke 200ms ease, r 200ms ease;
-      }
-
-      #wave-canvas {
-        position: absolute;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        border-radius: 50%;
-        display: block;
-        cursor: crosshair;
-        touch-action: manipulation;
-        z-index: 2;
-      }
-
-      /* Inlaid Dark-Glass Reticle inside upper dish crown */
-      .tank-reticle {
-        position: absolute;
-        top: 7.5%;
-        left: 50%;
-        transform: translateX(-50%);
-        width: min(76%, 318px);
-        padding: 7px 12px;
-        border-radius: 10px;
-        background: rgba(12, 12, 10, 0.80);
-        backdrop-filter: blur(10px);
-        -webkit-backdrop-filter: blur(10px);
-        border: 1px solid rgba(230, 205, 150, 0.34);
-        text-align: center;
-        pointer-events: none;
-        z-index: 5;
-        transition: border-color 240ms ease, background-color 240ms ease, box-shadow 240ms ease;
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.52);
-      }
-
-      .tank-reticle[data-state="convergence"] {
-        border-color: rgba(230, 205, 150, 0.56);
-        box-shadow: 0 8px 26px rgba(0, 0, 0, 0.60), inset 0 0 18px rgba(230, 205, 150, 0.08);
-      }
-
-      .tank-reticle[data-state="echo"] {
-        background: rgba(26, 10, 7, 0.90);
-        border-color: rgba(229, 82, 45, 0.85);
-        box-shadow: 0 8px 28px rgba(229, 82, 45, 0.28), inset 0 0 22px rgba(229, 82, 45, 0.16);
-      }
-
-      .tank-reticle[data-state="clash"] {
-        background: rgba(20, 12, 9, 0.86);
-        border-color: rgba(229, 82, 45, 0.56);
-      }
-
-      .tank-reticle[data-state="silent"] {
-        border-color: rgba(236, 232, 223, 0.18);
-      }
-
-      .reticle-kicker {
-        font-family: var(--font-mono);
-        font-size: 9px;
-        letter-spacing: 0.09em;
-        text-transform: uppercase;
-        color: var(--gold);
-        margin: 0 0 3px;
-        line-height: 1.25;
-        white-space: nowrap;
-      }
-
-      .tank-reticle[data-state="echo"] .reticle-kicker,
-      .tank-reticle[data-state="clash"] .reticle-kicker {
-        color: #ff9c78;
-      }
-
-      .tank-reticle[data-state="silent"] .reticle-kicker {
-        color: var(--bone-muted);
-      }
-
-      .reticle-sub {
-        margin: 0;
-        font-family: var(--font-serif);
-        font-size: 11.5px;
-        line-height: 1.32;
-        color: var(--bone);
-        display: -webkit-box;
-        -webkit-line-clamp: 2;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
-      }
-
-      .dish-legend {
-        position: absolute;
-        bottom: 9%;
-        left: 50%;
-        transform: translateX(-50%);
-        z-index: 5;
-        pointer-events: none;
-        display: inline-flex;
-        align-items: center;
-        gap: 10px;
-        padding: 4px 10px;
-        border-radius: 999px;
-        background: rgba(12, 12, 10, 0.76);
-        border: 1px solid rgba(230, 205, 150, 0.16);
-        font-family: var(--font-mono);
-        font-size: 9px;
-        letter-spacing: 0.06em;
-        color: var(--bone-dim);
-        white-space: nowrap;
-      }
-
-      .legend-item {
-        display: inline-flex;
-        align-items: center;
-        gap: 4px;
-      }
-
-      .legend-dot {
-        width: 6px;
-        height: 6px;
-        border-radius: 50%;
-        display: inline-block;
-      }
-
-      .legend-dot.gold { background: var(--gold); box-shadow: 0 0 6px var(--gold); }
-      .legend-dot.vermilion { background: var(--vermilion); box-shadow: 0 0 6px var(--vermilion); }
-      .legend-dot.null { background: #1e1d19; border: 1px solid rgba(236, 232, 223, 0.45); }
-
-      /* ── 5 Physical Source Transducer Pegs (Desktop Rim Clamps) ────── */
-      .transducer-ring {
-        position: absolute;
-        inset: 0;
-        pointer-events: none;
-        z-index: 6;
-      }
-
-      .transducer-peg {
-        position: absolute;
-        pointer-events: auto;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        padding: 7px 11px;
-        border-radius: 10px;
-        background: rgba(19, 18, 15, 0.92);
-        border: 1px solid rgba(230, 205, 150, 0.18);
-        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
-        text-align: left;
-        min-width: 140px;
-        max-width: 152px;
-        transition:
-          border-color 180ms ease,
-          background-color 180ms ease,
-          transform 160ms ease,
-          opacity 180ms ease,
-          box-shadow 180ms ease;
-      }
-
-      .transducer-peg:hover {
-        border-color: var(--hairline-strong);
-        background: rgba(28, 26, 21, 0.96);
-      }
-
-      .transducer-peg[aria-pressed="false"] {
-        opacity: 0.74;
-        border-style: dashed;
-      }
-
-      .transducer-peg[aria-pressed="false"]:hover {
-        opacity: 0.96;
-      }
-
-      .transducer-peg[aria-pressed="true"] {
-        opacity: 1;
-        border-color: rgba(230, 205, 150, 0.54);
-        background: rgba(26, 24, 18, 0.96);
-        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.62), 0 0 0 1px rgba(230, 205, 150, 0.14);
-      }
-
-      .transducer-peg[data-distorted="true"][aria-pressed="true"] {
-        border-color: rgba(229, 82, 45, 0.65);
-        background: rgba(32, 16, 12, 0.95);
-      }
-
-      .transducer-peg.is-echo-source {
-        border-color: var(--vermilion);
-        box-shadow: 0 0 22px rgba(229, 82, 45, 0.36);
-      }
-
-      .peg-lamp {
-        width: 9px;
-        height: 9px;
-        border-radius: 50%;
-        flex-shrink: 0;
-        background: #2b2923;
-        border: 1px solid rgba(236, 232, 223, 0.3);
-        transition: background-color 180ms ease, box-shadow 180ms ease;
-      }
-
-      .transducer-peg[aria-pressed="true"] .peg-lamp {
-        background: var(--peg-color, var(--gold));
-        border-color: rgba(255, 255, 255, 0.45);
-        box-shadow: 0 0 10px var(--peg-color, var(--gold));
-      }
-
-      .peg-body {
-        display: flex;
-        flex-direction: column;
-        gap: 2px;
-        min-width: 0;
-      }
-
-      .peg-name {
-        font-family: var(--font-sans);
-        font-size: 12px;
-        font-weight: 600;
-        color: var(--bone);
-        line-height: 1.15;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
-
-      .peg-meta {
-        font-family: var(--font-mono);
-        font-size: 9.5px;
-        color: var(--bone-muted);
-        letter-spacing: 0.04em;
-        white-space: nowrap;
-      }
-
-      .transducer-peg[aria-pressed="true"] .peg-meta {
-        color: var(--gold);
-      }
-
-      .transducer-peg[data-distorted="true"][aria-pressed="true"] .peg-meta {
-        color: #ff9c78;
-      }
-
-      /* Desktop radial peg placement (matches exact 300°, 60°, 240°, 120°, 180° bezel pins) */
-      .transducer-peg[data-shell="agency"] {
-        left: 0;
-        top: 108px;
-      }
-
-      .transducer-peg[data-shell="local"] {
-        right: 0;
-        top: 108px;
-      }
-
-      .transducer-peg[data-shell="feed"] {
-        left: 0;
-        top: 326px;
-      }
-
-      .transducer-peg[data-shell="ai"] {
-        right: 0;
-        top: 326px;
-      }
-
-      .transducer-peg[data-shell="resident"] {
-        left: 50%;
-        bottom: 0;
-        transform: translateX(-50%);
-        min-width: 172px;
-        max-width: 196px;
-        justify-content: center;
-      }
-
-      /* ── Physical Bezel Control Deck (Strictly 3 Controls) ─────────── */
-      .bezel-controls {
-        display: grid;
-        grid-template-columns: auto auto 1fr;
-        gap: 10px;
-        align-items: stretch;
-        padding: 10px;
-        border-radius: var(--radius-md);
-        background: var(--bg-elevated);
-        border: 1px solid var(--hairline);
-      }
-
-      .ctrl-btn {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
-        padding: 9px 13px;
-        border-radius: 8px;
-        border: 1px solid rgba(230, 205, 150, 0.22);
-        background: rgba(22, 21, 17, 0.85);
-        font-family: var(--font-mono);
-        font-size: 11.5px;
-        letter-spacing: 0.04em;
-        color: var(--bone);
-        transition: border-color 180ms ease, background-color 180ms ease, color 180ms ease, box-shadow 180ms ease;
-        white-space: nowrap;
-      }
-
-      .ctrl-btn:hover {
-        border-color: var(--hairline-strong);
-        background: rgba(32, 30, 24, 0.95);
-      }
-
-      .ctrl-led {
-        width: 7px;
-        height: 7px;
-        border-radius: 50%;
-        background: #3a372f;
-        transition: background-color 180ms ease, box-shadow 180ms ease;
-      }
-
-      #echo-toggle[aria-pressed="true"] {
-        border-color: var(--vermilion);
-        background: rgba(229, 82, 45, 0.20);
-        color: #ffd5c2;
-        box-shadow: 0 0 18px rgba(229, 82, 45, 0.22);
-      }
-
-      #echo-toggle[aria-pressed="true"] .ctrl-led {
-        background: var(--vermilion-bright);
-        box-shadow: 0 0 9px var(--vermilion);
-      }
-
-      #audio-toggle[aria-pressed="true"] {
-        border-color: var(--gold);
-        background: rgba(230, 205, 150, 0.16);
-        color: var(--gold-bright);
-      }
-
-      #audio-toggle[aria-pressed="true"] .ctrl-led {
-        background: var(--gold);
-        box-shadow: 0 0 9px var(--gold);
-      }
-
-      .preset-snap {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        padding: 3px;
-        border-radius: 8px;
-        background: rgba(9, 9, 7, 0.9);
-        border: 1px solid rgba(230, 205, 150, 0.18);
-        gap: 3px;
-      }
-
-      .preset-opt {
-        padding: 6px 10px;
-        border-radius: 6px;
-        font-family: var(--font-mono);
-        font-size: 11px;
-        letter-spacing: 0.03em;
-        color: var(--bone-muted);
-        transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
-        text-align: center;
-        white-space: nowrap;
-      }
-
-      .preset-opt:hover {
-        color: var(--bone);
-      }
-
-      .preset-opt[aria-pressed="true"][data-preset="convergence"] {
-        background: rgba(230, 205, 150, 0.18);
-        color: var(--gold-bright);
-      }
-
-      .preset-opt[aria-pressed="true"][data-preset="echo"] {
-        background: rgba(229, 82, 45, 0.24);
-        color: #ffd6c4;
-      }
-
-      /* ── Right Column: Editorial Reading Plate ─────────────────────── */
-      .reading-plate {
-        display: flex;
-        flex-direction: column;
-        gap: 14px;
-        min-width: 0;
-      }
-
-      .plate-card {
-        background: var(--bg-elevated);
-        border: 1px solid var(--hairline);
-        border-radius: var(--radius-md);
-        padding: 16px 18px;
-      }
-
-      /* Telemetry Card */
-      .telemetry-top {
-        display: flex;
-        align-items: flex-start;
-        justify-content: space-between;
-        gap: 14px;
-        flex-wrap: wrap;
-      }
-
-      .roots-block {
-        display: flex;
-        align-items: baseline;
-        gap: 10px;
-      }
-
-      .roots-number {
-        font-family: var(--font-display);
-        font-size: 46px;
-        line-height: 0.9;
-        color: var(--gold-bright);
-        transition: color 220ms ease;
-      }
-
-      body[data-regime="echo"] .roots-number {
-        color: var(--vermilion-bright);
-      }
-
-      .roots-meta {
-        display: flex;
-        flex-direction: column;
-        gap: 2px;
-      }
-
-      .roots-title {
-        font-family: var(--font-mono);
-        font-size: 11px;
-        letter-spacing: 0.1em;
-        text-transform: uppercase;
-        color: var(--bone);
-      }
-
-      .roots-sub {
-        font-family: var(--font-mono);
-        font-size: 10.5px;
-        color: var(--bone-muted);
-      }
-
-      .regime-pill {
-        padding: 5px 10px;
-        border-radius: 999px;
-        font-family: var(--font-mono);
-        font-size: 10.5px;
-        letter-spacing: 0.09em;
-        text-transform: uppercase;
-        border: 1px solid rgba(230, 205, 150, 0.35);
-        color: var(--gold-bright);
-        background: rgba(230, 205, 150, 0.10);
-      }
-
-      .regime-pill[data-state="echo"],
-      .regime-pill[data-state="clash"] {
-        border-color: rgba(229, 82, 45, 0.65);
-        color: #ffad8f;
-        background: rgba(229, 82, 45, 0.16);
-      }
-
-      .regime-pill[data-state="silent"] {
-        border-color: rgba(236, 232, 223, 0.2);
-        color: var(--bone-muted);
-        background: rgba(236, 232, 223, 0.04);
-      }
-
-      .telemetry-foot {
-        margin-top: 12px;
-        padding-top: 10px;
-        border-top: 1px solid rgba(230, 205, 150, 0.12);
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        flex-wrap: wrap;
-        font-family: var(--font-mono);
-        font-size: 10.5px;
-        color: var(--bone-muted);
-      }
-
-      .telemetry-ratio {
-        color: var(--gold);
-      }
-
-      body[data-regime="echo"] .telemetry-ratio {
-        color: #ff9c78;
-      }
-
-      /* Probe Inspector Card */
-      .card-kicker-row {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        margin-bottom: 8px;
-        flex-wrap: wrap;
-      }
-
-      .card-kicker {
-        font-family: var(--font-mono);
-        font-size: 10.5px;
-        letter-spacing: 0.12em;
-        text-transform: uppercase;
-        color: var(--bone-muted);
-      }
-
-      .probe-coords {
-        font-family: var(--font-mono);
-        font-size: 10.5px;
-        color: var(--bone-muted);
-      }
-
-      .probe-headline-row {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        flex-wrap: wrap;
-        margin-bottom: 6px;
-      }
-
-      .probe-state-badge {
-        font-family: var(--font-mono);
-        font-size: 10px;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        padding: 3px 8px;
-        border-radius: 4px;
-        background: rgba(230, 205, 150, 0.14);
-        color: var(--gold-bright);
-        border: 1px solid rgba(230, 205, 150, 0.34);
-      }
-
-      .probe-state-badge[data-probe="clash"] {
-        background: rgba(229, 82, 45, 0.18);
-        color: #ffad8f;
-        border-color: rgba(229, 82, 45, 0.55);
-      }
-
-      .probe-state-badge[data-probe="silent"] {
-        background: rgba(236, 232, 223, 0.06);
-        color: var(--bone-dim);
-        border-color: rgba(236, 232, 223, 0.22);
-      }
-
-      .probe-node-tag {
-        font-family: var(--font-mono);
-        font-size: 11px;
-        color: var(--bone);
-      }
-
-      .probe-diagnosis {
-        margin: 0 0 10px;
-        font-family: var(--font-serif);
-        font-size: 14.5px;
-        line-height: 1.46;
-        color: var(--bone-dim);
-      }
-
-      .probe-quotes {
-        display: grid;
-        gap: 8px;
-      }
-
-      .probe-quote-item {
-        padding: 9px 11px;
-        border-radius: 8px;
-        background: rgba(12, 12, 10, 0.65);
-        border-left: 2px solid var(--q-color, var(--gold));
-      }
-
-      .probe-quote-head {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-        margin-bottom: 4px;
-        font-family: var(--font-mono);
-        font-size: 10px;
-        letter-spacing: 0.05em;
-        color: var(--bone-muted);
-      }
-
-      .probe-quote-source {
-        color: var(--bone);
-        font-weight: 500;
-      }
-
-      .probe-quote-text {
-        margin: 0;
-        font-family: var(--font-serif);
-        font-size: 13.5px;
-        line-height: 1.42;
-        color: var(--bone);
-      }
-
-      /* Editorial Crystallization Triad */
-      .triad-list {
-        display: grid;
-        gap: 12px;
-      }
-
-      .triad-item {
-        padding-left: 12px;
-        border-left: 2px solid var(--hairline);
-        transition: border-color 220ms ease, opacity 220ms ease;
-      }
-
-      .triad-item.is-holds {
-        border-left-color: var(--gold);
-      }
-
-      .triad-item.is-apart {
-        border-left-color: var(--vermilion);
-      }
-
-      .triad-item.is-open {
-        border-left-color: rgba(236, 232, 223, 0.36);
-      }
-
-      .triad-label {
-        margin: 0 0 3px;
-        font-family: var(--font-mono);
-        font-size: 10px;
-        letter-spacing: 0.12em;
-        text-transform: uppercase;
-        color: var(--gold);
-      }
-
-      .triad-item.is-apart .triad-label {
-        color: #ff9c78;
-      }
-
-      .triad-item.is-open .triad-label {
-        color: var(--bone-muted);
-      }
-
-      .triad-copy {
-        margin: 0;
-        font-family: var(--font-serif);
-        font-size: 15px;
-        line-height: 1.48;
-        color: var(--bone);
-      }
-
-      .lever-strip {
-        margin-top: 13px;
-        padding-top: 11px;
-        border-top: 1px solid rgba(230, 205, 150, 0.12);
-        font-family: var(--font-serif);
-        font-size: 13.5px;
-        line-height: 1.45;
-        color: var(--bone-dim);
-      }
-
-      .lever-strip strong {
-        font-family: var(--font-mono);
-        font-size: 10px;
-        font-weight: 500;
-        letter-spacing: 0.1em;
-        text-transform: uppercase;
-        color: var(--gold);
-        margin-right: 6px;
-      }
-
-      .ground-details {
-        margin-top: 10px;
-        border-top: 1px solid rgba(230, 205, 150, 0.10);
-        padding-top: 9px;
-      }
-
-      .ground-details summary {
-        font-family: var(--font-mono);
-        font-size: 10.5px;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        color: var(--bone-muted);
-        cursor: pointer;
-        list-style: none;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-      }
-
-      .ground-details summary::-webkit-details-marker {
-        display: none;
-      }
-
-      .ground-details summary::after {
-        content: "+";
-        color: var(--gold);
-        font-size: 13px;
-      }
-
-      .ground-details[open] summary::after {
-        content: "−";
-      }
-
-      .ground-body {
-        margin-top: 8px;
-        font-family: var(--font-serif);
-        font-size: 13.5px;
-        line-height: 1.48;
-        color: var(--bone-dim);
-      }
-
-      .layer-pills {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 6px;
-        margin-top: 8px;
-      }
-
-      .layer-pill {
-        font-family: var(--font-mono);
-        font-size: 10px;
-        padding: 3px 7px;
-        border-radius: 4px;
-        border: 1px solid rgba(230, 205, 150, 0.18);
-        color: var(--bone-dim);
-        background: rgba(12, 12, 10, 0.55);
-      }
-
-      /* Active Shell Voices Card */
-      .shells-list {
-        display: grid;
-        gap: 9px;
-      }
-
-      .shell-card {
-        padding: 10px 12px;
-        border-radius: 8px;
-        background: rgba(12, 12, 10, 0.62);
-        border: 1px solid rgba(230, 205, 150, 0.12);
-        border-left: 3px solid var(--shell-color, var(--gold));
-      }
-
-      .shell-card-top {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-        flex-wrap: wrap;
-        margin-bottom: 4px;
-      }
-
-      .shell-card-name {
-        font-family: var(--font-mono);
-        font-size: 10.5px;
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
-        color: var(--bone);
-      }
-
-      .shell-card-bw {
-        font-family: var(--font-mono);
-        font-size: 10px;
-        color: var(--bone-muted);
-      }
-
-      .shell-card-headline {
-        margin: 0 0 4px;
-        font-family: var(--font-display);
-        font-size: 18px;
-        line-height: 1.18;
-        color: var(--bone);
-      }
-
-      .shell-card-excerpt {
-        margin: 0 0 6px;
-        font-family: var(--font-serif);
-        font-size: 13.5px;
-        line-height: 1.44;
-        color: var(--bone-dim);
-      }
-
-      .shell-card-blind {
-        margin: 0;
-        font-family: var(--font-mono);
-        font-size: 10px;
-        line-height: 1.4;
-        color: var(--bone-muted);
-      }
-
-      .shell-card-blind strong {
-        color: #ff9c78;
-        font-weight: 500;
-      }
-
-      .shell-empty {
-        margin: 0;
-        font-family: var(--font-serif);
-        font-style: italic;
-        font-size: 14px;
-        color: var(--bone-muted);
-      }
+        --paper: #f3efe4;
+        --paper-deep: #e8e2d0;
+        --ink: #102541;
+        --ink-soft: #3b4d68;
+        --vermilion: #c8401f;
+        --gold: #8a6a12;
+        --serif: "Newsreader", Georgia, serif;
+        --display: "Instrument Serif", Georgia, serif;
+        --sans: "DM Sans", system-ui, sans-serif;
+        --mono: "DM Mono", ui-monospace, monospace;
+      }
+      [data-shell="agency"] { --c: #1f5d99; }
+      [data-shell="local"] { --c: #1f7a52; }
+      [data-shell="feed"] { --c: #c8401f; }
+      [data-shell="ai"] { --c: #7a3fb5; }
+      [data-shell="resident"] { --c: #a8801f; }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; background: var(--paper); color: var(--ink); }
+      body { font-family: var(--serif); font-size: 16px; line-height: 1.45; }
+      button { font: inherit; color: inherit; cursor: pointer; }
+      a { color: var(--ink); }
+      p { margin: 0; }
+      h1, h2, h3, h4 { margin: 0; font-weight: 500; }
+
+      .folio-bar { border-bottom: 1px solid var(--ink); }
+      .folio-inner { max-width: 1320px; margin: 0 auto; padding: 8px 28px 0; }
+      .brand-lockup { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; padding-bottom: 6px; }
+      .brand-kicker, .card-kicker, .probe-coords, .telemetry-ratio, .reticle-kicker, .legend-item, .peg-meta, .case-meta-row, .receipts-label, .ground-title, .triad-label, .lever-strip strong, .shell-card-top, .probe-quote-head, .regime-pill, .probe-state-badge, .probe-node-tag, .provenance-note {
+        font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+      }
+      .brand-title { font-family: var(--display); font-size: 25px; line-height: 1.08; letter-spacing: 0.02em; }
+      .brand-title-short { display: none; }
+      .brand-divider { color: var(--ink-soft); }
+      .case-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; border-top: 1px solid var(--ink); }
+      .case-tab { background: none; border: 0; border-right: 1px solid var(--ink); padding: 7px 12px; font-family: var(--sans); font-size: 13px; font-weight: 500; text-align: center; white-space: nowrap; }
+      .case-tab:first-child { border-left: 1px solid var(--ink); }
+      .case-tab[aria-selected="true"] { background: var(--ink); color: var(--paper); }
+      .tab-short { display: none; }
+
+      .stage-shell { max-width: 1320px; margin: 0 auto; padding: 12px 28px 56px; }
+      .stage-grid { display: grid; grid-template-columns: minmax(0, 560px) minmax(0, 1fr); gap: 26px; align-items: start; }
+      .instrument-column, .reading-plate { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+
+      .case-banner { border-top: 3px double var(--ink); padding-top: 6px; }
+      .case-meta-row { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; color: var(--ink-soft); }
+      .case-title { font-family: var(--display); font-size: 24px; line-height: 1.1; margin-top: 3px; }
+
+      .tank-stage { border: 1px solid var(--ink); background: var(--paper-deep); padding: 8px 10px; outline: 1px solid var(--ink); outline-offset: 3px; display: flex; flex-direction: column; gap: 6px; }
+      .tank-caption { border-bottom: 1px solid var(--ink); padding-bottom: 5px; }
+      .reticle-kicker { color: var(--ink); font-weight: 500; }
+      .tank-reticle[data-state="clash"] .reticle-kicker, .tank-reticle[data-state="echo"] .reticle-kicker { color: var(--vermilion); }
+      .reticle-sub { font-size: 13px; line-height: 1.3; color: var(--ink-soft); margin-top: 2px; }
+      .dish-wrap { position: relative; width: 100%; max-width: 468px; margin: 0 auto; aspect-ratio: 1; }
+      .bezel-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+      #wave-canvas { position: absolute; left: 16.52%; top: 16.52%; width: 66.96%; height: 66.96%; border-radius: 50%; touch-action: manipulation; cursor: crosshair; }
+      .bezel-ring-outer { fill: #102036; stroke: #102541; stroke-width: 1.6; }
+      .bezel-ring-inner { fill: none; stroke: #c89b52; stroke-width: 1.6; }
+      .bezel-tick { stroke: #a88442; stroke-width: 1; }
+      .bezel-tick-major { stroke: #e6c37a; stroke-width: 1.6; }
+      .bezel-deg { fill: #102541; font-family: var(--mono); font-size: 19px; font-weight: 500; dominant-baseline: central; }
+      .bezel-deg.deg-ns { text-anchor: middle; }
+      .bezel-deg.deg-e { text-anchor: start; }
+      .bezel-deg.deg-w { text-anchor: end; }
+      .rim-pin { stroke-width: 1.2; }
+      .dish-legend { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; border-top: 1px solid var(--ink); padding-top: 6px; }
+      .legend-item { display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px; }
+      .legend-dot { width: 9px; height: 9px; border-radius: 50%; border: 1px solid var(--ink); flex: none; }
+      .legend-dot.gold { background: #e6cd86; }
+      .legend-dot.vermilion { background: var(--vermilion); }
+      .legend-dot.null { background: #13263f; }
+
+      .transducer-ring { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border: 1px solid var(--ink); }
+      .transducer-peg { background: var(--paper); border: 0; border-right: 1px solid var(--ink); border-top: 4px solid var(--c); padding: 6px 7px 7px; text-align: left; display: flex; gap: 5px; }
+      .transducer-peg:last-child { border-right: 0; }
+      .transducer-peg[aria-pressed="false"] { background: var(--paper-deep); opacity: 0.62; }
+      .transducer-peg.is-echo-source { outline: 2px solid var(--vermilion); outline-offset: -2px; opacity: 1; }
+      .peg-lamp { display: none; }
+      .peg-body { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+      .peg-name { font-family: var(--sans); font-size: 12px; font-weight: 600; line-height: 1.15; }
+      .peg-meta { font-size: 9.5px; color: var(--ink-soft); }
+
+      .bezel-controls { display: flex; gap: 8px; flex-wrap: nowrap; align-items: stretch; }
+      .preset-snap { display: flex; flex: 1 1 auto; border: 1px solid var(--ink); }
+      .preset-opt { flex: 1 1 0; background: var(--paper); border: 0; padding: 7px 12px; font-family: var(--sans); font-size: 13px; font-weight: 600; min-height: 38px; white-space: nowrap; }
+      .preset-opt + .preset-opt { border-left: 1px solid var(--ink); }
+      .preset-opt[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+      .preset-opt.is-echo-opt[aria-pressed="true"] { background: var(--vermilion); color: #fff; }
+      .ctrl-btn { background: var(--paper); border: 1px solid var(--ink); padding: 7px 12px; font-family: var(--sans); font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 38px; white-space: nowrap; flex: 0 0 auto; }
+      .ctrl-led { width: 8px; height: 8px; border-radius: 50%; border: 1px solid var(--ink); background: transparent; flex: none; }
+      .ctrl-btn[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+      .ctrl-btn[aria-pressed="true"] .ctrl-led { background: currentColor; }
+
+      .plate-card { border-top: 1px solid var(--ink); padding-top: 7px; }
+      .card-kicker-row { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 5px; }
+      .card-kicker { font-weight: 500; }
+      .probe-coords { color: var(--ink-soft); }
+      .telemetry-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+      .roots-block { display: flex; align-items: center; gap: 10px; }
+      .roots-number { font-family: var(--display); font-size: 42px; line-height: 0.95; }
+      .roots-meta { display: flex; flex-direction: column; gap: 1px; }
+      .roots-title { font-family: var(--sans); font-weight: 600; font-size: 14px; }
+      .roots-sub { font-family: var(--mono); font-size: 11px; color: var(--ink-soft); }
+      body[data-regime="echo"] .roots-sub { color: var(--vermilion); font-weight: 500; }
+      .regime-pill, .probe-state-badge { border: 1px solid var(--ink); padding: 2px 7px; }
+      .regime-pill[data-state="echo"], .regime-pill[data-state="clash"], .probe-state-badge[data-probe="clash"] { border-color: var(--vermilion); color: var(--vermilion); }
+      .telemetry-foot { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-top: 5px; color: var(--ink-soft); font-family: var(--mono); font-size: 10.5px; }
+      .probe-card { border-top: 3px double var(--ink); }
+      .probe-headline-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+      .probe-node-tag { color: var(--ink-soft); }
+      .probe-diagnosis { font-size: 14px; line-height: 1.35; margin: 5px 0 4px; }
+      .probe-quote-item { border-left: 3px solid var(--c, var(--ink)); padding: 2px 0 2px 9px; margin-top: 6px; }
+      .probe-quote-head { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; color: var(--ink-soft); font-size: 10px; }
+      .probe-quote-source { color: var(--c, var(--ink)); font-weight: 600; }
+      .probe-quote-text { font-size: 13.5px; line-height: 1.34; font-style: normal; }
+      .provenance-note { margin-top: 6px; font-size: 9.5px; color: var(--ink-soft); letter-spacing: 0.04em; text-transform: none; }
+
+      .triad-list { display: grid; gap: 6px; }
+      .triad-item { border-left: 3px solid var(--ink); padding-left: 9px; }
+      .triad-item.is-holds { border-left-color: var(--gold); }
+      .triad-item.is-apart { border-left-color: var(--vermilion); }
+      .triad-copy { font-size: 13.5px; line-height: 1.34; }
+      .lever-strip { margin-top: 7px; border: 1px solid var(--ink); padding: 6px 9px; font-size: 13.5px; line-height: 1.34; }
+      .lever-strip strong { display: block; margin-bottom: 1px; }
+      .ground-block { margin-top: 8px; border-top: 1px solid var(--ink); padding-top: 7px; }
+      .ground-title { font-weight: 500; margin-bottom: 4px; }
+      .ground-body { font-size: 13.5px; line-height: 1.35; }
+      .layer-pills { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+      .layer-pill { border: 1px solid var(--ink); padding: 2px 6px; font-family: var(--mono); font-size: 10px; }
+
+      .receipts-card .receipts-links { display: flex; flex-wrap: wrap; gap: 6px; }
+      .receipt-link { border: 1px solid var(--ink); padding: 4px 8px; font-family: var(--mono); font-size: 11px; text-decoration: none; min-height: 28px; display: inline-flex; align-items: center; }
+      .receipt-link:hover, .receipt-link:focus-visible { background: var(--ink); color: var(--paper); }
+
+      .shells-list { display: grid; gap: 8px; }
+      .shell-card { border: 1px solid var(--ink); border-top: 4px solid var(--c, var(--ink)); padding: 7px 9px; background: var(--paper); }
+      .shell-card-top { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; color: var(--ink-soft); font-size: 10px; }
+      .shell-card-headline { font-family: var(--sans); font-size: 13.5px; font-weight: 600; margin: 3px 0; }
+      .shell-card-excerpt { font-size: 13.5px; line-height: 1.35; }
+      .shell-card-blind { font-size: 12.5px; color: var(--ink-soft); margin-top: 3px; }
+      .shell-empty { font-size: 13.5px; color: var(--ink-soft); }
+
+      button:focus-visible, a:focus-visible { outline: 2px solid var(--vermilion); outline-offset: 2px; }
 
-      /* ── Responsive Breakpoints (1100px, 760px, 390px) ─────────────── */
       @media (max-width: 1120px) {
-        .stage-grid {
-          grid-template-columns: 1fr;
-          gap: 22px;
-        }
+        .stage-grid { grid-template-columns: minmax(0, 1fr); }
       }
-
       @media (max-width: 740px) {
-        .folio-inner {
-          padding: 10px 16px;
-          gap: 10px;
-        }
-
-        .brand-title {
-          font-size: 19px;
-        }
-
-        .brand-sanskrit {
-          display: none;
-        }
-
-        .case-tabs {
-          width: 100%;
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: 6px;
-        }
-
-        .case-tab {
-          text-align: center;
-          padding: 7px 8px;
-          font-size: 11px;
-        }
-
-        .stage-shell {
-          padding: 14px 14px 36px;
-        }
-
-        .tank-stage {
-          height: auto;
-          flex-direction: column;
-          gap: 16px;
-        }
-
-        .dish-wrap {
-          width: min(78vw, 316px);
-          height: min(78vw, 316px);
-          transform: none;
-          margin: 22px auto 12px;
-        }
-
-        .tank-reticle {
-          top: 8%;
-          width: 82%;
-          padding: 5px 9px;
-        }
-
-        .reticle-kicker {
-          font-size: 8px;
-          letter-spacing: 0.06em;
-        }
-
-        .reticle-sub {
-          font-size: 10.5px;
-          -webkit-line-clamp: 1;
-        }
-
-        .dish-legend {
-          bottom: 7%;
-          gap: 7px;
-          padding: 3px 8px;
-          font-size: 8px;
-        }
-
-        /* Switch transducer pegs cleanly into a tactile dock beneath dish on mobile */
-        .transducer-ring {
-          position: static;
-          pointer-events: auto;
-          width: 100%;
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: 8px;
-        }
-
-        .transducer-peg,
-        .transducer-peg[data-shell="agency"],
-        .transducer-peg[data-shell="local"],
-        .transducer-peg[data-shell="feed"],
-        .transducer-peg[data-shell="ai"],
-        .transducer-peg[data-shell="resident"] {
-          position: static;
-          transform: none;
-          min-width: 0;
-          max-width: none;
-          width: 100%;
-          justify-content: flex-start;
-          padding: 8px 10px;
-        }
-
-        .transducer-peg[data-shell="resident"] {
-          grid-column: 1 / -1;
-          justify-content: center;
-        }
-
-        .bezel-controls {
-          grid-template-columns: 1fr 1fr;
-        }
-
-        .preset-snap {
-          grid-column: 1 / -1;
-        }
-
-        .ctrl-btn {
-          padding: 9px 10px;
-          font-size: 11px;
-        }
-
-        .plate-card {
-          padding: 14px;
-        }
-
-        .roots-number {
-          font-size: 38px;
-        }
+        html, body { overflow-x: clip; }
+        .folio-inner { padding: 6px 12px 0; }
+        .stage-shell { padding: 8px 12px 24px; }
+        .brand-lockup { padding-bottom: 5px; gap: 0; }
+        .brand-kicker, .brand-divider, .brand-title-full { display: none; }
+        .brand-title { font-family: var(--mono); font-size: 12px; font-weight: 500; letter-spacing: 0.1em; line-height: 1.2; }
+        .brand-title-short { display: inline; }
+        .tab-full { display: none; }
+        .tab-short { display: inline; }
+        .case-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); overflow: visible; }
+        .case-tab { padding: 7px 4px; font-size: 12.5px; text-align: center; }
+        .case-banner { padding-top: 5px; }
+        .case-title { font-size: 17.5px; line-height: 1.15; margin-top: 2px; }
+        .case-meta-row { font-size: 10px; }
+        .case-meta-row .case-gap { display: none; }
+        .stage-grid, .instrument-column, .reading-plate { display: contents; }
+        .stage-shell .stage-grid { display: flex; flex-direction: column; gap: 7px; max-width: 100%; }
+        .case-banner { order: 1; }
+        .bezel-controls { order: 2; gap: 6px; }
+        .tank-stage { order: 3; padding: 6px 8px; gap: 4px; }
+        .transducer-ring { order: 4; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; width: 100%; max-width: 100%; overflow: visible; }
+        .transducer-peg { flex: none; padding: 5px 6px; min-height: 44px; }
+        .peg-name { font-size: 10.5px; line-height: 1.15; }
+        .probe-card { order: 5; padding-top: 6px; }
+        .telemetry-card { order: 6; }
+        .crystallization-card { order: 7; }
+        .receipts-card { order: 8; }
+        .shells-card { order: 9; }
+        .preset-opt { padding: 6px 6px; font-size: 11.5px; min-height: 36px; flex: 1 1 auto; }
+        .ctrl-btn { padding: 6px 8px; font-size: 11.5px; min-height: 36px; gap: 5px; }
+        .tank-caption { padding-bottom: 4px; }
+        .reticle-kicker { font-size: 10px; }
+        .reticle-sub { display: none; }
+        .dish-wrap { max-width: 288px; }
+        .dish-legend { gap: 8px; padding-top: 4px; flex-wrap: nowrap; justify-content: space-between; }
+        .legend-item { font-size: 9px; letter-spacing: 0.04em; gap: 4px; white-space: nowrap; }
+        .legend-dot { width: 7px; height: 7px; }
+        .card-kicker-row { margin-bottom: 4px; }
+        .card-kicker, .probe-coords { font-size: 10px; }
+        .probe-state-badge, .probe-node-tag { font-size: 10px; }
+        .probe-diagnosis { font-size: 13px; line-height: 1.3; margin: 4px 0 3px; }
+        .probe-quote-item { margin-top: 4px; padding-left: 8px; }
+        .probe-quote-head { font-size: 9.5px; }
+        .probe-quote-text { font-size: 12.5px; line-height: 1.3; }
+        .provenance-note { margin-top: 4px; font-size: 9px; }
+        .roots-number { font-size: 36px; }
+        .triad-list { gap: 5px; }
+        .triad-copy, .lever-strip, .ground-body { font-size: 13px; line-height: 1.3; }
+        .ground-block { margin-top: 6px; padding-top: 6px; }
+        .layer-pills { gap: 4px; margin-top: 5px; }
+        .layer-pill { font-size: 9.5px; padding: 2px 5px; }
+        .shells-list { display: flex; width: 100%; max-width: 100%; overflow-x: auto; scroll-snap-type: x mandatory; gap: 8px; }
+        .shell-card { flex: 0 0 84%; scroll-snap-align: start; padding: 6px 8px; }
+        .shell-card-headline, .shell-card-excerpt { font-size: 12.5px; line-height: 1.3; }
+        .shell-card-blind { font-size: 11.5px; }
       }
-
-      @media (prefers-reduced-motion: reduce) {
-        *, *::before, *::after {
-          transition-duration: 0.01ms !important;
-          animation-duration: 0.01ms !important;
-        }
-      }
+      @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; } }
     </style>
   </head>
   <body data-regime="convergence">
@@ -1247,22 +225,20 @@
         <div class="brand-lockup">
           <span class="brand-kicker">SYNERGY · DREAM 03</span>
           <span class="brand-divider" aria-hidden="true">/</span>
-          <h1 class="brand-title">THE CYMATIC INTERFEROMETER</h1>
-          <span class="brand-sanskrit" aria-hidden="true">śabda · nāda · wave convergence</span>
+          <h1 class="brand-title"><span class="brand-title-full">THE CYMATIC INTERFEROMETER</span><span class="brand-title-short">SYNERGY · V3 CYMATIC</span></h1>
         </div>
         <nav class="case-tabs" id="case-tabs" role="tablist" aria-label="Refraction cases">
-          <button class="case-tab" type="button" role="tab" aria-selected="true" data-case-id="sudan-corridor">Sudan Corridor</button>
-          <button class="case-tab" type="button" role="tab" aria-selected="false" data-case-id="night-heat-grid">Night Heat &amp; Grid</button>
-          <button class="case-tab" type="button" role="tab" aria-selected="false" data-case-id="glp1-patent-counterfeit">GLP-1 &amp; Counterfeits</button>
-          <button class="case-tab" type="button" role="tab" aria-selected="false" data-case-id="ai-slop-consensus">AI Slop Consensus</button>
+          <button class="case-tab" type="button" role="tab" aria-selected="true" data-case-id="sudan-corridor"><span class="tab-full">Sudan Corridor</span><span class="tab-short">Sudan</span></button>
+          <button class="case-tab" type="button" role="tab" aria-selected="false" data-case-id="night-heat-grid"><span class="tab-full">Night Heat &amp; Grid</span><span class="tab-short">Heat</span></button>
+          <button class="case-tab" type="button" role="tab" aria-selected="false" data-case-id="glp1-patent-counterfeit"><span class="tab-full">GLP-1 &amp; Counterfeits</span><span class="tab-short">GLP-1</span></button>
+          <button class="case-tab" type="button" role="tab" aria-selected="false" data-case-id="ai-slop-consensus"><span class="tab-full">AI Slop Consensus</span><span class="tab-short">AI Slop</span></button>
         </nav>
       </div>
     </header>
 
     <main class="stage-shell">
       <div class="stage-grid">
-        <!-- Left / Center: Circular Liquid Wave Tank & Brass Bezel -->
-        <section class="instrument-column" aria-label="Acoustic Wave Interferometer">
+        <section class="instrument-column" aria-label="Wave Interferometer">
           <div class="case-banner">
             <div class="case-meta-row">
               <span class="case-domain" id="case-domain">Conflict · Logistics</span>
@@ -1271,118 +247,68 @@
             <h2 class="case-title" id="case-title">A halted convoy and a dark clinic on a Darfur corridor</h2>
           </div>
 
-          <div class="tank-stage" id="tank-stage">
-            <div class="dish-wrap" id="dish-wrap">
-              <svg class="bezel-svg" id="bezel-svg" viewBox="-256 -256 512 512" aria-hidden="true">
-                <circle class="bezel-ring-outer" cx="0" cy="0" r="222"></circle>
-                <circle class="bezel-ring-inner" cx="0" cy="0" r="208"></circle>
-                <g id="bezel-ticks"></g>
-                <g id="bezel-pins"></g>
-              </svg>
-
-              <canvas
-                id="wave-canvas"
-                aria-label="2D wave interference tank. Click or tap inside the liquid dish to drop a coherence probe ripple."
-                role="img"
-              ></canvas>
-
-              <div class="tank-reticle" id="tank-reticle" data-state="convergence" aria-live="polite">
-                <p class="reticle-kicker" id="reticle-kicker">CONSTRUCTIVE CONVERGENCE · 3 INDEPENDENT ROOTS</p>
-                <p class="reticle-sub" id="reticle-sub">Movement, permits, fuel, and local protection decide whether civilians survive.</p>
-              </div>
-
-              <div class="dish-legend" aria-hidden="true">
-                <span class="legend-item"><span class="legend-dot gold"></span>Constructive</span>
-                <span class="legend-item"><span class="legend-dot vermilion"></span>Clash / Echo</span>
-                <span class="legend-item"><span class="legend-dot null"></span>Silent null</span>
-              </div>
-            </div>
-
-            <!-- 5 Physical Source Transducer Pegs -->
-            <div class="transducer-ring" id="transducer-ring" role="group" aria-label="Source Transducer Pegs">
-              <button class="transducer-peg" type="button" data-shell="agency" aria-pressed="true" style="--peg-color: #4ea8de">
-                <span class="peg-lamp" aria-hidden="true"></span>
-                <span class="peg-body">
-                  <span class="peg-name">Agency Sitrep</span>
-                  <span class="peg-meta" data-peg-meta="agency">1.00× · L3</span>
-                </span>
-              </button>
-
-              <button class="transducer-peg" type="button" data-shell="local" aria-pressed="true" style="--peg-color: #57c492">
-                <span class="peg-lamp" aria-hidden="true"></span>
-                <span class="peg-body">
-                  <span class="peg-name">Field Responder</span>
-                  <span class="peg-meta" data-peg-meta="local">1.50× · L1</span>
-                </span>
-              </button>
-
-              <button class="transducer-peg" type="button" data-shell="feed" data-distorted="true" aria-pressed="false" style="--peg-color: #e5522d">
-                <span class="peg-lamp" aria-hidden="true"></span>
-                <span class="peg-body">
-                  <span class="peg-name">Viral Feed</span>
-                  <span class="peg-meta" data-peg-meta="feed">2.80× · L4</span>
-                </span>
-              </button>
-
-              <button class="transducer-peg" type="button" data-shell="ai" data-distorted="true" aria-pressed="false" style="--peg-color: #c084fc">
-                <span class="peg-lamp" aria-hidden="true"></span>
-                <span class="peg-body">
-                  <span class="peg-name">Synthetic AI</span>
-                  <span class="peg-meta" data-peg-meta="ai">2.10× · L4</span>
-                </span>
-              </button>
-
-              <button class="transducer-peg" type="button" data-shell="resident" aria-pressed="true" style="--peg-color: #e6cd86">
-                <span class="peg-lamp" aria-hidden="true"></span>
-                <span class="peg-body">
-                  <span class="peg-name">Affected Person</span>
-                  <span class="peg-meta" data-peg-meta="resident">1.25× · L0–L1</span>
-                </span>
-              </button>
-            </div>
-          </div>
-
-          <!-- Strictly 3 Physical Bezel Controls -->
           <div class="bezel-controls" role="toolbar" aria-label="Interferometer controls">
-            <button class="ctrl-btn" type="button" id="echo-toggle" aria-pressed="false">
-              <span class="ctrl-led" aria-hidden="true"></span>
-              <span id="echo-toggle-label">Echo Off</span>
-            </button>
-
+            <div class="preset-snap" role="group" aria-label="Epistemic regime">
+              <button class="preset-opt" type="button" id="preset-convergence" data-preset="convergence" aria-pressed="true">3 Independent Vantages</button>
+              <button class="preset-opt is-echo-opt" type="button" id="preset-echo" data-preset="echo" aria-pressed="false">10× Viral Echo</button>
+            </div>
             <button class="ctrl-btn" type="button" id="audio-toggle" aria-pressed="false">
               <span class="ctrl-led" aria-hidden="true"></span>
               <span id="audio-toggle-label">Hear Harmonics</span>
             </button>
+          </div>
 
-            <div class="preset-snap" role="group" aria-label="Epistemic regime preset">
-              <button class="preset-opt" type="button" id="preset-convergence" data-preset="convergence" aria-pressed="true">3-Lens Convergence</button>
-              <button class="preset-opt" type="button" id="preset-echo" data-preset="echo" aria-pressed="false">Viral Echo Glare</button>
+          <div class="tank-stage" id="tank-stage">
+            <div class="tank-caption tank-reticle" id="tank-reticle" data-state="convergence" aria-live="polite">
+              <p class="reticle-kicker" id="reticle-kicker">WHAT HOLDS · 3 INDEPENDENT ROOTS</p>
+              <p class="reticle-sub" id="reticle-sub">Movement, permits, fuel, and local protection decide whether civilians survive.</p>
             </div>
+
+            <div class="dish-wrap" id="dish-wrap">
+              <svg class="bezel-svg" id="bezel-svg" viewBox="-280 -280 560 560" aria-hidden="true">
+                <circle class="bezel-ring-outer" cx="0" cy="0" r="205"></circle>
+                <circle class="bezel-ring-inner" cx="0" cy="0" r="188"></circle>
+                <g id="bezel-ticks"></g>
+                <g id="bezel-pins"></g>
+              </svg>
+              <canvas id="wave-canvas" aria-label="2D wave interference tank. Click or tap inside the dish to drop a probe ripple." role="img"></canvas>
+            </div>
+
+            <div class="dish-legend" aria-hidden="true">
+              <span class="legend-item"><span class="legend-dot gold"></span>Nodal ridge · holds</span>
+              <span class="legend-item"><span class="legend-dot vermilion"></span>Dissent / echo clash</span>
+              <span class="legend-item"><span class="legend-dot null"></span>Silent null</span>
+            </div>
+          </div>
+
+          <div class="transducer-ring" id="transducer-ring" role="group" aria-label="Witness vantage pegs">
+            <button class="transducer-peg" type="button" data-shell="agency" aria-pressed="true">
+              <span class="peg-lamp" aria-hidden="true"></span>
+              <span class="peg-body"><span class="peg-name">Agency Sitrep</span><span class="peg-meta" data-peg-meta="agency">L3</span></span>
+            </button>
+            <button class="transducer-peg" type="button" data-shell="local" aria-pressed="true">
+              <span class="peg-lamp" aria-hidden="true"></span>
+              <span class="peg-body"><span class="peg-name">Field Responder</span><span class="peg-meta" data-peg-meta="local">L1</span></span>
+            </button>
+            <button class="transducer-peg" type="button" data-shell="feed" data-distorted="true" aria-pressed="false">
+              <span class="peg-lamp" aria-hidden="true"></span>
+              <span class="peg-body"><span class="peg-name">Viral Feed</span><span class="peg-meta" data-peg-meta="feed">L4</span></span>
+            </button>
+            <button class="transducer-peg" type="button" data-shell="ai" data-distorted="true" aria-pressed="false">
+              <span class="peg-lamp" aria-hidden="true"></span>
+              <span class="peg-body"><span class="peg-name">Synthetic AI</span><span class="peg-meta" data-peg-meta="ai">L4</span></span>
+            </button>
+            <button class="transducer-peg" type="button" data-shell="resident" aria-pressed="true">
+              <span class="peg-lamp" aria-hidden="true"></span>
+              <span class="peg-body"><span class="peg-name">Affected Person</span><span class="peg-meta" data-peg-meta="resident">L0–L1</span></span>
+            </button>
           </div>
         </section>
 
-        <!-- Right / Bottom: Crisp Editorial Reading Plate -->
         <aside class="reading-plate" aria-label="Coherence Telemetry and Primary Evidence">
-          <section class="plate-card telemetry-card" aria-label="Live Coherence Telemetry">
-            <div class="telemetry-top">
-              <div class="roots-block">
-                <span class="roots-number" id="roots-count">3</span>
-                <div class="roots-meta">
-                  <span class="roots-title" id="roots-label">Independent Roots</span>
-                  <span class="roots-sub" id="roots-sub">3 primary witnesses · 0 cloned echoes</span>
-                </div>
-              </div>
-              <span class="regime-pill" id="regime-badge" data-state="convergence">Harmonic Triad</span>
-            </div>
-            <div class="telemetry-foot">
-              <span class="telemetry-ratio" id="harmonic-readout">Just interval 4:5:6 (1.00× · 1.25× · 1.50×)</span>
-              <span id="archive-stats">16 spans · 5 lenses · 10 primary orgs</span>
-            </div>
-          </section>
-
           <section class="plate-card probe-card" aria-label="Wave Probe Reading">
             <div class="card-kicker-row">
-              <span class="card-kicker">Liquid Probe · Click Tank to Sample</span>
+              <span class="card-kicker">Liquid Probe · Tap the dish to sample</span>
               <span class="probe-coords" id="probe-coords">r 0.14 · 045°</span>
             </div>
             <div class="probe-headline-row">
@@ -1391,40 +317,52 @@
             </div>
             <p class="probe-diagnosis" id="probe-diagnosis"></p>
             <div class="probe-quotes" id="probe-quotes"></div>
+            <p class="provenance-note">Labeled composite &amp; agency syntheses from verified briefs; primary receipts below.</p>
+          </section>
+
+          <section class="plate-card telemetry-card" aria-label="Live Coherence Telemetry">
+            <div class="telemetry-top">
+              <div class="roots-block">
+                <span class="roots-number" id="roots-count">3</span>
+                <div class="roots-meta">
+                  <span class="roots-title" id="roots-label">Independent Roots</span>
+                  <span class="roots-sub" id="roots-sub">3 independent shells · 0 cloned echoes</span>
+                </div>
+              </div>
+              <span class="regime-pill" id="regime-badge" data-state="convergence">Three Vantages Cross</span>
+            </div>
+            <div class="telemetry-foot">
+              <span class="telemetry-ratio" id="harmonic-readout">Standing nodes from rim bearing + path difference</span>
+              <span id="archive-stats">16 spans · 5 lenses · 10 primary orgs</span>
+            </div>
           </section>
 
           <section class="plate-card crystallization-card" aria-label="Editorial Crystallization">
             <div class="card-kicker-row">
-              <span class="card-kicker">Standing-Wave Crystallization</span>
+              <span class="card-kicker">What holds · where they pull apart</span>
               <span class="probe-coords" id="case-article-ref">Brief · sudan-access</span>
             </div>
             <div class="triad-list">
-              <div class="triad-item is-holds">
-                <h3 class="triad-label">What holds</h3>
-                <p class="triad-copy" id="text-holds"></p>
-              </div>
-              <div class="triad-item is-apart">
-                <h3 class="triad-label">Where they pull apart</h3>
-                <p class="triad-copy" id="text-apart"></p>
-              </div>
-              <div class="triad-item is-open">
-                <h3 class="triad-label">Still open</h3>
-                <p class="triad-copy" id="text-open"></p>
-              </div>
+              <div class="triad-item is-holds"><h3 class="triad-label">What holds</h3><p class="triad-copy" id="text-holds"></p></div>
+              <div class="triad-item is-apart"><h3 class="triad-label">Where they pull apart</h3><p class="triad-copy" id="text-apart"></p></div>
+              <div class="triad-item is-open"><h3 class="triad-label">Still open</h3><p class="triad-copy" id="text-open"></p></div>
             </div>
-            <div class="lever-strip">
-              <strong>Lever</strong><span id="text-lever"></span>
-            </div>
-            <details class="ground-details">
-              <summary>Physical Ground (L0) &amp; Projection Layers</summary>
+            <div class="lever-strip"><strong>Lever</strong><span id="text-lever"></span></div>
+            <div class="ground-block">
+              <h3 class="ground-title">Physical Ground (L0) &amp; Projection Layers</h3>
               <p class="ground-body" id="text-ground"></p>
               <div class="layer-pills" id="layer-pills"></div>
-            </details>
+            </div>
           </section>
 
-          <section class="plate-card shells-card" aria-label="Active Witness Shells">
+          <section class="plate-card receipts-card" aria-label="Primary sources">
+            <div class="card-kicker-row"><span class="card-kicker receipts-label">Brief primary-source receipts</span></div>
+            <div class="receipts-links" id="receipts-links"></div>
+          </section>
+
+          <section class="plate-card shells-card" aria-label="Active Witness Notes">
             <div class="card-kicker-row">
-              <span class="card-kicker">Engaged Transducer Voices</span>
+              <span class="card-kicker">Engaged witness notes</span>
               <span class="probe-coords" id="active-shells-summary">3 of 5 active</span>
             </div>
             <div class="shells-list" id="shells-list"></div>

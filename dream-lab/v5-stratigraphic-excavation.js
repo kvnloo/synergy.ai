@@ -114,7 +114,7 @@ const CORE_DRILL_SHELLS = [
   {
     id: "distant",
     code: "SHELL A",
-    name: "Distant Feed Reader",
+    name: "Distant Feed",
     summary: "52% Viral Crust · L0 crushed to 36px",
     previewRatios: [52, 18, 12, 12, 6],
     computeHeights(stageH) {
@@ -130,7 +130,7 @@ const CORE_DRILL_SHELLS = [
   {
     id: "agency",
     code: "SHELL B",
-    name: "Agency / Policy Desk",
+    name: "Agency Desk",
     summary: "42% Agency Sitrep · L1 compressed",
     previewRatios: [13, 42, 18, 11, 16],
     computeHeights(stageH) {
@@ -147,13 +147,28 @@ const CORE_DRILL_SHELLS = [
     code: "SHELL C",
     name: "Local Responder",
     summary: "L4 thin skin · 70% Field + Bedrock",
-    previewRatios: [7, 10, 13, 31, 39],
+    previewRatios: [7, 10, 12, 34, 37],
     computeHeights(stageH) {
       const l4 = Math.min(48, Math.max(40, Math.round(stageH * 0.072)));
       const l3 = Math.round(stageH * 0.105);
-      const l2 = Math.round(stageH * 0.125);
-      const l1 = Math.round(stageH * 0.305);
+      const l2 = Math.round(stageH * 0.118);
+      const l1 = Math.round(stageH * 0.345);
       const l0 = Math.max(120, stageH - l4 - l3 - l2 - l1);
+      return { L4: l4, L3: l3, L2: l2, L1: l1, L0: l0 };
+    }
+  },
+  {
+    id: "triangulate",
+    code: "SHELL D",
+    name: "Triangulate (L3 ∩ L1)",
+    summary: "L3 ∩ L1 · policy telemetry meets field witness",
+    previewRatios: [7, 27, 11, 27, 28],
+    computeHeights(stageH) {
+      const l4 = Math.round(stageH * 0.07);
+      const l3 = Math.round(stageH * 0.27);
+      const l2 = Math.round(stageH * 0.11);
+      const l1 = Math.round(stageH * 0.27);
+      const l0 = Math.max(48, stageH - l4 - l3 - l2 - l1);
       return { L4: l4, L3: l3, L2: l2, L1: l1, L0: l0 };
     }
   }
@@ -161,12 +176,31 @@ const CORE_DRILL_SHELLS = [
 
 const DRILL_BY_ID = Object.fromEntries(CORE_DRILL_SHELLS.map((s) => [s.id, s]));
 
+const DRILL_META = {
+  distant: { depth: "0m↑", short: "Feed", key: "feed" },
+  agency: { depth: "−12m", short: "Agency", key: "agency" },
+  responder: { depth: "−120m↓", short: "Local", key: "local" },
+  triangulate: { depth: "L3∩L1", short: "L3∩L1", key: null }
+};
+
+const CASE_TAB_TINY = {
+  "sudan-corridor": "Sudan",
+  "night-heat-grid": "Heat",
+  "glp1-patent-counterfeit": "GLP-1",
+  "ai-slop-consensus": "AI Slop"
+};
+
+function isPhysicalNode(node) {
+  const text = `${node.id} ${node.label}`;
+  return node.id !== "scam" && !/facebook|social|\bpage\b|portal|account|clone|viral/i.test(text);
+}
+
 const STRATUM_COLORS = {
-  L4: "#dc3518",
-  L3: "#9b5c0c",
-  L2: "#c7a568",
-  L1: "#82b8ff",
-  L0: "#d8ff65"
+  L4: "#e5522d",
+  L3: "#102541",
+  L2: "#94691c",
+  L1: "#1b6f50",
+  L0: "#6b6a66"
 };
 
 const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -195,6 +229,18 @@ function escapeHtml(value) {
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
+}
+
+function dequote(value) {
+  return String(value ?? "")
+    .trim()
+    .replace(/^[“"]+/, "")
+    .replace(/[”"]+$/, "")
+    .replace(/[”"]+(\s*\()/g, "$1");
+}
+
+function isMobileLayout() {
+  return window.matchMedia("(max-width: 720px)").matches;
 }
 
 function getCurrentCase() {
@@ -244,51 +290,61 @@ function getStrataTopOffsets() {
   return tops;
 }
 
+function getRenderedGeometry() {
+  if (isMobileLayout() && dom.strataViewport) {
+    const tops = {};
+    const heights = {};
+    let totalH = 0;
+    for (const id of LAYER_ORDER) {
+      const el = dom.strata[id];
+      tops[id] = el ? el.offsetTop : totalH;
+      heights[id] = el ? Math.max(1, el.offsetHeight) : state.heights[id];
+      totalH = Math.max(totalH, tops[id] + heights[id]);
+    }
+    totalH = Math.max(totalH, dom.strataViewport.offsetHeight || 1);
+    return { tops, heights, totalH };
+  }
+  return {
+    tops: getStrataTopOffsets(),
+    heights: state.heights,
+    totalH: Math.max(1, state.stageHeight)
+  };
+}
+
 /**
  * Converts a continuous depth in meters [0 .. -120] to the live pixel Y
  * inside the currently warped geological cross-section.
  */
 function depthToPixelY(depthMeters) {
   const d = Math.max(-120, Math.min(0, depthMeters));
-  const tops = getStrataTopOffsets();
+  const { tops, heights, totalH } = getRenderedGeometry();
   for (const id of LAYER_ORDER) {
     const b = LAYER_DEPTH_BOUNDS[id];
-    const h = state.heights[id];
+    const h = heights[id];
     if (d <= b.top && d >= b.bottom) {
       const span = b.top - b.bottom;
       const frac = span > 0 ? (b.top - d) / span : 0;
       if (id === "L4" && d === 0) {
-        return tops[id] + 3;
+        return tops[id] + 2;
       }
       if (id === "L0" && d === -120) {
-        if (h >= 142) {
-          const seam = dom.strata.L0?.querySelector(".l0-action-seam");
-          if (seam) {
-            const vpTop = dom.strataViewport.getBoundingClientRect().top;
-            const seamTop = seam.getBoundingClientRect().top - vpTop;
-            if (seamTop > tops[id] + 24 && seamTop < state.stageHeight - 10) {
-              return seamTop;
-            }
-          }
-          return tops[id] + h - 62;
-        }
-        return tops[id] + h * 0.5;
+        return Math.max(2, tops[id] + h - 2);
       }
       return tops[id] + frac * h;
     }
   }
-  return state.stageHeight - 18;
+  return Math.max(2, totalH - 2);
 }
 
 /**
  * Converts a pointer Y coordinate inside the depth ruler to meters [0 .. -120].
  */
 function pixelYToDepth(py) {
-  const clampedY = Math.max(0, Math.min(state.stageHeight, py));
-  const tops = getStrataTopOffsets();
+  const { tops, heights, totalH } = getRenderedGeometry();
+  const clampedY = Math.max(0, Math.min(totalH, py));
   for (const id of LAYER_ORDER) {
     const top = tops[id];
-    const h = Math.max(1, state.heights[id]);
+    const h = Math.max(1, heights[id]);
     const bottom = top + h;
     if (clampedY <= bottom || id === "L0") {
       const b = LAYER_DEPTH_BOUNDS[id];
@@ -314,7 +370,8 @@ function buildCaseTabs() {
         data-case-id="${escapeHtml(item.id)}"
       >
         <span class="folio-tab-num">0${idx + 1}</span>
-        <span>${escapeHtml(label)}</span>
+        <span class="tab-full">${escapeHtml(label)}</span>
+        <span class="tab-tiny">${escapeHtml(CASE_TAB_TINY[item.id] || label)}</span>
       </button>
     `;
   }).join("");
@@ -338,9 +395,9 @@ function buildCoreDrillSwitch() {
       >
         <span class="drill-btn-top">
           <span>${escapeHtml(shell.code)}</span>
-          <span>${shell.id === "distant" ? "0m↑" : shell.id === "agency" ? "−12m" : "−120m↓"}</span>
+          <span>${DRILL_META[shell.id].depth}</span>
         </span>
-        <span class="drill-btn-name">${escapeHtml(shell.name)}</span>
+        <span class="drill-btn-name"><span class="drill-full">${escapeHtml(shell.name)}</span><span class="drill-short">${DRILL_META[shell.id].short}</span></span>
         <span class="drill-profile-bar" aria-hidden="true">${bars}</span>
       </button>
     `;
@@ -368,14 +425,13 @@ function renderAllStrata() {
   const crust = VIRAL_CRUST_CLONES[c.id] || VIRAL_CRUST_CLONES["sudan-corridor"];
   const article = getLinkedArticle(c);
   const stats = article ? diversityStats(article) : { sources: 0, lenses: 0, orgs: 0, quoted: 0, thinSlides: 0 };
-  const distortionPct = Math.round((c.shells.feed.distortion || 0.9) * 100);
 
   // L4: 0m Algorithmic Crust
   const repostCardsHtml = crust.cards
     .map(
       (card, idx) => `
       <article class="repost-card" data-repost-idx="${idx}">
-        <span class="repost-handle">${escapeHtml(card.handle)}</span>
+        <span class="repost-handle">${escapeHtml(card.handle)}</span><span class="repost-tag">illustrative node</span>
         <span class="repost-text">${escapeHtml(card.text)}</span>
       </article>
     `
@@ -387,14 +443,14 @@ function renderAllStrata() {
       <div class="stratum-ident">
         <span class="stratum-code">L4 · 0m</span>
         <span class="stratum-name">Algorithmic Surface</span>
-        <span class="stratum-hairline-note">· COLLAPSED CRUST · 10 CLONES → 1 MEMO (${distortionPct}% DISTORTION)</span>
+        <span class="stratum-hairline-note">10 ILLUSTRATIVE ECHOES → 1 MEMO · L4 ECHO CRUST</span>
       </div>
-      <span class="stratum-stat" data-height-stat="L4">52% · ${distortionPct}% DISTORTION</span>
+      <span class="stratum-stat" data-height-stat="L4">52% · L4 ECHO CRUST</span>
     </div>
     <div class="stratum-body">
       <div class="l4-scream-banner">
         <h3 class="l4-scream-headline">${escapeHtml(c.shells.feed.headline)}</h3>
-        <span class="l4-distortion-badge">10 REPOSTS → 1 ROOT</span>
+        <span class="l4-distortion-badge">10 ILLUSTRATIVE ECHOES → 1 ROOT</span>
       </div>
       <div class="viral-repost-grid stratum-expanded-only" id="viral-repost-grid">
         ${repostCardsHtml}
@@ -414,21 +470,21 @@ function renderAllStrata() {
       <div class="stratum-ident">
         <span class="stratum-code">L3 · −12m</span>
         <span class="stratum-name">Collective Story &amp; Agency Sitrep</span>
-        <span class="stratum-hairline-note">· ${escapeHtml(c.shells.agency.headline)}</span>
+        <span class="stratum-hairline-note">${escapeHtml(c.shells.agency.headline)}</span>
       </div>
-      <span class="stratum-stat" data-height-stat="L3">${stats.sources} SOURCES · ${stats.lenses} LENS${stats.lenses === 1 ? "" : "ES"}</span>
+      <span class="stratum-stat" data-height-stat="L3">${stats.sources} SOURCES · L3 AGENCY</span>
     </div>
     <div class="stratum-body">
       <h3 class="l3-broadsheet-headline">${escapeHtml(c.shells.agency.headline)}</h3>
-      <p class="l3-excerpt stratum-expanded-only">${escapeHtml(c.shells.agency.excerpt)}</p>
+      <p class="l3-excerpt stratum-expanded-only">${escapeHtml(dequote(c.shells.agency.excerpt))}</p>
       <div class="l3-compare-grid stratum-expanded-only">
         <div class="l3-compare-col">
-          <h4>Policy Telemetry (${Math.round(c.shells.agency.distortion * 100)}% Distortion)</h4>
+          <h4>Policy Telemetry · L3 Agency</h4>
           <p>${escapeHtml(c.shells.agency.visibleFacts.join(" · "))}</p>
         </div>
         <div class="l3-compare-col is-ai">
-          <h4>Zero-Click AI Blur (${Math.round(c.shells.ai.distortion * 100)}% Distortion)</h4>
-          <p>${escapeHtml(c.shells.ai.excerpt)}</p>
+          <h4>Zero-Click AI Blur · L4 Synthetic</h4>
+          <p>${escapeHtml(dequote(c.shells.ai.excerpt))}</p>
         </div>
       </div>
       <div class="l3-ledger-strip stratum-expanded-only">
@@ -445,15 +501,15 @@ function renderAllStrata() {
       <div class="stratum-ident">
         <span class="stratum-code">L2 · −35m</span>
         <span class="stratum-name">Language &amp; Sound Sediment</span>
-        <span class="stratum-hairline-note">· “${escapeHtml(c.headlineCompressed)}” strips lived voice</span>
+        <span class="stratum-hairline-note">${escapeHtml(c.headlineCompressed)} strips lived voice</span>
       </div>
-      <span class="stratum-stat" data-height-stat="L2">COMPRESSION LAYER</span>
+      <span class="stratum-stat" data-height-stat="L2">L2 COMPRESSION</span>
     </div>
     <div class="stratum-body">
       <div class="l2-compression-pair">
-        <div class="l2-compressed-pill">HEADLINE: “${escapeHtml(c.headlineCompressed)}”</div>
+        <div class="l2-compressed-pill">HEADLINE: ${escapeHtml(c.headlineCompressed)}</div>
         <span class="l2-arrow" aria-hidden="true">≠</span>
-        <p class="l2-spoken-quote">${escapeHtml(c.shells.resident.excerpt)}</p>
+        <p class="l2-spoken-quote"><strong style="font-style:normal;font-family:var(--font-mono);font-size:9px;letter-spacing:0.05em;text-transform:uppercase;">Composite voice:</strong> ${escapeHtml(dequote(c.shells.resident.excerpt))}</p>
       </div>
     </div>
   `;
@@ -464,22 +520,22 @@ function renderAllStrata() {
       <div class="stratum-ident">
         <span class="stratum-code">L1 · −70m</span>
         <span class="stratum-name">Perceptual Horizon · Field Umwelt</span>
-        <span class="stratum-hairline-note">· ${escapeHtml(c.shells.local.headline)}</span>
+        <span class="stratum-hairline-note">${escapeHtml(c.shells.local.headline)}</span>
       </div>
-      <span class="stratum-stat" data-height-stat="L1">FAULT SHEAR ZONE</span>
+      <span class="stratum-stat" data-height-stat="L1">L1 FIELD SHEAR</span>
     </div>
     <div class="stratum-body">
       <p class="l1-compact-line">${escapeHtml(c.shells.local.headline)}</p>
       <div class="l1-voices-grid stratum-expanded-only">
         <article class="l1-voice-card">
-          <div class="l1-voice-role">Field Responder · ${Math.round(c.shells.local.distortion * 100)}% distortion</div>
+          <div class="l1-voice-role">Field Responder · Composite L1 Note</div>
           <h3 class="l1-voice-head">${escapeHtml(c.shells.local.headline)}</h3>
-          <p class="l1-voice-quote">${escapeHtml(c.shells.local.excerpt)}</p>
+          <p class="l1-voice-quote">${escapeHtml(dequote(c.shells.local.excerpt))}</p>
         </article>
         <article class="l1-voice-card is-resident">
-          <div class="l1-voice-role">Affected Person · ${Math.round(c.shells.resident.distortion * 100)}% distortion</div>
+          <div class="l1-voice-role">Affected Person · Composite L0–L1 Note</div>
           <h3 class="l1-voice-head">${escapeHtml(c.shells.resident.headline)}</h3>
-          <p class="l1-voice-quote">${escapeHtml(c.shells.resident.excerpt)}</p>
+          <p class="l1-voice-quote">${escapeHtml(dequote(c.shells.resident.excerpt))}</p>
         </article>
       </div>
       <div class="l1-fault-strip stratum-expanded-only">
@@ -488,8 +544,8 @@ function renderAllStrata() {
     </div>
   `;
 
-  // L0: -120m Physical Ground & Acid-Lime Action Bedrock
-  const sortedNodes = [...c.physicalNodes].sort((a, b) => b.thermal - a.thermal);
+  // L0: -120m Physical Ground & archival Action Bedrock
+  const sortedNodes = c.physicalNodes.filter(isPhysicalNode).sort((a, b) => b.thermal - a.thermal);
   const nodeChipsHtml = sortedNodes
     .map((node, idx) => {
       const isCrit = idx < 2 || node.thermal >= 0.88;
@@ -507,7 +563,7 @@ function renderAllStrata() {
       <div class="stratum-ident">
         <span class="stratum-code">L0 · −120m</span>
         <span class="stratum-name">Physical Ground</span>
-        <span class="stratum-hairline-note">· BURIED 36px SLIVER · ${escapeHtml(crust.faultCallout)}</span>
+        <span class="stratum-hairline-note">${escapeHtml(crust.faultCallout)}</span>
       </div>
       <span class="stratum-stat" data-height-stat="L0">BEDROCK &amp; LEVER</span>
     </div>
@@ -515,10 +571,6 @@ function renderAllStrata() {
       <p class="l0-ground-copy">${escapeHtml(c.physicalGround)}</p>
       <div class="l0-nodes-row stratum-expanded-only">
         ${nodeChipsHtml}
-      </div>
-      <div class="l0-action-seam stratum-expanded-only">
-        <span class="action-seam-badge">BOUNDED HUMAN LEVER</span>
-        <p class="action-seam-text">${escapeHtml(c.lever)}</p>
       </div>
     </div>
   `;
@@ -551,13 +603,13 @@ function renderCoreInspector() {
     const ai = c.shells.ai;
     detailMarkup = `
       <div class="inspector-section">
-        <p class="inspector-section-label">Viral Distortion · ${Math.round(feed.distortion * 100)}% Signal Loss · ${SHELL_BY_ID.feed.bandwidth}</p>
+        <p class="inspector-section-label">L4 Echo Crust · ${SHELL_BY_ID.feed.bandwidth}</p>
         <h4 class="inspector-headline">${escapeHtml(feed.headline)}</h4>
-        <blockquote class="inspector-quote">${escapeHtml(feed.excerpt)}</blockquote>
+        <p class="inspector-quote">${escapeHtml(dequote(feed.excerpt))}</p>
       </div>
       <div class="inspector-section">
         <p class="inspector-section-label">10-to-1 Circular Root Trap</p>
-        <p class="inspector-layer-epistemic"><strong>${escapeHtml(crust.singleRootLabel)}</strong> — ${escapeHtml(crust.singleRootDetail)}. Synthetic AI layer (${Math.round(ai.distortion * 100)}% distortion) then smooths this into: <em>${escapeHtml(ai.excerpt)}</em></p>
+        <p class="inspector-layer-epistemic"><strong>${escapeHtml(crust.singleRootLabel)}</strong> — ${escapeHtml(crust.singleRootDetail)}. Synthetic AI summary (L4) then smooths this into: <em>${escapeHtml(dequote(ai.excerpt))}</em></p>
       </div>
       <div class="fact-columns">
         <div class="fact-box">
@@ -585,9 +637,9 @@ function renderCoreInspector() {
       .join("");
     detailMarkup = `
       <div class="inspector-section">
-        <p class="inspector-section-label">Agency Sitrep · ${Math.round(ag.distortion * 100)}% Distortion · ${SHELL_BY_ID.agency.bandwidth}</p>
+        <p class="inspector-section-label">L3 Agency Sitrep · ${SHELL_BY_ID.agency.bandwidth}</p>
         <h4 class="inspector-headline">${escapeHtml(ag.headline)}</h4>
-        <blockquote class="inspector-quote">${escapeHtml(ag.excerpt)}</blockquote>
+        <p class="inspector-quote">${escapeHtml(dequote(ag.excerpt))}</p>
       </div>
       <div class="fact-columns">
         <div class="fact-box">
@@ -610,16 +662,16 @@ function renderCoreInspector() {
         <p class="inspector-section-label">Headline Compression vs Embodied Voice</p>
         <div class="fact-box is-hidden-facts">
           <h4>Flat Static Headline (L4/L2 Collapse)</h4>
-          <p style="margin:0;font-family:var(--font-mono);font-size:12px;">“${escapeHtml(c.headlineCompressed)}”</p>
+          <p style="margin:0;font-family:var(--font-mono);font-size:12px;">${escapeHtml(c.headlineCompressed)}</p>
         </div>
       </div>
       <div class="inspector-section">
-        <p class="inspector-section-label">Primary Spoken Cadence — Field Responder</p>
-        <blockquote class="inspector-quote">${escapeHtml(c.shells.local.excerpt)}</blockquote>
+        <p class="inspector-section-label">Composite Field Summary — Field Responder (L1 Field)</p>
+        <p class="inspector-quote">${escapeHtml(dequote(c.shells.local.excerpt))}</p>
       </div>
       <div class="inspector-section">
-        <p class="inspector-section-label">Primary Spoken Cadence — Affected Person</p>
-        <blockquote class="inspector-quote">${escapeHtml(c.shells.resident.excerpt)}</blockquote>
+        <p class="inspector-section-label">Composite Field Summary — Affected Person (L0–L1 Field)</p>
+        <p class="inspector-quote">${escapeHtml(dequote(c.shells.resident.excerpt))}</p>
       </div>
       <div class="inspector-section">
         <p class="inspector-section-label">What Still Remains Open</p>
@@ -630,7 +682,7 @@ function renderCoreInspector() {
     detailMarkup = `
       <div class="inspector-section">
         <p class="inspector-section-label">Fault-Line Contradiction · Where They Pull Apart</p>
-        <blockquote class="inspector-quote">${escapeHtml(c.whereTheyPullApart)}</blockquote>
+        <p class="inspector-quote">${escapeHtml(c.whereTheyPullApart)}</p>
       </div>
       <div class="fact-columns">
         <div class="fact-box">
@@ -643,8 +695,8 @@ function renderCoreInspector() {
         </div>
       </div>
       <div class="inspector-section">
-        <p class="inspector-section-label">Field Witness · ${SHELL_BY_ID.local.bandwidth}</p>
-        <p class="inspector-layer-epistemic">${escapeHtml(c.shells.local.excerpt)}</p>
+        <p class="inspector-section-label">L1 Field Composite · ${SHELL_BY_ID.local.bandwidth}</p>
+        <p class="inspector-layer-epistemic">${escapeHtml(dequote(c.shells.local.excerpt))}</p>
       </div>
       <div class="inspector-section">
         <p class="inspector-section-label">What Holds Across Lenses</p>
@@ -667,21 +719,21 @@ function renderCoreInspector() {
 
     detailMarkup = `
       <div class="inspector-section">
-        <p class="inspector-section-label">Uncompressed Physical Ground · −120m Bedrock</p>
+        <p class="inspector-section-label">Reconstructed Physical Ground (L0 · −120m)</p>
         <p class="inspector-layer-epistemic">${escapeHtml(c.physicalGround)}</p>
       </div>
       <div class="inspector-lever-card">
-        <h4>Acid-Lime Action Seam · Bounded Human Lever</h4>
+        <h4>Bounded Human Lever</h4>
         <p>${escapeHtml(c.lever)}</p>
       </div>
       <div class="fact-columns">
         <div class="fact-box">
           <h4>What Holds</h4>
-          <p style="margin:0;font-size:12px;line-height:1.4;">${escapeHtml(c.whatHolds)}</p>
+          <p style="margin:0;font-size:11.5px;line-height:1.34;color:#102541;">${escapeHtml(c.whatHolds)}</p>
         </div>
         <div class="fact-box">
           <h4>Still Open</h4>
-          <p style="margin:0;font-size:12px;line-height:1.4;">${escapeHtml(c.stillOpen)}</p>
+          <p style="margin:0;font-size:11.5px;line-height:1.34;color:#102541;">${escapeHtml(c.stillOpen)}</p>
         </div>
       </div>
       <div class="inspector-section">
@@ -691,6 +743,30 @@ function renderCoreInspector() {
     `;
   }
 
+  const meta = DRILL_META[state.shellId] || DRILL_META.distant;
+  const drill = DRILL_BY_ID[state.shellId] || CORE_DRILL_SHELLS[0];
+  const bandShell = meta.key ? c.shells[meta.key] : null;
+  const visibleBand = bandShell ? bandShell.visibleFacts.slice(0, 3).join(" · ") : c.whatHolds;
+  const blindSpot = bandShell ? bandShell.hiddenFacts.slice(0, 3).join(" · ") : c.stillOpen;
+  const primarySourcesL4 = primarySources
+    .slice(0, 2)
+    .map((src) => `<li class="source-receipt"><a href="${escapeHtml(src.url)}" target="_blank" rel="noreferrer">${escapeHtml(src.title)} ↗</a></li>`)
+    .join("");
+  const cascadeHtml =
+    layerId === "L4"
+      ? `<div class="inspector-section">
+          <p class="inspector-section-label">What Holds Below the Crust (${stats.sources} brief sources)</p>
+          <p class="inspector-layer-epistemic">${escapeHtml(c.whatHolds)}</p>
+          ${primarySourcesL4 ? `<ul class="source-receipt-list" style="margin-top:4px;">${primarySourcesL4}</ul>` : ""}
+        </div>`
+      : "";
+  const bandMarkup = `
+    <div class="drill-band">
+      <p class="inspector-section-label">Core-Drill · ${escapeHtml(drill.name)}</p>
+      <p class="drill-band-row"><strong>Visible band</strong> ${escapeHtml(visibleBand)}</p>
+      <p class="drill-band-row is-blind"><strong>Blind spot</strong> ${escapeHtml(blindSpot)}</p>
+    </div>`;
+
   dom.inspectorContent.innerHTML = `
     <div>
       <h3 class="inspector-layer-title">${escapeHtml(layer.name)}</h3>
@@ -699,7 +775,9 @@ function renderCoreInspector() {
     <div class="inspector-loss-bar">
       <strong>Compression Cost:</strong> ${escapeHtml(layer.loss)}
     </div>
+    ${bandMarkup}
     ${detailMarkup}
+    ${cascadeHtml}
   `;
 
   dom.inspectorSourceSummary.textContent = `${stats.sources} brief sources · ${stats.orgs} orgs · ${stats.quoted} quoted`;
@@ -715,9 +793,58 @@ function renderCoreInspector() {
 
 /* ── Apply Live Strata Heights, Adaptive Density, Ruler & Cleaver Positions ── */
 
+function syncOverlaysToRenderedGeometry() {
+  const { tops, heights, totalH } = getRenderedGeometry();
+  const mobile = isMobileLayout();
+
+  // Position tactile Depth Cleaver handle and glowing cleavage laser beam
+  let rawCleaverY = depthToPixelY(state.cleaverDepth);
+  if (mobile && !state.draggingCleaver) {
+    const activeId = state.activeLayerId;
+    rawCleaverY = tops[activeId] + heights[activeId] - 1;
+  }
+
+  const beamY = Math.max(2, Math.min(totalH - 2, rawCleaverY));
+  const handleHalf = mobile ? 12 : 14;
+  const handleY = Math.max(handleHalf, Math.min(totalH - handleHalf, rawCleaverY));
+  const depthText = formatDepth(state.cleaverDepth);
+  dom.cleaverHandle.style.top = `${handleY.toFixed(1)}px`;
+  dom.cleaverHandleReadout.textContent = depthText;
+  dom.cleaverHandle.setAttribute("aria-valuenow", String(Math.round(state.cleaverDepth)));
+  dom.cleaverHandle.setAttribute(
+    "aria-valuetext",
+    `${depthText} — ${LAYER_BY_ID[state.activeLayerId].name}`
+  );
+  dom.cleaverBeam.style.top = `${beamY.toFixed(1)}px`;
+
+  if (dom.rulerDatumTop) {
+    dom.rulerDatumTop.style.opacity = handleY < 26 ? "0" : "1";
+  }
+
+  // Position USGS depth markers cleanly padded with minimum vertical clearance
+  const markers = dom.rulerMarkers.querySelectorAll(".ruler-marker");
+  let prevMarkerY = 8;
+  for (const marker of markers) {
+    const id = marker.dataset.layer;
+    let y;
+    if (id === "L4") {
+      y = 22;
+    } else if (id === "L0") {
+      y = Math.max(prevMarkerY + 15, Math.min(totalH - 9, tops.L0 + heights.L0 - 9));
+    } else {
+      y = Math.max(prevMarkerY + 15, tops[id]);
+    }
+    prevMarkerY = y;
+    marker.style.top = `${y.toFixed(1)}px`;
+    marker.classList.toggle("is-active", id === state.activeLayerId);
+    marker.style.opacity = Math.abs(y - handleY) < 16 ? "0" : "1";
+  }
+
+  drawRulerTicksSvg();
+}
+
 function syncLayoutToDOM() {
   const totalH = Math.max(1, state.stageHeight);
-  const tops = getStrataTopOffsets();
 
   for (const id of LAYER_ORDER) {
     const el = dom.strata[id];
@@ -733,12 +860,15 @@ function syncLayoutToDOM() {
     const statEl = el.querySelector(`[data-height-stat="${id}"]`);
     if (statEl) {
       if (id === "L4") {
-        const dist = Math.round(getCurrentCase().shells.feed.distortion * 100);
-        statEl.textContent = h < 56 ? `${Math.round(h)}px SKIN · ${dist}%` : `${pct}% CRUST · ${dist}% DISTORTION`;
-      } else if (id === "L0") {
-        statEl.textContent = h < 56 ? `${Math.round(h)}px BURIED` : `${pct}% BEDROCK · −120m`;
+        statEl.textContent = h < 56 ? `${Math.round(h)}px SKIN · L4 ECHO CRUST` : `${pct}% CRUST · L4 ECHO CRUST`;
+      } else if (id === "L3") {
+        statEl.textContent = `${pct}% · L3 AGENCY`;
+      } else if (id === "L2") {
+        statEl.textContent = `${pct}% · L2 VOICE`;
+      } else if (id === "L1") {
+        statEl.textContent = `${pct}% · L1 FIELD`;
       } else {
-        statEl.textContent = `${pct}% · ${Math.round(h)}px`;
+        statEl.textContent = h < 56 ? `${Math.round(h)}px BURIED` : `${pct}% BEDROCK · −120m`;
       }
     }
   }
@@ -746,56 +876,36 @@ function syncLayoutToDOM() {
   // Update header ratio telemetry
   const l4Pct = Math.round((state.heights.L4 / totalH) * 100);
   const l0Px = Math.round(state.heights.L0);
-  const l0Pct = Math.round((state.heights.L0 / totalH) * 100);
   dom.drillRatioReadout.textContent =
-    state.shellId === "distant"
+    state.shellId === "triangulate"
+      ? `L3 ${Math.round((state.heights.L3 / totalH) * 100)}% ∩ L1 ${Math.round((state.heights.L1 / totalH) * 100)}%`
+      : state.shellId === "distant"
       ? `L4 ${l4Pct}% · L0 ${l0Px}px SLIVER`
       : state.shellId === "agency"
         ? `L3 ${Math.round((state.heights.L3 / totalH) * 100)}% · L1 ${Math.round((state.heights.L1 / totalH) * 100)}%`
         : `L4 ${Math.round(state.heights.L4)}px · L1+L0 ${Math.round(((state.heights.L1 + state.heights.L0) / totalH) * 100)}%`;
 
-  // Position USGS depth markers at stratum boundaries with minimum vertical clearance
-  const markers = dom.rulerMarkers.querySelectorAll(".ruler-marker");
-  let prevMarkerY = 0;
-  for (const marker of markers) {
-    const id = marker.dataset.layer;
-    let y = tops[id];
-    if (id === "L4") y = 20;
-    else if (id === "L0") y = totalH - 4;
-    else y = Math.max(prevMarkerY + 18, Math.min(totalH - 22, tops[id]));
-    prevMarkerY = y;
-    marker.style.top = `${y.toFixed(1)}px`;
-    marker.classList.toggle("is-active", id === state.activeLayerId);
-  }
-
-  // Position tactile Depth Cleaver handle and glowing cleavage laser beam
-  const rawCleaverY = depthToPixelY(state.cleaverDepth);
-  const beamY = Math.max(2, Math.min(totalH - 2, rawCleaverY));
-  const handleY = Math.max(15, Math.min(totalH - 15, rawCleaverY));
-  const depthText = formatDepth(state.cleaverDepth);
-  dom.cleaverHandle.style.top = `${handleY.toFixed(1)}px`;
-  dom.cleaverHandleReadout.textContent = depthText;
-  dom.cleaverHandle.setAttribute("aria-valuenow", String(Math.round(state.cleaverDepth)));
-  dom.cleaverHandle.setAttribute(
-    "aria-valuetext",
-    `${depthText} — ${LAYER_BY_ID[state.activeLayerId].name}`
-  );
-
-  dom.cleaverBeam.style.top = `${beamY.toFixed(1)}px`;
+  syncOverlaysToRenderedGeometry();
 }
 
 function drawRulerTicksSvg() {
-  const h = Math.max(100, state.stageHeight);
-  const w = dom.depthRuler.clientWidth || 66;
-  const step = h / 48;
+  const { tops, heights, totalH } = getRenderedGeometry();
+  const h = Math.max(100, totalH);
+  const w = dom.depthRuler.clientWidth || 38;
   let lines = "";
-  for (let i = 1; i < 48; i += 1) {
-    const y = (i * step).toFixed(1);
-    const major = i % 4 === 0;
-    const x1 = major ? w - 14 : w - 7;
-    const stroke = major ? "rgba(235,229,216,0.32)" : "rgba(235,229,216,0.14)";
-    lines += `<line x1="${x1}" y1="${y}" x2="${w}" y2="${y}" stroke="${stroke}" stroke-width="1"/>`;
+  for (const id of LAYER_ORDER) {
+    const top = tops[id];
+    const sh = heights[id];
+    const n = Math.max(2, Math.round(sh / 10));
+    for (let i = 0; i < n; i += 1) {
+      const y = (top + (i * sh) / n).toFixed(1);
+      const major = i === 0;
+      const x1 = major ? Math.max(2, w - 10) : Math.max(2, w - 5);
+      const stroke = major ? "rgba(243, 239, 228, 0.94)" : "rgba(243, 239, 228, 0.62)";
+      lines += `<line x1="${x1}" y1="${y}" x2="${w}" y2="${y}" stroke="${stroke}" stroke-width="${major ? 1.25 : 1}"/>`;
+    }
   }
+  lines += `<line x1="${Math.max(2, w - 10)}" y1="${(h - 1).toFixed(1)}" x2="${w}" y2="${(h - 1).toFixed(1)}" stroke="rgba(243, 239, 228, 0.94)" stroke-width="1.25"/>`;
   dom.rulerTicksSvg.setAttribute("viewBox", `0 0 ${w} ${h}`);
   dom.rulerTicksSvg.innerHTML = lines;
 }
@@ -803,7 +913,7 @@ function drawRulerTicksSvg() {
 /* ── Live Retina Canvas 2D Overlay: 10->1 Subterranean Rootlets & Deep Fault Cracks ── */
 
 function resizeCanvas() {
-  const rect = dom.strataViewport.getBoundingClientRect();
+  const rect = dom.canvas.getBoundingClientRect();
   const w = Math.max(1, Math.round(rect.width));
   const h = Math.max(1, Math.round(rect.height));
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -832,272 +942,81 @@ function drawCanvas(timeSec = 0) {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, w, h);
 
-  const viewportRect = dom.strataViewport.getBoundingClientRect();
-  const tops = getStrataTopOffsets();
-  const c = getCurrentCase();
-  const crust = VIRAL_CRUST_CLONES[c.id] || VIRAL_CRUST_CLONES["sudan-corridor"];
-  const isReduced = reducedMotionQuery.matches;
-  const phase = isReduced ? 0.35 : timeSec;
+  // The canvas IS the right-edge provenance drafting gutter: text blocks are
+  // padded away from it in CSS, so no stroke can ever touch copy. No text is drawn here.
+  const { tops, heights: H } = getRenderedGeometry();
+  const INK = "#102541";
+  const VERM = "#e5522d";
+  const VERD = "#1b6f50";
+  const GRAPH = "#3a3a38";
+  const cx = w * 0.5;
+  const phase = reducedMotionQuery.matches ? 0.35 : timeSec;
 
-  // ── 1. Borehole Core-Drill Shaft on the left margin ──
-  const cleaverY = Math.max(14, Math.min(h - 14, depthToPixelY(state.cleaverDepth)));
+  // (a) 10 illustrative vermilion L4 echo veins collapse into 1 shallow root; stop-bar stays above −12m
+  const l4Top = tops.L4;
+  const l4Bottom = l4Top + H.L4;
+  const stopY = l4Bottom - 3;
+  const rootY = Math.max(l4Top + 6, stopY - 7);
+  const veinTop = l4Top + 3;
+  const veinSpan = Math.max(2, rootY - veinTop - 4);
   ctx.save();
-  ctx.strokeStyle = "rgba(216, 255, 101, 0.55)";
-  ctx.lineWidth = 1.5;
-  ctx.setLineDash([4, 3]);
+  ctx.strokeStyle = VERM;
+  ctx.fillStyle = VERM;
+  ctx.lineWidth = 1;
+  for (let i = 0; i < 10; i += 1) {
+    const sy = veinTop + (i / 9) * veinSpan;
+    ctx.beginPath();
+    ctx.moveTo(1.5, sy);
+    ctx.quadraticCurveTo(w * 0.62, sy, cx, rootY);
+    ctx.stroke();
+    ctx.fillRect(0.5, sy - 1, 2, 2);
+  }
   ctx.beginPath();
-  ctx.moveTo(4, 0);
-  ctx.lineTo(4, cleaverY);
-  ctx.stroke();
-  ctx.setLineDash([]);
-
-  // Drill-bit diamond at cleaver depth
-  ctx.fillStyle = "#d8ff65";
-  ctx.beginPath();
-  ctx.moveTo(4, cleaverY - 4);
-  ctx.lineTo(8, cleaverY);
-  ctx.lineTo(4, cleaverY + 4);
-  ctx.lineTo(0, cleaverY);
-  ctx.closePath();
+  ctx.arc(cx, rootY, 2.6, 0, Math.PI * 2);
   ctx.fill();
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(w * 0.18, stopY);
+  ctx.lineTo(w * 0.82, stopY);
+  ctx.stroke();
   ctx.restore();
 
-  // ── 2. Subterranean Citation Rootlets: 10 Screaming Reposts -> 1 Shallow Unverified Root ──
-  const l4H = state.heights.L4;
-  const l4Top = tops.L4;
-  const l4Bottom = l4Top + l4H;
-
-  const repostCards = dom.strata.L4.querySelectorAll(".repost-card");
-  const rootPill = dom.strata.L4.querySelector("#l4-single-root-pill");
-
-  if (l4H >= 142 && repostCards.length && rootPill) {
-    const pillRect = rootPill.getBoundingClientRect();
-    const targetX = pillRect.left - viewportRect.left + pillRect.width * 0.5;
-    const targetY = pillRect.top - viewportRect.top + 3;
-
-    // Soft radial red cavity behind the single unverified root
-    const knotGrad = ctx.createRadialGradient(targetX, targetY + 4, 2, targetX, targetY + 4, 62);
-    knotGrad.addColorStop(0, "rgba(220, 53, 24, 0.28)");
-    knotGrad.addColorStop(1, "rgba(220, 53, 24, 0)");
-    ctx.fillStyle = knotGrad;
-    ctx.beginPath();
-    ctx.arc(targetX, targetY + 4, 62, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Draw all 10 taut vermilion rootlets converging into the single shallow root
-    repostCards.forEach((card, i) => {
-      const r = card.getBoundingClientRect();
-      const sx = r.left - viewportRect.left + r.width * 0.5;
-      const sy = r.bottom - viewportRect.top - 1;
-      if (sy >= targetY - 2) return;
-
-      const spread = (i - 4.5) * 4.2;
-      const midY = sy + (targetY - sy) * 0.52;
-      const wobble = isReduced ? 0 : Math.sin(phase * 2.1 + i * 0.9) * 2.2;
-      const cp1x = sx + spread * 0.4 + wobble;
-      const cp1y = midY;
-      const cp2x = targetX + spread * 1.15 - wobble * 0.6;
-      const cp2y = targetY - Math.max(14, (targetY - sy) * 0.28);
-
-      // Subtle translucent stem where upper row passes over lower row, stronger in cavern
-      const isUpperRowDesktop = w >= 600 && i < 5;
-      ctx.save();
-      ctx.strokeStyle = isUpperRowDesktop
-        ? "rgba(220, 53, 24, 0.44)"
-        : "rgba(220, 53, 24, 0.86)";
-      ctx.lineWidth = isUpperRowDesktop ? 1.15 : 1.5;
-      ctx.beginPath();
-      ctx.moveTo(sx, sy);
-      ctx.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, targetX, targetY);
-      ctx.stroke();
-
-      // Anchor dot at card bottom
-      ctx.fillStyle = "#dc3518";
-      ctx.beginPath();
-      ctx.arc(sx, sy, 2.3, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Animated upward pulse traveling from the 1 memo up to each screaming card
-      const t = 1 - ((phase * 0.45 + i * 0.13) % 1);
-      const omt = 1 - t;
-      const px =
-        omt * omt * omt * sx +
-        3 * omt * omt * t * cp1x +
-        3 * omt * t * t * cp2x +
-        t * t * t * targetX;
-      const py =
-        omt * omt * omt * sy +
-        3 * omt * omt * t * cp1y +
-        3 * omt * t * t * cp2y +
-        t * t * t * targetY;
-
-      ctx.fillStyle = "#ff4e2a";
-      ctx.beginPath();
-      ctx.arc(px, py, 2.1, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    });
-
-    // Unconformity Severance Annotation below the shallow root
-    if (w >= 460) {
-      const sevY = l4Bottom - 4;
-      ctx.save();
-      ctx.font = '500 9px "DM Mono", monospace';
-      ctx.fillStyle = "rgba(180, 34, 12, 0.78)";
-      ctx.textAlign = "right";
-      ctx.fillText("✕ ROOTS TERMINATE ABOVE −12m · ZERO BEDROCK CONTACT", w - 14, sevY);
-      ctx.restore();
-    }
-  } else {
-    // Collapsed Crust Mode (Local Responder / Agency): 10 micro-capillary roots pinched inside the thin ceiling skin
-    const knotX = w * 0.78;
-    const knotY = l4Bottom - Math.min(9, l4H * 0.25);
-    ctx.save();
-    for (let i = 0; i < 10; i += 1) {
-      const sx = w * (0.14 + i * 0.08);
-      const sy = l4Top + 3;
-      ctx.strokeStyle = "rgba(220, 53, 24, 0.48)";
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(sx, sy);
-      ctx.quadraticCurveTo((sx + knotX) * 0.5, knotY, knotX, knotY);
-      ctx.stroke();
-    }
-    ctx.fillStyle = "#dc3518";
-    ctx.beginPath();
-    ctx.arc(knotX, knotY, 3.2, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-  }
-
-  // ── 3. Deep Physical Fault Crack (−70m L1 <-> −120m L0) ──
-  const l1Top = tops.L1;
-  const l1H = state.heights.L1;
+  // (b) Prussian (L3) + verdigris (L1) triangulation sightlines lock onto the engraved L0 bedrock anchor
   const l0Top = tops.L0;
-  const l0H = state.heights.L0;
-  const faultTopY = l1Top + Math.min(18, l1H * 0.25);
-
-  // Stop the fault crack cleanly at the top edge of the Acid-Lime Action Seam when expanded
-  let faultBottomY = l0Top + l0H - 8;
-  const seamEl = dom.strata.L0.querySelector(".l0-action-seam");
-  if (l0H >= 142 && seamEl) {
-    const seamTopLocal = seamEl.getBoundingClientRect().top - viewportRect.top;
-    if (seamTopLocal > l0Top + 26) {
-      faultBottomY = seamTopLocal + 2;
-    }
+  const anchorY = Math.min(h - 9, l0Top + Math.max(10, H.L0 * 0.5));
+  const sights = [
+    { y: tops.L3 + H.L3 * 0.3, color: INK },
+    { y: tops.L3 + H.L3 * 0.7, color: INK },
+    { y: tops.L1 + H.L1 * 0.3, color: VERD },
+    { y: tops.L1 + H.L1 * 0.7, color: VERD }
+  ];
+  ctx.save();
+  ctx.lineWidth = 1;
+  for (const s of sights) {
+    ctx.strokeStyle = s.color;
+    ctx.fillStyle = s.color;
+    ctx.beginPath();
+    ctx.moveTo(1.5, s.y);
+    ctx.lineTo(cx, anchorY - 5);
+    ctx.stroke();
+    ctx.fillRect(0.5, s.y - 1.5, 3, 3);
   }
-
-  if (faultBottomY > faultTopY + 12) {
-    const seed = deterministicHash(c.id);
-    const corridorLeft = w >= 540 ? w - 76 : w - 26;
-    const corridorRight = w - 12;
-    const corridorCenter = (corridorLeft + corridorRight) * 0.5;
-    const segments = 9;
-    const pts = [];
-
-    for (let i = 0; i <= segments; i += 1) {
-      const frac = i / segments;
-      const py = faultTopY + frac * (faultBottomY - faultTopY);
-      const zigAmp = w >= 540 ? (l0H < 56 ? 9 : 16) : 6;
-      const zig =
-        (i % 2 === 0 ? 1 : -1) *
-        (zigAmp * (0.55 + 0.65 * deterministicHash(`${c.id}-${i}`)));
-      const px = Math.max(
-        corridorLeft,
-        Math.min(corridorRight, corridorCenter + zig + (seed - 0.5) * 6)
-      );
-      pts.push({ x: px, y: py });
-    }
-
-    ctx.save();
-    // Outer emerald tectonic glow
-    ctx.strokeStyle = l0H < 56 ? "rgba(216, 255, 101, 0.32)" : "rgba(87, 196, 146, 0.36)";
-    ctx.lineWidth = l0H < 56 ? 5 : 8;
-    ctx.lineJoin = "miter";
-    ctx.beginPath();
-    pts.forEach((p, idx) => (idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
-    ctx.stroke();
-
-    // Inner bright mineral fracture vein
-    const faultGrad = ctx.createLinearGradient(0, faultTopY, 0, faultBottomY);
-    faultGrad.addColorStop(0, "rgba(130, 184, 255, 0.72)");
-    faultGrad.addColorStop(0.5, "#57c492");
-    faultGrad.addColorStop(1, "#d8ff65");
-    ctx.strokeStyle = faultGrad;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    pts.forEach((p, idx) => (idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
-    ctx.stroke();
-
-    // Branching hairline micro-fissures off the main physical fault
-    ctx.strokeStyle = "rgba(216, 255, 101, 0.42)";
-    ctx.lineWidth = 1;
-    const branchSpan = w >= 540 ? 22 : 10;
-    for (let i = 2; i < pts.length - 1; i += 2) {
-      const p = pts[i];
-      const dir = i % 4 === 0 ? -1 : 1;
-      ctx.beginPath();
-      ctx.moveTo(p.x, p.y);
-      ctx.lineTo(Math.min(w - 4, p.x + dir * branchSpan), p.y + 8);
-      ctx.stroke();
-    }
-
-    // Animated seismic pulse climbing up the fault crack from bedrock
-    const pulseFrac = 1 - ((phase * 0.36) % 1);
-    const segFloat = pulseFrac * (pts.length - 1);
-    const sIdx = Math.min(pts.length - 2, Math.floor(segFloat));
-    const localT = segFloat - sIdx;
-    const pA = pts[sIdx];
-    const pB = pts[sIdx + 1];
-    const pulseX = pA.x + (pB.x - pA.x) * localT;
-    const pulseY = pA.y + (pB.y - pA.y) * localT;
-
-    const pGrad = ctx.createRadialGradient(pulseX, pulseY, 1, pulseX, pulseY, 13);
-    pGrad.addColorStop(0, "rgba(216, 255, 101, 0.95)");
-    pGrad.addColorStop(1, "rgba(216, 255, 101, 0)");
-    ctx.fillStyle = pGrad;
-    ctx.beginPath();
-    ctx.arc(pulseX, pulseY, 13, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Epicenter node marker where fault enters the acid-lime seam / bedrock floor
-    const epic = pts[pts.length - 1];
-    const ringRadius = isReduced ? 7 : 5 + ((phase * 9) % 11);
-    const ringAlpha = isReduced ? 0.6 : Math.max(0, 1 - (ringRadius - 5) / 11);
-    ctx.strokeStyle = `rgba(216, 255, 101, ${ringAlpha.toFixed(2)})`;
-    ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    ctx.arc(epic.x, epic.y - 4, ringRadius, 0, Math.PI * 2);
-    ctx.stroke();
-
-    ctx.fillStyle = "#d8ff65";
-    ctx.beginPath();
-    ctx.arc(epic.x, epic.y - 4, 3.6, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Crisp tectonic fault callout badge tucked cleanly above the acid-lime seam
-    if (l0H >= 142 && w >= 540) {
-      const label = `▲ FAULT: ${crust.faultCallout.toUpperCase()}`;
-      ctx.font = '500 9.5px "DM Mono", monospace';
-      const tw = ctx.measureText(label).width;
-      const boxH = 18;
-      const boxW = tw + 14;
-      const boxX = Math.max(14, epic.x - boxW - 12);
-      const boxY = epic.y - boxH - 8;
-
-      ctx.fillStyle = "rgba(4, 17, 21, 0.92)";
-      ctx.strokeStyle = "rgba(216, 255, 101, 0.65)";
-      ctx.lineWidth = 1;
-      ctx.fillRect(boxX, boxY, boxW, boxH);
-      ctx.strokeRect(boxX, boxY, boxW, boxH);
-
-      ctx.textAlign = "left";
-      ctx.fillStyle = "#d8ff65";
-      ctx.fillText(label, boxX + 7, boxY + 12.5);
-    }
-
-    ctx.restore();
-  }
+  const ring = reducedMotionQuery.matches ? 8 : 6 + ((phase * 3) % 3);
+  ctx.strokeStyle = GRAPH;
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.arc(cx, anchorY, 4.5, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.lineWidth = 0.8;
+  ctx.beginPath();
+  ctx.moveTo(cx - ring, anchorY);
+  ctx.lineTo(cx + ring, anchorY);
+  ctx.moveTo(cx, anchorY - 2);
+  ctx.lineTo(cx, anchorY + 7);
+  ctx.moveTo(cx - 6, anchorY + 7);
+  ctx.lineTo(cx + 6, anchorY + 7);
+  ctx.stroke();
+  ctx.restore();
 }
 
 /* ── Spring Physics Loop for Geological Stratum Warping ── */
@@ -1270,13 +1189,23 @@ function bindEvents() {
       cleaveToLayer("L3");
     } else if (shellId === "distant" && state.activeLayerId === "L0") {
       cleaveToLayer("L4");
+    } else if (shellId === "triangulate" && (state.activeLayerId === "L4" || state.activeLayerId === "L0")) {
+      cleaveToLayer("L3");
     }
   });
 
   // Clicking any geological stratum peels & delaminates it
   for (const id of LAYER_ORDER) {
     const el = dom.strata[id];
-    el.addEventListener("click", () => cleaveToLayer(id));
+    el.addEventListener("click", () => {
+      cleaveToLayer(id);
+      if (window.matchMedia("(max-width: 720px)").matches) {
+        dom.coreInspector.scrollIntoView({
+          block: "nearest",
+          behavior: reducedMotionQuery.matches ? "auto" : "smooth"
+        });
+      }
+    });
     el.addEventListener("keydown", (event) => {
       if (event.key === "Enter" || event.key === " ") {
         event.preventDefault();
@@ -1362,12 +1291,22 @@ function bindEvents() {
 
   // Responsive ResizeObserver for pixel-exact DPR canvas & mobile/desktop heights
   const syncStageMetrics = () => {
+    if (isMobileLayout()) {
+      if (state.stageHeight !== 520) {
+        state.stageHeight = 520;
+        settleSpringsImmediately();
+      } else {
+        syncOverlaysToRenderedGeometry();
+        drawCanvas(state.animTime);
+      }
+      return;
+    }
     const measuredH = Math.round(dom.strataViewport.getBoundingClientRect().height);
     if (measuredH > 120 && Math.abs(measuredH - state.stageHeight) > 1) {
       state.stageHeight = measuredH;
       settleSpringsImmediately();
     } else {
-      drawRulerTicksSvg();
+      syncOverlaysToRenderedGeometry();
       drawCanvas(state.animTime);
     }
   };
@@ -1448,6 +1387,7 @@ function init() {
   dom.coreDrillSwitch = document.getElementById("core-drill-switch");
   dom.drillRatioReadout = document.getElementById("drill-ratio-readout");
   dom.depthRuler = document.getElementById("depth-ruler");
+  dom.rulerDatumTop = document.getElementById("ruler-datum-top");
   dom.rulerTicksSvg = document.getElementById("ruler-ticks-svg");
   dom.rulerMarkers = document.getElementById("ruler-depth-markers");
   dom.cleaverHandle = document.getElementById("cleaver-handle");
@@ -1474,8 +1414,12 @@ function init() {
   buildCoreDrillSwitch();
   buildRulerMarkers();
 
-  const measuredH = Math.round(dom.strataViewport.getBoundingClientRect().height);
-  if (measuredH > 120) state.stageHeight = measuredH;
+  if (isMobileLayout()) {
+    state.stageHeight = 520;
+  } else {
+    const measuredH = Math.round(dom.strataViewport.getBoundingClientRect().height);
+    if (measuredH > 120) state.stageHeight = measuredH;
+  }
 
   renderCaseHeader();
   renderAllStrata();

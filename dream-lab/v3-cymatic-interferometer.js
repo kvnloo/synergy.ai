@@ -16,7 +16,7 @@ import {
 
 /* ── Constants & Physical Geometry ─────────────────────────────────────────── */
 
-const GRID_SIZE = 240;
+const GRID_SIZE = 360;
 const HALF_GRID = GRID_SIZE / 2;
 const SIN_LUT_SIZE = 4096;
 const SIN_LUT_MASK = SIN_LUT_SIZE - 1;
@@ -86,8 +86,24 @@ const SHELL_PHYSICS = {
   }
 };
 
-// 8 phase-locked virtual echo emitters clustered tightly around one echoed origin
-const ECHO_CLONE_OFFSETS_DEG = [-33, -24, -15, -6, 6, 15, 24, 33];
+// 10 phase-locked virtual echo emitters clustered tightly around one echoed origin
+const ECHO_CLONE_OFFSETS_DEG = [-36, -28, -20, -12, -4, 4, 12, 20, 28, 36];
+
+const WITNESS_PROVENANCE = {
+  agency: "Agency synthesis",
+  local: "Composite field note",
+  resident: "Composite resident note",
+  ai: "Illustrative AI output",
+  feed: "Feed pattern note"
+};
+
+function formatWitnessNote(text) {
+  const s = String(text ?? "").trim();
+  if (s.startsWith("“") && s.endsWith("”") && s.indexOf("”", 1) === s.length - 1) {
+    return s.slice(1, -1);
+  }
+  return s;
+}
 
 function degToDishPoint(angleDeg, radius = 0.96) {
   const rad = ((angleDeg - 90) * Math.PI) / 180;
@@ -111,6 +127,16 @@ function mapPhysicalNodeToDish(node) {
     ny *= s;
   }
   return { ...node, nx, ny };
+}
+
+function smoothstep(a, b, x) {
+  const t = x <= a ? 0 : x >= b ? 1 : (x - a) / (b - a);
+  return t * t * (3 - 2 * t);
+}
+
+function pickFocusNode(c) {
+  const nodes = c.physicalNodes;
+  return nodes.find((n) => n.spectrum.filter((id) => SHELL_PHYSICS[id].isIndependent).length >= 2) || nodes[0];
 }
 
 function escapeHtml(value) {
@@ -449,7 +475,7 @@ function computeEpistemicSummary() {
   const distortedActive = active.filter((id) => !SHELL_PHYSICS[id].isIndependent);
   const echoOrigin = state.echoEnabled ? getEchoOriginShellId() : null;
 
-  let independentRoots = primaryActive.length;
+  let independentRoots = state.echoEnabled ? 1 : primaryActive.length;
   if (independentRoots === 0 && (distortedActive.length > 0 || state.echoEnabled)) {
     // 10 synthetic clones or feed/AI loops trace back to 1 unverified upstream root
     independentRoots = 1;
@@ -470,18 +496,18 @@ function computeEpistemicSummary() {
     reticleState = "echo";
     if (primaryActive.length === 0) {
       regimeBadge = "Echoed Consensus";
-      reticleKicker = "ECHOED CONSENSUS · 1 INDEPENDENT ROOT";
-      reticleSub = "8× phase-locked viral clones flood the dish while primary witnesses stay absent.";
-      rootsSub = "1 upstream root cloned ×10 · 0 independent checks";
+      reticleKicker = "10× ECHO CLONES · 1 INDEPENDENT ROOT";
+      reticleSub = "10× phase-locked viral clones flood the dish while independent field shells stay absent.";
+      rootsSub = "10× Echo Clones · 1 Independent Root (0 bedrock verification)";
     } else {
       regimeBadge = "10× Viral Echo";
-      reticleKicker = `10× VIRAL ECHO DROWNING ${primaryActive.length} ROOT${primaryActive.length === 1 ? "" : "S"}`;
-      reticleSub = "8 phase-locked echo pulses swamp standing convergence with brittle glare.";
-      rootsSub = `${primaryActive.length} primary root${primaryActive.length === 1 ? "" : "s"} masked by 8× echo clones`;
+      reticleKicker = `10× ECHO CLONES DROWNING ${primaryActive.length} ROOT${primaryActive.length === 1 ? "" : "S"}`;
+      reticleSub = "10× phase-locked echo clones swamp standing convergence with brittle glare.";
+      rootsSub = "10× Echo Clones · 1 Independent Root (0 bedrock verification)";
     }
     const originShell = currentCase.shells[echoOrigin];
     const f = originShell ? originShell.freqHz.toFixed(2) : "2.80";
-    harmonicReadout = `8× Phase-locked echo beat (${f}× high-glare pulse)`;
+    harmonicReadout = `10× Phase-locked echo beat (${f}× high-glare pulse)`;
   } else if (active.length === 0) {
     regime = "silent";
     reticleState = "silent";
@@ -496,19 +522,16 @@ function computeEpistemicSummary() {
     regimeBadge = "Layer-4 Surface Only";
     reticleKicker = "LAYER-4 ECHO · 1 UNVERIFIED UPSTREAM ROOT";
     reticleSub = currentCase.shells[distortedActive[0]].headline;
-    rootsSub = `${distortedActive.length} L4 surface shell${distortedActive.length === 1 ? "" : "s"} · 0 primary witnesses`;
+    rootsSub = `${distortedActive.length} L4 surface shell${distortedActive.length === 1 ? "" : "s"} · 0 independent ground shells`;
     harmonicReadout = `Inharmonic L4 distortion (${distortedActive.map((id) => `${currentCase.shells[id].freqHz.toFixed(2)}×`).join(" · ")})`;
   } else if (primaryActive.length >= 2 && distortedActive.length === 0) {
     regime = "convergence";
     reticleState = "convergence";
-    regimeBadge = primaryActive.length === 3 ? "Harmonic Triad" : "2-Lens Convergence";
+    regimeBadge = primaryActive.length === 3 ? "Three Vantages Cross" : "Two Vantages Cross";
     reticleKicker = `CONVERGENCE · ${independentRoots} INDEPENDENT ROOTS`;
     reticleSub = currentCase.whatHolds;
-    rootsSub = `${independentRoots} primary witnesses · 0 cloned echoes`;
-    harmonicReadout =
-      primaryActive.length === 3
-        ? "Just interval 4:5:6 (1.00× · 1.25× · 1.50×)"
-        : `Harmonic interval (${primaryActive.map((id) => SHELL_PHYSICS[id].ratioLabel).join(" · ")})`;
+    rootsSub = `${independentRoots} independent shells · 0 cloned echoes`;
+    harmonicReadout = `Standing nodes at crossings of ${primaryActive.length} independent vantages (rim bearing + path difference)`;
   } else if (primaryActive.length >= 1 && distortedActive.length > 0) {
     regime = "clash";
     reticleState = "clash";
@@ -524,9 +547,9 @@ function computeEpistemicSummary() {
     regimeBadge = "Single Witness";
     reticleKicker = "SINGLE WITNESS · 1 INDEPENDENT ROOT";
     reticleSub = "One lens casts clear ripples, not convergence. Add a second independent peg.";
-    rootsSub = "1 primary witness · add a second lens to triangulate";
+    rootsSub = "1 independent shell · add a second lens to triangulate";
     const onlyId = primaryActive[0];
-    harmonicReadout = `Single tone (${SHELL_PHYSICS[onlyId].ratioLabel} · ${SHELL_BY_ID.get(onlyId).name})`;
+    harmonicReadout = `Single vantage (${SHELL_BY_ID.get(onlyId).name}): no crossing yet`;
   }
 
   return {
@@ -548,7 +571,8 @@ function computeEpistemicSummary() {
 function getCaseShellWavenumber(shellId, currentCase) {
   const phys = SHELL_PHYSICS[shellId];
   if (phys.isIndependent) {
-    return { k: phys.kBase, omega: phys.omegaBase };
+    // Independent witnesses share one wavenumber: nodal structure comes only from rim bearing + path difference.
+    return { k: 34.0, omega: 2.4 };
   }
   const freq = currentCase.shells[shellId]?.freqHz || 2.5;
   return {
@@ -598,7 +622,7 @@ function sampleFieldAt(nx, ny, t) {
       const cl = clones[c];
       const d = Math.hypot(nx - cl.x, ny - cl.y);
       const atten = 1.0 / (0.58 + 0.68 * d);
-      uEcho += Math.sin(cl.k * d - cl.omega * t + cl.phase) * atten * 0.56;
+      uEcho += Math.sin(cl.k * d - cl.omega * t + cl.phase) * atten * 0.46;
     }
   }
 
@@ -747,105 +771,99 @@ function renderWaveFieldToBuffer(t) {
       for (let j = 0; j < nE; j += 1) {
         const cl = echoCloneParams[j];
         const idx = ((cl.kLut * cl.dists[i] - cl.wtLut) | 0) & SIN_LUT_MASK;
-        uEcho += SIN_LUT[idx] * cl.attens[i] * 0.54;
+        uEcho += SIN_LUT[idx] * cl.attens[i] * 0.46;
       }
     }
 
-    // Warm Living Night obsidian base (#0c0c0a)
-    let r = 12;
-    let g = 12;
-    let b = 10;
+    // Calm Prussian-slate optical wave basin base (#0d1d34)
+    let r = 13;
+    let g = 29;
+    let b = 52;
 
     const absUP = uP < 0 ? -uP : uP;
     const absUD = uD < 0 ? -uD : uD;
     const uTotal = uP + uD;
 
-    // 1. Liquid bone-silver caustics (#ece8df) on traveling wave crests
-    if (uTotal > 0.04) {
-      const s = uTotal > 1.2 ? 1.2 : uTotal;
-      const spec = s * 0.52 + s * s * 0.26;
-      r += spec * 136;
-      g += spec * 132;
-      b += spec * 122;
-    } else if (uTotal < -0.04) {
-      // Subtle dark obsidian trough sheen
-      const tDepth = -uTotal * 12;
-      r += tDepth * 0.6;
-      g += tDepth * 0.55;
-      b += tDepth * 0.45;
+    // 1. Cool Prussian-cerulean liquid caustics on traveling wave crests
+    if (uTotal > 0.02) {
+      const s = uTotal > 1.35 ? 1.35 : uTotal;
+      const spec = s * 0.50 + s * s * 0.22;
+      r += spec * 52;
+      g += spec * 102;
+      b += spec * 146;
+    } else if (uTotal < -0.02) {
+      // Quiet deep Prussian-obsidian silent troughs
+      const tDepth = -uTotal > 1.2 ? 1.2 : -uTotal;
+      r -= tDepth * 5;
+      g -= tDepth * 10;
+      b -= tDepth * 16;
     }
 
-    // 2. Luminous champagne-gold constructive standing ridges (#e6cd96 -> #fcf1d4)
-    if (nP >= 2 && absSumP > 0.1) {
-      const coh = absUP / (absSumP + 0.05);
-      const crest = absUP - 0.28;
-      if (crest > 0) {
-        const goldRaw = crest * 1.48 * coh * coh;
-        const gold = goldRaw > 1.45 ? 1.45 : goldRaw;
-        // Sharp luminous Chladni caustic filament along constructive antinode ridge
-        const ridgeDiff = absUP - 0.78;
-        const filament = coh > 0.68 ? (0.48 / (1.0 + ridgeDiff * ridgeDiff * 18.0)) * coh : 0;
-        const damp = echoOn ? 0.24 : 1.0;
-        const gEff = (gold + filament) * damp;
-        r += gEff * 218;
-        g += gEff * 182;
-        b += gEff * 106;
-        if (gEff > 0.88) {
-          const core = (gEff - 0.88) * 140;
-          r += core;
-          g += core * 0.94;
-          b += core * 0.78;
-        }
+    // 2. Luminous Prussian slate + antique champagne-gold constructive standing ridges
+    //    (Crimson/vermilion is strictly reserved for L4 Dissent pockets & Viral Echo Glare!)
+    if (nP >= 2 && absSumP > 0.08) {
+      const cohS = absUP / (absSumP + 0.05);
+      const damp = echoOn ? 0.12 : 1.0;
+
+      // Luminous Prussian-slate constructive swell
+      const slateLift = smoothstep(0.26, 0.92, absUP) * smoothstep(0.42, 0.76, cohS) * damp;
+      r += slateLift * 44;
+      g += slateLift * 94;
+      b += slateLift * 136;
+
+      // Antique champagne-gold Chladni standing ridges (#e6cd86 -> #fbf0cf)
+      const ridgeContour = 1.0 - smoothstep(0.014, 0.082, Math.abs(absUP - 0.72));
+      const ridgePeak = smoothstep(0.76, 1.18, absUP);
+      const goldS = (ridgeContour * 0.76 + ridgePeak * 0.92) * smoothstep(0.52, 0.80, cohS) * damp;
+      r += goldS * 218;
+      g += goldS * 184;
+      b += goldS * 102;
+      if (goldS > 0.74) {
+        const core = (goldS - 0.74) * 1.35;
+        r += core * 92;
+        g += core * 84;
+        b += core * 54;
       }
 
-      // Delicate burnt-vermilion phase-clash pockets where strong primary lenses oppose each other
-      const anti = absSumP - absUP - 0.42;
-      if (anti > 0) {
-        const vT = anti > 0.85 ? 0.85 : anti;
-        const vEff = vT * (echoOn ? 0.25 : 0.88);
-        r += vEff * 204;
-        g += vEff * 54;
-        b += vEff * 24;
+      if (nD === 0 && !echoOn) {
+        // Pure calm convergence: anti-phase crossings form quiet deep Prussian silent nulls (zero red)
+        const nullPocket = smoothstep(0.40, 0.80, absSumP - absUP);
+        const calmShade = 1.0 - nullPocket * 0.52;
+        r *= calmShade;
+        g *= calmShade;
+        b *= calmShade;
+      } else if (nD > 0 && !echoOn) {
+        // Dissent pocket highlight strictly when an L4 distorted lens is actively clashing
+        const arcS = smoothstep(0.44, 0.58, absSumP - absUP) * 0.88;
+        r += arcS * 204;
+        g += arcS * 54;
+        b += arcS * 28;
       }
     }
 
     // 3. Burnt-vermilion phase-clash beat fringes (#e5522d) from L4 distortion
-    if (nD > 0 && absUD > 0.06) {
-      const clash = absUD * (0.72 + absUP * 1.15);
-      const v = clash > 1.35 ? 1.35 : clash;
-      r += v * 208;
-      g += v * 62;
+    if (nD > 0 && absUD > 0.05) {
+      const clash = absUD * (0.76 + absUP * 1.15);
+      const v = smoothstep(0.35, 0.45, clash);
+      r += v * 214;
+      g += v * 58;
       b += v * 28;
-      if (v > 0.95) {
-        const hot = (v - 0.95) * 140;
+      if (v > 0.92) {
+        const hot = (v - 0.92) * 140;
         r += hot;
-        g += hot * 0.65;
-        b += hot * 0.45;
+        g += hot * 0.62;
+        b += hot * 0.42;
       }
     }
 
-    // 4. 10x Viral Echo Amplifier Glare (8 phase-locked clones -> harsh orange-white glare)
+    // 4. 10x Viral Echo Amplifier Glare (10 phase-locked clones -> unmistakable crimson/vermilion glare)
     if (echoOn) {
       const absE = uEcho < 0 ? -uEcho : uEcho;
-      const eNorm = absE * 0.56;
-      // Dark smoldering rust floor across dish so glare feels oppressive & loud
-      r = r * 0.45 + 24;
-      g = g * 0.42 + 8;
-      b = b * 0.42 + 5;
-
-      if (eNorm > 0.08) {
-        const clamped = eNorm > 1.85 ? 1.85 : eNorm;
-        r += clamped * 212;
-        g += clamped * 76;
-        b += clamped * 32;
-        if (clamped > 0.72) {
-          // Brittle orange-white clipped peak striations
-          const glare = (clamped - 0.72) * 1.32;
-          r += glare * 150;
-          g += glare * 165;
-          b += glare * 148;
-        }
-      }
+      const eWave = smoothstep(0.06, 0.40, absE * 0.48);
+      const eHot = smoothstep(0.44, 0.86, absE * 0.48);
+      r = r * 0.14 + 0.86 * (178 + 64 * eWave + 13 * eHot);
+      g = g * 0.14 + 0.86 * (34 + 34 * eWave + 54 * eHot);
+      b = b * 0.14 + 0.86 * (22 + 16 * eWave + 28 * eHot);
     }
 
     // 5. Interactive Probe Ripple shimmer
@@ -863,27 +881,27 @@ function renderWaveFieldToBuffer(t) {
             g += ringWave * 120;
             b += ringWave * 95;
           } else {
-            r += ringWave * 165;
-            g += ringWave * 150;
-            b += ringWave * 110;
+            r += ringWave * 168;
+            g += ringWave * 152;
+            b += ringWave * 108;
           }
         }
       }
     }
 
-    // 6. Subtle circular brass dish meniscus shading near rim
+    // 6. Subtle circular brass/Prussian dish meniscus shading near rim
     const rc = PIXEL_RC[i];
     if (rc > 0.87) {
       if (rc > 0.968) {
         const rimGlow = (rc - 0.968) / 0.032;
         if (echoOn) {
-          r += rimGlow * 74;
-          g += rimGlow * 32;
-          b += rimGlow * 18;
+          r += rimGlow * 80;
+          g += rimGlow * 30;
+          b += rimGlow * 16;
         } else {
-          r += rimGlow * 54;
-          g += rimGlow * 45;
-          b += rimGlow * 26;
+          r += rimGlow * 52;
+          g += rimGlow * 66;
+          b += rimGlow * 76;
         }
       } else {
         const shade = 1.0 - ((rc - 0.87) / 0.098) * 0.24;
@@ -917,8 +935,8 @@ function renderOverlayVectors(size) {
 
   // Subtle concentric calibration rings
   ctx.strokeStyle = state.echoEnabled
-    ? "rgba(255, 134, 92, 0.11)"
-    : "rgba(230, 205, 150, 0.08)";
+    ? "rgba(255, 160, 120, 0.14)"
+    : "rgba(182, 210, 236, 0.14)";
   ctx.lineWidth = 1;
   for (const frac of [0.34, 0.67]) {
     ctx.beginPath();
@@ -937,26 +955,26 @@ function renderOverlayVectors(size) {
     ctx.moveTo(sx, sy);
     ctx.lineTo(half + p.x * half * 0.78, half + p.y * half * 0.78);
     ctx.strokeStyle = shell.color;
-    ctx.globalAlpha = 0.45;
+    ctx.globalAlpha = 0.55;
     ctx.lineWidth = 1.5;
     ctx.stroke();
     ctx.globalAlpha = 1;
   }
 
-  // When 10x Viral Echo is ON, draw the 8 phase-locked clone pulse tips along the rim
+  // When 10x Viral Echo is ON, draw the 10 phase-locked clone pulse tips along the rim
   if (state.echoEnabled) {
     const originId = getEchoOriginShellId();
     const clones = getEchoTables(originId);
     for (const cl of clones) {
-      const cx = half + cl.x * half * 0.97;
-      const cy = half + cl.y * half * 0.97;
+      const cx = half + cl.x * half * 0.96;
+      const cy = half + cl.y * half * 0.96;
       ctx.beginPath();
-      ctx.arc(cx, cy, 3.2, 0, TWO_PI);
+      ctx.arc(cx, cy, 3.0, 0, TWO_PI);
       ctx.fillStyle = "#ff9a6e";
       ctx.fill();
       ctx.beginPath();
-      ctx.arc(cx, cy, 6.2, 0, TWO_PI);
-      ctx.strokeStyle = "rgba(229, 82, 45, 0.65)";
+      ctx.arc(cx, cy, 5.8, 0, TWO_PI);
+      ctx.strokeStyle = "rgba(229, 82, 45, 0.68)";
       ctx.lineWidth = 1;
       ctx.stroke();
     }
@@ -1060,16 +1078,19 @@ function renderOverlayVectors(size) {
     let ly = nyPx - pillH / 2;
 
     // Keep strictly inside safe vertical band (below top reticle, above bottom legend)
-    const minY = size * 0.30;
-    const maxY = size * 0.78 - pillH;
+    const minY = size * 0.12;
+    const maxY = size * 0.88 - pillH;
     ly = Math.max(minY, Math.min(maxY, ly));
-    lx = Math.max(size * 0.14, Math.min(size * 0.86 - pillW, lx));
+    lx = Math.max(size * 0.06, Math.min(size * 0.94 - pillW, lx));
 
-    ctx.fillStyle = "rgba(12, 12, 10, 0.84)";
+    ctx.fillStyle =
+      probeState === "clash"
+        ? "rgba(38, 12, 8, 0.88)"
+        : "rgba(10, 22, 38, 0.88)";
     ctx.strokeStyle =
       probeState === "clash"
-        ? "rgba(229, 82, 45, 0.65)"
-        : "rgba(230, 205, 150, 0.42)";
+        ? "rgba(240, 110, 74, 0.72)"
+        : "rgba(230, 205, 134, 0.58)";
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.roundRect(lx, ly, pillW, pillH, 5);
@@ -1115,8 +1136,8 @@ function buildBrassBezel() {
   for (let deg = 0; deg < 360; deg += 5) {
     const rad = ((deg - 90) * Math.PI) / 180;
     const isMajor = deg % 30 === 0;
-    const rIn = 208;
-    const rOut = isMajor ? 221 : 215;
+    const rIn = 189.5;
+    const rOut = isMajor ? 203.5 : 197.5;
 
     const line = document.createElementNS(ns, "line");
     line.setAttribute("x1", (Math.cos(rad) * rIn).toFixed(2));
@@ -1128,10 +1149,23 @@ function buildBrassBezel() {
 
     if (deg % 90 === 0) {
       const text = document.createElementNS(ns, "text");
-      const rTxt = 236;
-      text.setAttribute("x", (Math.cos(rad) * rTxt).toFixed(2));
-      text.setAttribute("y", (Math.sin(rad) * rTxt).toFixed(2));
-      text.setAttribute("class", "bezel-deg");
+      if (deg === 0) {
+        text.setAttribute("x", "0");
+        text.setAttribute("y", "-238");
+        text.setAttribute("class", "bezel-deg deg-ns");
+      } else if (deg === 180) {
+        text.setAttribute("x", "0");
+        text.setAttribute("y", "238");
+        text.setAttribute("class", "bezel-deg deg-ns");
+      } else if (deg === 90) {
+        text.setAttribute("x", "228");
+        text.setAttribute("y", "0");
+        text.setAttribute("class", "bezel-deg deg-e");
+      } else {
+        text.setAttribute("x", "-228");
+        text.setAttribute("y", "0");
+        text.setAttribute("class", "bezel-deg deg-w");
+      }
       text.textContent = `${String(deg).padStart(3, "0")}°`;
       ticksGroup.appendChild(text);
     }
@@ -1140,8 +1174,8 @@ function buildBrassBezel() {
   for (const shellId of SHELL_ORDER) {
     const phys = SHELL_PHYSICS[shellId];
     const rad = ((phys.angleDeg - 90) * Math.PI) / 180;
-    const cx = Math.cos(rad) * 208;
-    const cy = Math.sin(rad) * 208;
+    const cx = Math.cos(rad) * 196.5;
+    const cy = Math.sin(rad) * 196.5;
 
     const circle = document.createElementNS(ns, "circle");
     circle.setAttribute("cx", cx.toFixed(2));
@@ -1190,7 +1224,7 @@ function renderProbeInspector() {
   } else if (reading.probeState === "clash") {
     if (state.echoEnabled) {
       const originId = getEchoOriginShellId();
-      diagnosis = `Algorithmic echo clones “${SHELL_BY_ID.get(originId).name}” into 8 phase-locked pulses, drowning counter-evidence near “${reading.nearestNode.label}”.`;
+      diagnosis = `Algorithmic echo clones “${SHELL_BY_ID.get(originId).name}” into 10 phase-locked pulses, drowning counter-evidence near “${reading.nearestNode.label}”.`;
       quoteShellIds = [originId];
       // Show what primary witness is being drowned out!
       const drownedId = reading.nearestNode.spectrum.find((id) => SHELL_PHYSICS[id].isIndependent) || "local";
@@ -1222,18 +1256,19 @@ function renderProbeInspector() {
       const meta = SHELL_BY_ID.get(shellId);
       const caseShell = currentCase.shells[shellId];
       const isEngaged = state.activeShells.has(shellId);
+      const provenance = WITNESS_PROVENANCE[shellId] || "Witness note";
       const tag = state.echoEnabled && shellId === getEchoOriginShellId()
-        ? "×8 ECHO CLONED"
+        ? `${provenance} · 10× ECHO CLONED`
         : isEngaged
-          ? `${meta.layer} · ACTIVE`
-          : `${meta.layer} · UNENGAGED BLIND SPOT`;
+          ? `${provenance} · ${meta.layer} · ACTIVE`
+          : `${provenance} · ${meta.layer} · BLIND SPOT`;
       return `
-        <div class="probe-quote-item" style="--q-color: ${escapeHtml(meta.color)}">
+        <div class="probe-quote-item" data-shell="${shellId}">
           <div class="probe-quote-head">
             <span class="probe-quote-source">${escapeHtml(meta.name)}</span>
             <span>${escapeHtml(tag)}</span>
           </div>
-          <p class="probe-quote-text">${escapeHtml(caseShell.excerpt)}</p>
+          <p class="probe-quote-text">${escapeHtml(formatWitnessNote(caseShell.excerpt))}</p>
         </div>
       `;
     })
@@ -1273,39 +1308,34 @@ function updateAllUI() {
     const metaEl = btn.querySelector(`[data-peg-meta="${shellId}"]`);
     if (metaEl) {
       const shellMeta = SHELL_BY_ID.get(shellId);
-      const caseFreq = SHELL_PHYSICS[shellId].isIndependent
-        ? SHELL_PHYSICS[shellId].ratioLabel
-        : `${currentCase.shells[shellId].freqHz.toFixed(2)}×`;
+      const caseFreq = `${((Math.round(currentCase.shells[shellId].angleDeg) % 360) + 360) % 360}°`;
       metaEl.textContent = isEchoOrigin
-        ? `${caseFreq} · ×8 CLONES`
+        ? `${caseFreq} · 10× CLONES`
         : `${caseFreq} · ${shellMeta.layer}`;
     }
 
     const pin = document.querySelector(`[data-pin-shell="${shellId}"]`);
     if (pin) {
       const shellColor = SHELL_BY_ID.get(shellId).color;
-      pin.setAttribute("fill", isEchoOrigin ? "#ff865c" : isOn ? shellColor : "#191814");
+      pin.setAttribute("fill", isEchoOrigin ? "#ff865c" : isOn ? shellColor : "#13233a");
       pin.setAttribute(
         "stroke",
-        isEchoOrigin ? "#fff0e0" : isOn ? "#ece8df" : "rgba(230, 205, 150, 0.32)"
+        isEchoOrigin ? "#fff0e0" : isOn ? "#f7ebd0" : "rgba(230, 205, 150, 0.38)"
       );
       pin.setAttribute("stroke-width", isEchoOrigin ? "1.8" : "1.2");
-      pin.setAttribute("r", isEchoOrigin ? "6.6" : isOn ? "5.4" : "4.2");
+      pin.setAttribute("r", isEchoOrigin ? "6.2" : isOn ? "5.2" : "4.0");
     }
   });
 
-  // 3 Physical Bezel Controls
-  const echoBtn = document.getElementById("echo-toggle");
-  echoBtn.setAttribute("aria-pressed", String(state.echoEnabled));
-  document.getElementById("echo-toggle-label").textContent = state.echoEnabled
-    ? "10× Viral Echo"
-    : "Echo Off";
-
+  // Segmented Regime Toggle + Harmonics Audio Control
   const audioBtn = document.getElementById("audio-toggle");
-  audioBtn.setAttribute("aria-pressed", String(state.audioEnabled));
-  document.getElementById("audio-toggle-label").textContent = state.audioEnabled
-    ? "Mute Harmonics"
-    : "Hear Harmonics";
+  if (audioBtn) {
+    audioBtn.setAttribute("aria-pressed", String(state.audioEnabled));
+  }
+  const audioLabel = document.getElementById("audio-toggle-label");
+  if (audioLabel) {
+    audioLabel.textContent = state.audioEnabled ? "Mute Harmonics" : "Hear Harmonics";
+  }
 
   const isConvergencePreset =
     !state.echoEnabled &&
@@ -1313,15 +1343,13 @@ function updateAllUI() {
     state.activeShells.has("agency") &&
     state.activeShells.has("local") &&
     state.activeShells.has("resident");
-  const isEchoPreset =
-    state.echoEnabled && state.activeShells.size === 1 && state.activeShells.has("feed");
 
   document
     .getElementById("preset-convergence")
-    .setAttribute("aria-pressed", String(isConvergencePreset));
+    ?.setAttribute("aria-pressed", String(isConvergencePreset));
   document
     .getElementById("preset-echo")
-    .setAttribute("aria-pressed", String(isEchoPreset));
+    ?.setAttribute("aria-pressed", String(state.echoEnabled));
 
   // Telemetry Card (NEVER fake truth % — strictly Independent Roots & verified archive spans)
   document.getElementById("roots-count").textContent = String(summary.independentRoots);
@@ -1362,10 +1390,32 @@ function updateAllUI() {
     return `<span class="layer-pill" title="${escapeHtml(layer.summary)}">${escapeHtml(layer.id)} · ${escapeHtml(layer.shortName)} (${escapeHtml(layer.depthMeters)})</span>`;
   }).join("");
 
-  // Active Shell Quotes
+  // Dynamic brief-specific primary receipts (never leaks Sudan/health links onto AI Slop!)
+  const receiptsEl = document.getElementById("receipts-links");
+  if (receiptsEl) {
+    const seen = new Set();
+    const links = [];
+    for (const slide of linkedArticle?.slides || []) {
+      for (const src of slide.sources || []) {
+        if (!src?.url || !/^https?:\/\//i.test(src.url)) continue;
+        const org = String(src.org || src.title || "Source").split("—")[0].split(":")[0].trim();
+        const key = org.toLowerCase();
+        if (seen.has(key)) continue;
+        seen.add(key);
+        links.push({ org, url: src.url });
+        if (links.length >= 6) break;
+      }
+      if (links.length >= 6) break;
+    }
+    receiptsEl.innerHTML = links
+      .map((item) => `<a class="receipt-link" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.org)} ↗</a>`)
+      .join("");
+  }
+
+  // Active Shell Notes
   document.getElementById("active-shells-summary").textContent =
     state.echoEnabled
-      ? `${state.activeShells.size} active · 8× echo clones`
+      ? `${state.activeShells.size} active · 10× echo clones`
       : `${state.activeShells.size} of 5 active`;
 
   const shellsListEl = document.getElementById("shells-list");
@@ -1378,16 +1428,17 @@ function updateAllUI() {
         const meta = SHELL_BY_ID.get(shellId);
         const cs = currentCase.shells[shellId];
         const isCloned = state.echoEnabled && shellId === summary.echoOrigin;
+        const provenance = WITNESS_PROVENANCE[shellId] || "Witness note";
         const layerObj = LAYER_BY_ID.get(meta.layer.split("–")[0]);
         const layerDepth = layerObj ? ` · ${layerObj.depthMeters}` : "";
         return `
-          <article class="shell-card" style="--shell-color: ${escapeHtml(meta.color)}">
+          <article class="shell-card" data-shell="${shellId}">
             <div class="shell-card-top">
-              <span class="shell-card-name">${escapeHtml(meta.name)} · ${escapeHtml(meta.layer)}${escapeHtml(layerDepth)}${isCloned ? " · 10× ECHO CLONED (0 ADDED ROOTS)" : ""}</span>
+              <span class="shell-card-name">${escapeHtml(meta.name)} · ${escapeHtml(provenance)} · ${escapeHtml(meta.layer)}${escapeHtml(layerDepth)}${isCloned ? " · 10× ECHO CLONED (0 ADDED ROOTS)" : ""}</span>
               <span class="shell-card-bw">${escapeHtml(meta.bandwidth)}</span>
             </div>
             <h4 class="shell-card-headline">${escapeHtml(cs.headline)}</h4>
-            <p class="shell-card-excerpt">${escapeHtml(cs.excerpt)}</p>
+            <p class="shell-card-excerpt">${escapeHtml(formatWitnessNote(cs.excerpt))}</p>
             <p class="shell-card-blind"><strong>Blind spot:</strong> ${escapeHtml(cs.hiddenFacts.join(" · "))}</p>
           </article>
         `;
@@ -1410,7 +1461,7 @@ function selectCase(caseId) {
     state.probeX = -0.22;
     state.probeY = 0.14;
   } else {
-    const firstNode = mapPhysicalNodeToDish(getCurrentCase().physicalNodes[1] || getCurrentCase().physicalNodes[0]);
+    const firstNode = mapPhysicalNodeToDish(pickFocusNode(getCurrentCase()));
     state.probeX = firstNode.nx;
     state.probeY = firstNode.ny;
   }
@@ -1423,7 +1474,7 @@ function selectCase(caseId) {
 function applyPresetConvergence() {
   state.activeShells = new Set(["agency", "local", "resident"]);
   state.echoEnabled = false;
-  const focusNode = mapPhysicalNodeToDish(getCurrentCase().physicalNodes[1] || getCurrentCase().physicalNodes[0]);
+  const focusNode = mapPhysicalNodeToDish(pickFocusNode(getCurrentCase()));
   state.probeX = focusNode.nx;
   state.probeY = focusNode.ny;
   state.probeRippleAge = 0.16;
@@ -1454,13 +1505,11 @@ function toggleShell(shellId) {
 }
 
 function toggleEcho() {
-  state.echoEnabled = !state.echoEnabled;
-  if (state.echoEnabled && state.activeShells.size === 0) {
-    state.activeShells.add("feed");
+  if (state.echoEnabled) {
+    applyPresetConvergence();
+  } else {
+    applyPresetEcho();
   }
-  state.probeRippleAge = 0.14;
-  updateAllUI();
-  renderFrame(state.simTime);
 }
 
 function setInteractiveDemoState() {
@@ -1509,7 +1558,7 @@ function getMetrics() {
 function syncCanvasSize() {
   if (!canvas) return;
   const rect = canvas.getBoundingClientRect();
-  const size = Math.max(220, Math.round(rect.width || 416));
+  const size = Math.max(120, Math.round(rect.width || 314));
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   if (size === canvasCssSize && dpr === canvasDpr && canvas.width === Math.round(size * dpr)) {
     return;
@@ -1546,10 +1595,6 @@ function bindEvents() {
     const btn = ev.target.closest("[data-shell]");
     if (!btn) return;
     toggleShell(btn.dataset.shell);
-  });
-
-  document.getElementById("echo-toggle")?.addEventListener("click", () => {
-    toggleEcho();
   });
 
   document.getElementById("audio-toggle")?.addEventListener("click", async () => {

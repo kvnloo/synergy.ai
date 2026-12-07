@@ -13,6 +13,8 @@ const SHELL_PRINT = {
     glow: "rgba(229, 82, 45, 0.16)",
     short: "VIRAL FEED",
     mobileShort: "FEED",
+    layerRole: "L4 ECHO",
+    provenance: "Composite lens note",
     corroborates: false,
     n: 1.66
   },
@@ -22,6 +24,8 @@ const SHELL_PRINT = {
     glow: "rgba(108, 58, 153, 0.14)",
     short: "SYNTHETIC AI",
     mobileShort: "AI",
+    layerRole: "L4 SYNTH",
+    provenance: "Composite lens note",
     corroborates: false,
     n: 1.60
   },
@@ -31,6 +35,8 @@ const SHELL_PRINT = {
     glow: "rgba(30, 101, 147, 0.14)",
     short: "AGENCY SITREP",
     mobileShort: "AGENCY",
+    layerRole: "L3 AGENCY",
+    provenance: "Attributed agency span",
     corroborates: true,
     n: 1.53
   },
@@ -40,6 +46,8 @@ const SHELL_PRINT = {
     glow: "rgba(34, 122, 84, 0.16)",
     short: "FIELD RESPONDER",
     mobileShort: "FIELD",
+    layerRole: "L1 FIELD",
+    provenance: "Composite lens note",
     corroborates: true,
     n: 1.50
   },
@@ -49,9 +57,38 @@ const SHELL_PRINT = {
     glow: "rgba(166, 109, 20, 0.15)",
     short: "AFFECTED PERSON",
     mobileShort: "PERSON",
+    layerRole: "L0–L1 RESIDENT",
+    provenance: "Composite lens note",
     corroborates: true,
     n: 1.48
   }
+};
+
+const CASE_RECEIPTS = {
+  "sudan-corridor": [
+    { label: "UN OCHA Sudan ↗", url: "https://www.unocha.org/sudan" },
+    { label: "UNHCR Emergency ↗", url: "https://www.unhcr.org/emergencies/sudan-emergency" },
+    { label: "ICRC Sudan ↗", url: "https://www.icrc.org/en/where-we-work/africa/sudan" },
+    { label: "MSF Conflict Response ↗", url: "https://www.msf.org/sudan" }
+  ],
+  "night-heat-grid": [
+    { label: "WHO Heat & Health ↗", url: "https://www.who.int/news-room/fact-sheets/detail/climate-change-heat-and-health" },
+    { label: "The Lancet Countdown ↗", url: "https://www.thelancet.com/" },
+    { label: "IEA Electricity ↗", url: "https://www.iea.org/" },
+    { label: "Sphere Shelter & Health ↗", url: "https://spherestandards.org/handbook-2018/" }
+  ],
+  "glp1-patent-counterfeit": [
+    { label: "WHO EML 2025 ↗", url: "https://www.who.int/news/item/05-09-2025-who-updates-list-of-essential-medicines-to-include-key-cancer--diabetes-treatments" },
+    { label: "WHO GLP-1 Guideline ↗", url: "https://www.who.int/news/item/01-12-2025-who-issues-global-guideline-on-the-use-of-glp-1-medicines-in-treating-obesity" },
+    { label: "WHO Falsified Alert ↗", url: "https://www.who.int/news/item/20-06-2024-who-issues-warning-on-falsified-medicines-used-for-diabetes-treatment-and-weight-loss" },
+    { label: "STEP 1 Trial (PubMed) ↗", url: "https://pubmed.ncbi.nlm.nih.gov/33567185/" }
+  ],
+  "ai-slop-consensus": [
+    { label: "Reuters DNR ↗", url: "https://reutersinstitute.politics.ox.ac.uk/digital-news-report" },
+    { label: "Epistemedia Invariants ↗", url: "https://github.com/yoheinakajima/epistemedia#repository-invariants" },
+    { label: "ICRC Data Protection ↗", url: "https://www.icrc.org/en/publication/4305-handbook-data-protection-humanitarian-action-third-edition" },
+    { label: "Epistemedia Governance ↗", url: "https://github.com/yoheinakajima/epistemedia/blob/main/docs/governance.md" }
+  ]
 };
 
 const LAYER_PRINT_INK = {
@@ -84,6 +121,7 @@ const state = {
   slabHinge: 0,
   isolatedShell: null,
   hoveredShell: null,
+  mobileSelectedShell: "agency",
   dragging: null,
   dragStartPointer: null,
   dragStartValues: null,
@@ -132,6 +170,7 @@ const dom = {
   mobileLensSlider: document.getElementById("mobile-lens-slider"),
   mobileLensVal: document.getElementById("mobile-lens-val"),
   quoteWall: document.getElementById("quote-wall"),
+  mobileRayTabs: document.getElementById("mobile-ray-tabs"),
   quotePlates: document.getElementById("quote-plates"),
   btnClearIsolate: document.getElementById("btn-clear-isolate"),
   ledgerHoldsCol: document.getElementById("ledger-holds-col"),
@@ -139,6 +178,7 @@ const dom = {
   ledgerTension: document.getElementById("ledger-tension"),
   ledgerOpen: document.getElementById("ledger-open"),
   ledgerLever: document.getElementById("ledger-lever"),
+  ledgerReceipts: document.getElementById("ledger-receipts"),
   groundCopy: document.getElementById("ground-copy"),
   synergyBriefLine: document.getElementById("synergy-brief-line"),
   layersList: document.getElementById("layers-list")
@@ -175,6 +215,33 @@ function getLinkedArticleInfo(refCase) {
 
 function getActiveIsolatedShell() {
   return state.hoveredShell || state.isolatedShell;
+}
+
+/**
+ * Reserve curly quotation marks strictly for attributed agency spans.
+ * Persona / composite lens notes are rendered cleanly without fake verbatim quotes.
+ */
+function formatShellExcerpt(shellId, excerpt) {
+  const raw = String(excerpt || "").trim();
+  if (shellId === "agency") {
+    return raw;
+  }
+  return raw.replace(/[“”]/g, "").trim();
+}
+
+function drawRoundedRectPath(x, y, w, h, r) {
+  const rad = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + rad, y);
+  ctx.lineTo(x + w - rad, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+  ctx.lineTo(x + w, y + h - rad);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+  ctx.lineTo(x + rad, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+  ctx.lineTo(x, y + rad);
+  ctx.quadraticCurveTo(x, y, x + rad, y);
+  ctx.closePath();
 }
 
 /**
@@ -241,20 +308,22 @@ function resizeCanvas() {
 }
 
 function measurePlateAnchors() {
-  const topRailY = state.isMobile ? 22 : 30;
-  const bottomRailY = state.height - (state.isMobile ? 22 : 30);
+  const topRailY = state.isMobile ? 18 : 26;
+  const bottomRailY = state.height - (state.isMobile ? 18 : 26);
 
   if (state.isMobile) {
-    const usable = bottomRailY - topRailY - 36;
-    state.plateAnchors = OBSERVER_SHELLS.map((_, i) => topRailY + 18 + (usable * i) / (OBSERVER_SHELLS.length - 1));
+    const startY = topRailY + 24;
+    const endY = bottomRailY - 10;
+    const usable = Math.max(80, endY - startY);
+    state.plateAnchors = OBSERVER_SHELLS.map((_, i) => startY + (usable * i) / (OBSERVER_SHELLS.length - 1));
     return;
   }
 
   const canvasRect = dom.canvasFrame.getBoundingClientRect();
   const plateEls = dom.quotePlates.querySelectorAll(".quote-plate");
   if (!plateEls.length || canvasRect.height < 40) {
-    const usable = bottomRailY - topRailY - 40;
-    state.plateAnchors = OBSERVER_SHELLS.map((_, i) => topRailY + 20 + (usable * i) / (OBSERVER_SHELLS.length - 1));
+    const usable = bottomRailY - topRailY - 36;
+    state.plateAnchors = OBSERVER_SHELLS.map((_, i) => topRailY + 18 + (usable * i) / (OBSERVER_SHELLS.length - 1));
     return;
   }
 
@@ -273,21 +342,21 @@ function computeOpticalSystem() {
   const W = state.width;
   const H = state.height;
   const isMobile = state.isMobile;
-  const topRailY = isMobile ? 22 : 30;
-  const bottomRailY = H - (isMobile ? 22 : 30);
+  const topRailY = isMobile ? 18 : 26;
+  const bottomRailY = H - (isMobile ? 18 : 26);
   const midY = H * 0.5;
-  const entryX = isMobile ? 12 : 22;
-  const receptorX = isMobile ? W - 54 : W - 50;
+  const entryX = isMobile ? 10 : 22;
+  const receptorX = isMobile ? W - 12 : W - 50;
 
-  const minPrismX = entryX + (isMobile ? 54 : 185);
-  const maxPrismX = receptorX - (isMobile ? 115 : 210);
+  const minPrismX = entryX + (isMobile ? 48 : 185);
+  const maxPrismX = receptorX - (isMobile ? 132 : 210);
   const prismCenterX = clamp(state.prismX * W, minPrismX, Math.max(minPrismX + 20, maxPrismX));
   const prismCenterY = clamp(
     midY + state.prismYOffset * (H * 0.42),
-    topRailY + (isMobile ? 48 : 74),
-    bottomRailY - (isMobile ? 48 : 74)
+    topRailY + (isMobile ? 44 : 70),
+    bottomRailY - (isMobile ? 44 : 70)
   );
-  const prismR = isMobile ? 38 : 64;
+  const prismR = isMobile ? 35 : 62;
   const phi = degToRad(state.prismAngleDeg);
 
   const baseVerts = [
@@ -349,7 +418,7 @@ function computeOpticalSystem() {
       -44,
       44
     );
-    const rad = degToRad(refractedAngleDeg);
+    let rad = degToRad(refractedAngleDeg);
 
     // Internal exit point along right prism face (vApex -> vRight)
     const exitT = clamp(0.18 + idx * 0.165, 0.14, 0.88);
@@ -364,18 +433,16 @@ function computeOpticalSystem() {
     const dxWall = Math.max(10, receptorX - exitPt.x);
     let wallX = receptorX;
     let wallY = exitPt.y + dxWall * Math.tan(rad);
-    let clippedRail = false;
+    const clippedRail = false;
 
-    if (wallY < topRailY + 12) {
-      clippedRail = true;
-      wallY = topRailY + 12;
-      const tanA = Math.tan(rad);
-      wallX = Math.abs(tanA) > 1e-4 ? clamp(exitPt.x + (wallY - exitPt.y) / tanA, exitPt.x + 20, receptorX) : receptorX;
-    } else if (wallY > bottomRailY - 12) {
-      clippedRail = true;
-      wallY = bottomRailY - 12;
-      const tanA = Math.tan(rad);
-      wallX = Math.abs(tanA) > 1e-4 ? clamp(exitPt.x + (wallY - exitPt.y) / tanA, exitPt.x + 20, receptorX) : receptorX;
+    // Honest routing: rays never bounce off a rail. Clamp the landing point on the wall and
+    // re-derive the ray angle so every ray is a straight segment ending at x = receptorX.
+    const topWallMargin = isMobile ? 24 : 14;
+    const botWallMargin = isMobile ? 10 : 14;
+    const clampedWallY = clamp(wallY, topRailY + topWallMargin, bottomRailY - botWallMargin);
+    if (clampedWallY !== wallY) {
+      wallY = clampedWallY;
+      rad = Math.atan2(wallY - exitPt.y, dxWall);
     }
 
     const slabY = exitPt.y + Math.max(0, slabX - exitPt.x) * Math.tan(rad);
@@ -403,8 +470,8 @@ function computeOpticalSystem() {
   });
 
   // Converging Lens geometry (positioned over the corroborated lower ray band)
-  const minLensX = Math.min(receptorX - (isMobile ? 64 : 138), Math.max(slabX + (isMobile ? 28 : 54), prismRightX + (isMobile ? 48 : 96)));
-  const maxLensX = receptorX - (isMobile ? 44 : 112);
+  const minLensX = Math.min(receptorX - (isMobile ? 96 : 142), Math.max(slabX + (isMobile ? 22 : 52), prismRightX + (isMobile ? 40 : 94)));
+  const maxLensX = receptorX - (isMobile ? 84 : 118);
   const lensX = clamp(state.lensX * W, minLensX, Math.max(minLensX + 8, maxLensX));
 
   // Evaluate corroborated rays at lensX to seat the biconvex glass cleanly over them
@@ -419,24 +486,27 @@ function computeOpticalSystem() {
 
   const minCorrobY = Math.min(...corrobAtLens);
   const maxCorrobY = Math.max(...corrobAtLens);
-  const lensTopLimit = Math.max(nonCorrobLowestAtLens + (isMobile ? 12 : 20), topRailY + (isMobile ? 42 : 70));
-  const lensTopY = clamp(minCorrobY - (isMobile ? 14 : 24), lensTopLimit, bottomRailY - (isMobile ? 74 : 136));
-  const lensBottomY = clamp(maxCorrobY + (isMobile ? 14 : 24), lensTopY + (isMobile ? 68 : 130), bottomRailY - (isMobile ? 12 : 18));
+  // Aperture top sits midway between the lowest non-corroborating ray and the highest corroborating ray,
+  // so Viral Feed and Synthetic AI physically miss the glass while the other three pass through it.
+  const gapMid = (nonCorrobLowestAtLens + minCorrobY) / 2;
+  const lensTopLimit = Math.max(Math.min(gapMid, minCorrobY - 6), topRailY + (isMobile ? 38 : 66));
+  const lensTopY = clamp(Math.max(gapMid, minCorrobY - (isMobile ? 12 : 20)), lensTopLimit, bottomRailY - (isMobile ? 70 : 126));
+  const lensBottomY = clamp(maxCorrobY + (isMobile ? 10 : 18), lensTopY + (isMobile ? 62 : 118), bottomRailY - (isMobile ? 10 : 16));
   const lensCenterY = (lensTopY + lensBottomY) / 2;
   const lensHalfH = (lensBottomY - lensTopY) / 2;
-  const lensThickness = isMobile ? 15 : 22;
+  const lensThickness = isMobile ? 13 : 20;
 
   // Optimal lens position gives sharpest caustic focus (thin-lens focusing feel)
   const optimalLensNorm = 0.67;
   const lensNormDist = Math.abs(state.lensX - optimalLensNorm);
   const focusSharpness = clamp(1 - lensNormDist * 2.2, 0.72, 0.99);
 
-  const focalLength = clamp((receptorX - lensX) * 0.64, isMobile ? 36 : 74, isMobile ? 66 : 124);
-  const focalX = clamp(lensX + focalLength, lensX + 30, receptorX - (isMobile ? 14 : 26));
+  const focalLength = clamp((receptorX - lensX) * (isMobile ? 0.42 : 0.48), isMobile ? 32 : 68, isMobile ? 50 : 106);
+  const focalX = clamp(lensX + focalLength, lensX + (isMobile ? 28 : 54), receptorX - (isMobile ? 48 : 88));
   const focalY = clamp(
-    lensCenterY + (isMobile ? 2 : 6) + state.prismAngleDeg * 0.9,
-    topRailY + (isMobile ? 42 : 76),
-    bottomRailY - (isMobile ? 30 : 48)
+    lensCenterY + (isMobile ? -2 : 2) + state.prismAngleDeg * 0.9,
+    topRailY + (isMobile ? 38 : 70),
+    bottomRailY - (isMobile ? 54 : 58)
   );
 
   const lensOpticalActive = state.lensLift > 0.65 && prismInBeam && !slabEffective;
@@ -455,7 +525,7 @@ function computeOpticalSystem() {
       }
       ray.converges = false;
     } else if (lensOpticalActive) {
-      const hitsAperture = yAtLens >= lensTopY - 4 && yAtLens <= lensBottomY + 4;
+      const hitsAperture = yAtLens >= lensTopY && yAtLens <= lensBottomY;
       ray.converges = ray.corroborates && hitsAperture;
     }
   }
@@ -642,10 +712,7 @@ function drawVernierProtractor(o) {
   ctx.stroke();
   ctx.setLineDash([]);
 
-  // Degree ticks −40° ... 0° ... +40°
-  ctx.font = `${isMobile ? "500 8px" : "500 9px"} "DM Mono", monospace`;
-  ctx.textBaseline = "middle";
-
+  // Degree ticks −40° ... 0° ... +40° (numerals drawn in post-ray pass with #f3efe4 pill knockouts)
   for (let deg = -40; deg <= 40; deg += 2) {
     const rad = degToRad(deg);
     const cos = Math.cos(rad);
@@ -661,17 +728,6 @@ function drawVernierProtractor(o) {
     ctx.moveTo(prismCenterX + inner * cos, prismCenterY + inner * sin);
     ctx.lineTo(prismCenterX + outer * cos, prismCenterY + outer * sin);
     ctx.stroke();
-
-    if (isMajor && (!isMobile || deg % 20 === 0)) {
-      const labelR = vernierR + (isMobile ? 12 : 16);
-      const lx = prismCenterX + labelR * cos;
-      const ly = prismCenterY + labelR * sin;
-      const label = deg === 0 ? "0°" : deg > 0 ? `+${deg}°` : `−${Math.abs(deg)}°`;
-
-      ctx.fillStyle = deg === 0 ? INK : INK_SOFT;
-      ctx.textAlign = "left";
-      ctx.fillText(label, lx - 4, ly);
-    }
   }
 
   // Ink diamond vernier markers at exact ray refraction angles
@@ -698,6 +754,58 @@ function drawVernierProtractor(o) {
       ctx.fill();
       ctx.restore();
     }
+  }
+
+  ctx.restore();
+}
+
+/**
+ * Post-ray vernier degree numerals with clean #f3efe4 pill knockouts
+ * and automatic ray-clearance offset (e.g. +20° stays completely clear of the green ray).
+ */
+function drawVernierLabels(o) {
+  const { prismCenterX, prismCenterY, vernierR, isMobile, rays, prismInBeam, topRailY, bottomRailY } = o;
+
+  ctx.save();
+  ctx.font = `${isMobile ? "500 7.8px" : "500 9px"} "DM Mono", monospace`;
+  ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
+
+  const stepDeg = isMobile ? 20 : 10;
+  for (let deg = -40; deg <= 40; deg += stepDeg) {
+    const rad = degToRad(deg);
+    const cos = Math.cos(rad);
+    const sin = Math.sin(rad);
+    const labelR = vernierR + (isMobile ? 10 : 15);
+    const lx = prismCenterX + labelR * cos;
+    let ly = prismCenterY + labelR * sin;
+    const label = deg === 0 ? "0°" : deg > 0 ? `+${deg}°` : `−${Math.abs(deg)}°`;
+    const tw = ctx.measureText(label).width;
+
+    // Nudge degree tick cleanly clear of any intersecting spectral ray
+    if (prismInBeam && !isMobile) {
+      const sampleX = lx + tw * 0.45;
+      const rayYs = rays
+        .filter((r) => sampleX >= r.exitPt.x)
+        .map((r) => r.exitPt.y + (sampleX - r.exitPt.x) * Math.tan(r.rad));
+      const minClearance = (yVal) =>
+        rayYs.reduce((best, ry) => Math.min(best, Math.abs(yVal - ry)), Infinity);
+
+      if (minClearance(ly) < 11) {
+        const upY = clamp(ly - 11, topRailY + 12, bottomRailY - 12);
+        const downY = clamp(ly + 11, topRailY + 12, bottomRailY - 12);
+        ly = minClearance(upY) >= minClearance(downY) ? upY : downY;
+      }
+    }
+
+    const padX = isMobile ? 2.5 : 3.5;
+    const pillH = isMobile ? 11 : 12.5;
+    drawRoundedRectPath(lx - 4 - padX, ly - pillH / 2, tw + padX * 2, pillH, 2.5);
+    ctx.fillStyle = PAPER;
+    ctx.fill();
+
+    ctx.fillStyle = deg === 0 ? INK : INK_SOFT;
+    ctx.fillText(label, lx - 4, ly + 0.5);
   }
 
   ctx.restore();
@@ -1019,13 +1127,16 @@ function drawCollectorLink(wallPt, W, anchorY, ink, alpha, width, dashed, clippe
   ctx.lineWidth = width;
   if (dashed) ctx.setLineDash([3, 4]);
 
-  // Receptor pin at vertical vernier rule or rail mirror bracket
-  ctx.beginPath();
-  ctx.moveTo(wallPt.x, wallPt.y);
-  const midX = (wallPt.x + W) * 0.5;
-  ctx.bezierCurveTo(midX, wallPt.y, midX, anchorY, W, anchorY);
-  ctx.stroke();
-  ctx.setLineDash([]);
+  // On desktop, connect receptor pin smoothly into the synchronized right-wall quote plate.
+  // On mobile, terminate cleanly at the receptor pin so no stray curves cross endpoint pill badges.
+  if (!state.isMobile) {
+    ctx.beginPath();
+    ctx.moveTo(wallPt.x, wallPt.y);
+    const midX = (wallPt.x + W) * 0.5;
+    ctx.bezierCurveTo(midX, wallPt.y, midX, anchorY, W, anchorY);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
 
   if (clippedRail) {
     // Tiny engraved brass optical guide bracket at rail reflection point
@@ -1048,36 +1159,52 @@ function drawCollectorLink(wallPt, W, anchorY, ink, alpha, width, dashed, clippe
 
 function drawInlineRayLabel(o, ray, missesLens) {
   const { prismCenterX, prismCenterY, vernierR, receptorX, topRailY, bottomRailY } = o;
-  // Anchor label LEFT-aligned strictly outside the vernier tick numerals (vernierR + 46)
-  // so characters always grow outward and can NEVER touch −40°..+40° ticks.
+  // Label ray with clean shell name ONLY (no duplicated −40° angle prefix next to the protractor arc).
+  const text = ray.print.short;
+  ctx.save();
+  ctx.font = '500 9px "DM Mono", monospace';
+  const tw = ctx.measureText(text).width;
+
   const exitOffset = Math.hypot(ray.exitPt.x - prismCenterX, ray.exitPt.y - prismCenterY);
-  const startDist = Math.max(40, vernierR + 46 - exitOffset);
   const segLen = Math.hypot(ray.wallPt.x - ray.exitPt.x, ray.wallPt.y - ray.exitPt.y);
-  if (startDist + 95 > segLen) return;
+  let startDist = Math.max(44, vernierR + 50 - exitOffset);
+  if (startDist + tw + 16 > segLen) {
+    startDist = Math.max(36, segLen - tw - 18);
+  }
+  if (startDist + tw + 10 > segLen) {
+    ctx.restore();
+    return;
+  }
 
   const lx = ray.exitPt.x + Math.cos(ray.rad) * startDist;
   const ly = ray.exitPt.y + Math.sin(ray.rad) * startDist;
-  if (lx > receptorX - 105 || ly < topRailY + 26 || ly > bottomRailY - 26) return;
+  if (lx + Math.cos(ray.rad) * tw > receptorX - 8 || ly < topRailY + 20 || ly > bottomRailY - 20) {
+    ctx.restore();
+    return;
+  }
 
-  const text = `${formatSignedDeg(ray.refractedAngleDeg)} ${ray.print.short}`;
-  ctx.save();
   ctx.translate(lx, ly);
   ctx.rotate(ray.rad);
-  ctx.font = '500 9px "DM Mono", monospace';
   ctx.textAlign = "left";
   ctx.textBaseline = "bottom";
-  // Paper halo behind label so ink stays razor-sharp
-  ctx.lineWidth = 4.5;
-  ctx.strokeStyle = "rgba(243, 239, 228, 0.96)";
-  ctx.strokeText(text, 0, -6);
+
+  // Crisp #f3efe4 knockout pill behind ray label
+  drawRoundedRectPath(-3, -17, tw + 6, 13, 2.5);
+  ctx.fillStyle = "rgba(243, 239, 228, 0.96)";
+  ctx.fill();
+
   ctx.fillStyle = ray.print.textInk;
   ctx.fillText(text, 0, -6);
 
   if (missesLens && ray.id === "ai") {
-    ctx.font = '600 8.5px "DM Mono", monospace';
-    ctx.strokeText("× MISSES FOCUS · HIGH DISTORTION", 0, 13);
+    const missText = "× MISSES FOCUS · L4 ECHO";
+    ctx.font = '600 8.4px "DM Mono", monospace';
+    const mw = ctx.measureText(missText).width;
+    drawRoundedRectPath(-3, 4, mw + 6, 12.5, 2.5);
+    ctx.fillStyle = "rgba(243, 239, 228, 0.96)";
+    ctx.fill();
     ctx.fillStyle = "#b83315";
-    ctx.fillText("× MISSES FOCUS · HIGH DISTORTION", 0, 13);
+    ctx.fillText(missText, 0, 14.5);
   }
   ctx.restore();
 }
@@ -1368,10 +1495,14 @@ function drawConvergingLensAndFocus(o) {
     caustic.addColorStop(0.55, "rgba(34, 122, 84, 0.28)");
     caustic.addColorStop(1, "rgba(34, 122, 84, 0)");
 
-    ctx.fillStyle = caustic;
-    ctx.beginPath();
-    ctx.arc(fx, fy, outerR, 0, Math.PI * 2);
-    ctx.fill();
+    // Crisp concentric engraved rings (no soft blur)
+    ctx.strokeStyle = "rgba(16, 37, 65, 0.62)";
+    ctx.lineWidth = 0.7;
+    for (const rr of isMobile ? [16, 20] : [24, 29]) {
+      ctx.beginPath();
+      ctx.arc(fx, fy, rr, 0, Math.PI * 2);
+      ctx.stroke();
+    }
 
     // Engraved caustic interference rings
     ctx.strokeStyle = "rgba(34, 122, 84, 0.78)";
@@ -1412,27 +1543,81 @@ function drawConvergingLensAndFocus(o) {
     ctx.lineTo(fx, fy + ch);
     ctx.stroke();
 
-    // Focal label on canvas
-    ctx.font = `${isMobile ? "600 8px" : "600 9.5px"} "DM Mono", monospace`;
-    const fLabel = isMobile ? "F · WHAT HOLDS" : `F · WHAT HOLDS (${Math.round(focusSharpness * 100)}%)`;
+    // Focal label on canvas — cleanly BELOW/RIGHT of F on an opaque #f3efe4 knockout pill,
+    // strictly clear of the vertical green converging lens and blue ray.
+    ctx.font = `${isMobile ? "600 8px" : "600 9px"} "DM Mono", monospace`;
+    const nConverge = o.rays.filter((r) => r.converges).length;
+    const fLabel = isMobile
+      ? `F · ${nConverge} CONVERGE`
+      : `F · ${nConverge} INDEPENDENT SHELLS CONVERGE`;
     const fm = ctx.measureText(fLabel);
+    const padX = isMobile ? 5 : 6;
+    const pillW = Math.ceil(fm.width) + padX * 2;
+    const pillH = isMobile ? 15 : 17;
+
     if (isMobile) {
-      const labelX = clamp(fx, lensX + 46, o.receptorX - fm.width / 2 - 4);
-      const labelY = fy - 18;
-      ctx.fillStyle = "rgba(250, 247, 239, 0.95)";
-      ctx.fillRect(labelX - fm.width / 2 - 3, labelY - 11, fm.width + 6, 13);
+      const minLeft = lensX + halfW + 7;
+      const maxLeft = Math.max(minLeft, o.receptorX - pillW - 10);
+      const pillLeft = clamp(fx - pillW * 0.68, minLeft, maxLeft);
+      const pillTop = clamp(fy + 22, o.topRailY + 24, bottomRailY - pillH - 16);
+
+      // Hairline leader tick from F down to pill
+      const anchorX = clamp(fx, pillLeft + 8, pillLeft + pillW - 8);
+      ctx.strokeStyle = "rgba(34, 122, 84, 0.65)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(fx, fy + 11);
+      ctx.lineTo(anchorX, pillTop);
+      ctx.stroke();
+
+      drawRoundedRectPath(pillLeft, pillTop, pillW, pillH, 3);
+      ctx.fillStyle = PAPER;
+      ctx.fill();
+      ctx.strokeStyle = "rgba(34, 122, 84, 0.65)";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
       ctx.fillStyle = "#1b6545";
       ctx.textAlign = "center";
-      ctx.textBaseline = "bottom";
-      ctx.fillText(fLabel, labelX, labelY);
+      ctx.textBaseline = "middle";
+      ctx.fillText(fLabel, pillLeft + pillW / 2, pillTop + pillH / 2 + 0.5);
     } else {
-      ctx.textAlign = "center";
-      ctx.textBaseline = "bottom";
-      const labelY = fy - 22;
-      ctx.fillStyle = "rgba(250, 247, 239, 0.94)";
-      ctx.fillRect(fx - fm.width / 2 - 4, labelY - 12, fm.width + 8, 14);
+      const minLeft = lensX + halfW + 14;
+      const maxLeft = Math.max(minLeft, o.receptorX - pillW - 6);
+      const pillLeft = clamp(fx - pillW * 0.16, minLeft, maxLeft);
+
+      // Compute exact clearance below the lowest solid converging ray so the pill sits cleanly in the open V-tent
+      const convergingRays = o.rays.filter((r) => r.converges && r.lensPt);
+      let lowestSolidY = fy;
+      if (pillLeft < fx && convergingRays.length) {
+        const t = clamp((pillLeft - lensX) / Math.max(1, fx - lensX), 0, 1);
+        for (const cr of convergingRays) {
+          const ry = cr.lensPt.y + t * (fy - cr.lensPt.y);
+          if (ry > lowestSolidY) lowestSolidY = ry;
+        }
+      }
+      const pillTop = clamp(Math.max(fy + 28, lowestSolidY + 8), fy + 24, bottomRailY - pillH - 8);
+
+      // Subtle engraved sage hairline connecting focal reticle down to the pill
+      const anchorX = clamp(fx, pillLeft + 10, pillLeft + pillW - 10);
+      ctx.strokeStyle = "rgba(34, 122, 84, 0.6)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(fx, fy + 17);
+      ctx.lineTo(anchorX, pillTop);
+      ctx.stroke();
+
+      drawRoundedRectPath(pillLeft, pillTop, pillW, pillH, 3);
+      ctx.fillStyle = PAPER;
+      ctx.fill();
+      ctx.strokeStyle = "rgba(34, 122, 84, 0.62)";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
       ctx.fillStyle = "#1b6545";
-      ctx.fillText(fLabel, fx, labelY);
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(fLabel, pillLeft + pillW / 2, pillTop + pillH / 2 + 0.5);
     }
 
     // Subtle engraved callout leader from Focus F to the bottom-left Focal Crystallization Plate (desktop)
@@ -1561,19 +1746,81 @@ function drawAlgorithmicFeedSlab(o) {
 }
 
 function drawMobilePortLabels(o) {
-  if (!o.isMobile) return;
+  if (!o.isMobile || !o.prismInBeam) return;
   ctx.save();
-  ctx.font = '500 8px "DM Mono", monospace';
-  ctx.textAlign = "left";
+  ctx.font = '600 8px "DM Mono", monospace';
+  ctx.textAlign = "center";
   ctx.textBaseline = "middle";
 
   const activeIso = getActiveIsolatedShell();
-  for (const ray of o.rays) {
-    const dimmed = activeIso && activeIso !== ray.id;
-    ctx.globalAlpha = ray.attenuated ? 0.34 : dimmed ? 0.28 : 0.95;
-    ctx.fillStyle = ray.print.textInk;
-    ctx.fillText(`${ray.index + 1} ${ray.print.mobileShort}`, o.receptorX + 6, ray.anchorY);
+  const pillH = 14;
+  const padX = 4.5;
+  const pillRight = o.receptorX - 5;
+
+  // Build badge specs offset cleanly ABOVE each ray's actual endpoint segment
+  const specs = o.rays.map((ray) => {
+    const text = `${ray.index + 1} ${ray.print.mobileShort}`;
+    const pillW = Math.ceil(ctx.measureText(text).width) + padX * 2;
+    const pillLeft = pillRight - pillW;
+
+    let startPt = ray.exitPt;
+    let endPt = ray.wallPt;
+    if (o.slabEffective) {
+      startPt = ray.slabPt;
+      endPt = ray.amplified
+        ? { x: o.receptorX, y: ray.anchorY }
+        : ray.id === "ai"
+          ? { x: o.receptorX, y: ray.wallPt.y * 0.72 + ray.anchorY * 0.28 }
+          : ray.wallPt;
+    } else if (o.lensOpticalActive && ray.converges) {
+      startPt = o.focalPoint;
+      endPt = { x: o.receptorX, y: ray.anchorY };
+    }
+
+    // Evaluate ray Y across the horizontal span of the pill so the pill clears ABOVE the ray
+    const segDx = Math.max(1, endPt.x - startPt.x);
+    const tLeft = clamp((pillLeft - startPt.x) / segDx, 0, 1);
+    const yAtLeft = startPt.y + tLeft * (endPt.y - startPt.y);
+    const highestRayY = Math.min(endPt.y, yAtLeft);
+    // Offset pill bottom 4px above the ray; clamp cleanly inside top/bottom rails
+    const idealTop = clamp(highestRayY - pillH - 4, o.topRailY + 2, o.bottomRailY - pillH - 2);
+
+    return { ray, text, pillW, pillLeft, top: idealTop };
+  });
+
+  // Forward & backward de-overlap pass so no two mobile endpoint pills ever touch
+  const minStep = pillH + 3;
+  for (let i = 1; i < specs.length; i++) {
+    if (specs[i].top < specs[i - 1].top + minStep) {
+      specs[i].top = specs[i - 1].top + minStep;
+    }
   }
+  const maxAllowedTop = o.bottomRailY - pillH - 2;
+  if (specs[specs.length - 1].top > maxAllowedTop) {
+    specs[specs.length - 1].top = maxAllowedTop;
+    for (let i = specs.length - 2; i >= 0; i--) {
+      if (specs[i].top > specs[i + 1].top - minStep) {
+        specs[i].top = Math.max(o.topRailY + 2, specs[i + 1].top - minStep);
+      }
+    }
+  }
+
+  for (const s of specs) {
+    const dimmed = activeIso && activeIso !== s.ray.id;
+    const isSelected = state.mobileSelectedShell === s.ray.id;
+    ctx.globalAlpha = s.ray.attenuated ? 0.55 : dimmed ? 0.35 : 1;
+
+    drawRoundedRectPath(s.pillLeft, s.top, s.pillW, pillH, 3);
+    ctx.fillStyle = PAPER;
+    ctx.fill();
+    ctx.strokeStyle = s.ray.print.ink;
+    ctx.lineWidth = isSelected ? 1.45 : 0.85;
+    ctx.stroke();
+
+    ctx.fillStyle = s.ray.print.textInk;
+    ctx.fillText(s.text, s.pillLeft + s.pillW / 2, s.top + pillH / 2 + 0.5);
+  }
+
   ctx.restore();
 }
 
@@ -1604,6 +1851,9 @@ function drawCanvas() {
       drawSpectralRay(o, ray);
     }
   }
+
+  // Layer 3.5: Vernier degree numerals on #f3efe4 knockout pills (always clear of rays)
+  drawVernierLabels(o);
 
   // Layer 4: Draggable Crystalline Glass Prism (with internal chromatic fan)
   drawGlassPrism(o);
@@ -1639,8 +1889,10 @@ function updateLiveReadouts(o) {
     dom.readoutStatus.classList.add("is-collapsed");
     dom.readoutMode.textContent = "Collapsed · L4 Outrage Strobe";
   } else if (state.lensActive) {
+    const nConverge = o.rays.filter((r) => r.converges).length;
+    const nMiss = o.rays.filter((r) => !r.corroborates).length;
     dom.readoutStatus.classList.add("is-converged");
-    dom.readoutMode.textContent = `3 Rays Converged at F (${Math.round(o.focusSharpness * 100)}%)`;
+    dom.readoutMode.textContent = `${nConverge} Independent Shells Converge at F · ${nMiss} L4 Rays Miss`;
   } else {
     dom.readoutMode.textContent = "1 → 5 Spectral Rays";
   }
@@ -1684,6 +1936,7 @@ function updateLiveReadouts(o) {
     el.classList.toggle("is-ghosted", Boolean(state.slabDown && ray.id !== "feed"));
     el.classList.toggle("is-amplified", Boolean(state.slabDown && ray.id === "feed"));
     el.classList.toggle("is-converged", Boolean(state.lensActive && !state.slabDown && ray.corroborates));
+    el.classList.toggle("is-mobile-active", state.mobileSelectedShell === id);
 
     const statusEl = el.querySelector(".plate-status-tag");
     if (statusEl) {
@@ -1707,11 +1960,20 @@ function updateLiveReadouts(o) {
           statusEl.textContent = "● Converges at caustic focus F";
         } else {
           statusEl.classList.add("tag-miss");
-          statusEl.textContent = "× Misses focus · high distortion";
+          statusEl.textContent = "× Misses focus · L4 echo";
         }
       } else {
         statusEl.textContent = `${ray.shell.bandwidth}`;
       }
+    }
+  }
+
+  // Sync mobile 5-ray tab selector active state
+  if (dom.mobileRayTabs) {
+    for (const tab of dom.mobileRayTabs.querySelectorAll(".mobile-ray-tab")) {
+      const isSelected = tab.dataset.shellId === state.mobileSelectedShell;
+      tab.classList.toggle("is-active", isSelected);
+      tab.setAttribute("aria-selected", String(isSelected));
     }
   }
 
@@ -1733,7 +1995,7 @@ function updateStageCallout(refCase, o, activeIso) {
     dom.stageCallout.style.borderTopColor = print.ink;
     dom.calloutKicker.textContent = `${shell.name} · ${shell.layer} Ray Isolated`;
     dom.calloutKicker.style.color = print.textInk;
-    dom.calloutMetric.textContent = `${formatSignedDeg(ray ? ray.refractedAngleDeg : shellData.angleDeg)} · ${Math.round(shellData.distortion * 100)}% DIST.`;
+    dom.calloutMetric.textContent = `${formatSignedDeg(ray ? ray.refractedAngleDeg : shellData.angleDeg)} · ${print.layerRole}`;
     dom.calloutBody.textContent = shell.blindSpot;
 
     const vis = document.createElement("div");
@@ -1793,9 +2055,8 @@ function renderCaseDOM() {
 
   // Masthead telemetry grounded in real Synergy content.js + perspectives.js
   if (stats && primary) {
-    const lensWord = stats.lenses === 1 ? "LENS" : "LENSES";
-    const quotedPart = stats.quoted ? ` · ${stats.quoted} QUOTED` : "";
-    dom.mastheadStats.textContent = `BRIEF: ${stats.sources} SOURCES · ${stats.orgs} ORGS · ${stats.lenses} ${lensWord}${quotedPart}`;
+    const nIndep = OBSERVER_SHELLS.filter((s) => SHELL_PRINT[s.id].corroborates).length;
+    dom.mastheadStats.textContent = `BRIEF: ${stats.sources} SOURCES · ${stats.orgs} ORGS · ${OBSERVER_SHELLS.length} SHELLS · ${nIndep} INDEPENDENT`;
   } else {
     dom.mastheadStats.textContent = "SYNERGY EPISTEMIC BENCH · 5 SHELLS";
   }
@@ -1805,16 +2066,51 @@ function renderCaseDOM() {
   dom.caseTitle.textContent = refCase.title;
   dom.caseGap.textContent = refCase.attentionGap;
 
-  // Left entry slit compressed headline
-  const quotedCompressed = `“${refCase.headlineCompressed}”`;
-  dom.slitHeadline.textContent = quotedCompressed;
-  dom.mobileSlitHeadline.textContent = quotedCompressed;
+  // Left entry slit compressed headline (archetypal summary — no verbatim quotation marks)
+  const compressedHeadline = refCase.headlineCompressed;
+  dom.slitHeadline.textContent = compressedHeadline;
+  dom.mobileSlitHeadline.textContent = compressedHeadline;
 
-  // Build 5 right-wall broadsheet quote plates (clean vertical slot alignment, zero overlap)
+  // Build crisp 5-ray mobile tabbed quote selector
+  if (dom.mobileRayTabs) {
+    dom.mobileRayTabs.innerHTML = "";
+    OBSERVER_SHELLS.forEach((shell, idx) => {
+      const print = SHELL_PRINT[shell.id];
+      const tab = document.createElement("button");
+      tab.type = "button";
+      tab.role = "tab";
+      tab.className = "mobile-ray-tab";
+      tab.dataset.shellId = shell.id;
+      tab.style.setProperty("--tab-ink", print.ink);
+      tab.style.setProperty("--tab-text", print.textInk);
+      const isSelected = state.mobileSelectedShell === shell.id;
+      tab.classList.toggle("is-active", isSelected);
+      tab.setAttribute("aria-selected", String(isSelected));
+      tab.innerHTML = `
+        <span class="mobile-ray-tab-num">${idx + 1}</span>
+        <span class="mobile-ray-tab-label">${escapeHtml(print.mobileShort)}</span>
+      `;
+      tab.addEventListener("click", () => {
+        state.hasInteracted = true;
+        state.mobileSelectedShell = shell.id;
+        drawCanvas();
+      });
+      dom.mobileRayTabs.appendChild(tab);
+    });
+  }
+
+  // Build 5 right-wall broadsheet perspective plates (clean vertical slot alignment, zero overlap)
   dom.quotePlates.innerHTML = "";
   for (const shell of OBSERVER_SHELLS) {
     const shellData = refCase.shells[shell.id];
     const print = SHELL_PRINT[shell.id];
+    const cleanExcerpt = formatShellExcerpt(shell.id, shellData.excerpt);
+    const blindSpotSummary = (shellData.hiddenFacts && shellData.hiddenFacts.length)
+      ? shellData.hiddenFacts.slice(0, 2).join(" · ")
+      : shell.blindSpot;
+    const blindSpotTitle = (shellData.hiddenFacts && shellData.hiddenFacts.length)
+      ? shellData.hiddenFacts.join(" · ")
+      : shell.blindSpot;
 
     const btn = document.createElement("button");
     btn.type = "button";
@@ -1823,31 +2119,37 @@ function renderCaseDOM() {
     btn.style.setProperty("--plate-ink", print.ink);
     btn.style.setProperty("--plate-text", print.textInk);
     btn.setAttribute("aria-pressed", String(state.isolatedShell === shell.id));
+    if (state.mobileSelectedShell === shell.id) {
+      btn.classList.add("is-mobile-active");
+    }
 
     btn.innerHTML = `
       <span class="plate-meta">
         <span class="plate-identity">
           <span class="plate-shell-name">${escapeHtml(shell.name)}</span>
-          <span class="plate-layer">· ${escapeHtml(shell.layer)}</span>
         </span>
         <span class="plate-optics">
           <span class="plate-angle">${escapeHtml(formatSignedDeg(shellData.angleDeg))}</span>
-          <span>${Math.round(shellData.distortion * 100)}% dist.</span>
+          <span class="plate-role">· ${escapeHtml(print.layerRole)}</span>
         </span>
       </span>
       <span class="plate-headline">${escapeHtml(shellData.headline)}</span>
-      <span class="plate-excerpt">${escapeHtml(shellData.excerpt)}</span>
+      <span class="plate-excerpt">${escapeHtml(cleanExcerpt)}</span>
+      <span class="plate-blindspot" title="Blind spot: ${escapeHtml(blindSpotTitle)}"><strong>Blind spot:</strong> ${escapeHtml(blindSpotSummary)}</span>
       <span class="plate-status-row">
         <span class="plate-status-tag">${escapeHtml(shell.bandwidth)}</span>
+        <span class="plate-provenance${shell.id === "agency" ? " is-attributed" : ""}">${escapeHtml(print.provenance)}</span>
       </span>
     `;
 
     btn.addEventListener("mouseenter", () => {
+      if (state.isMobile) return;
       state.hoveredShell = shell.id;
       drawCanvas();
     });
 
     btn.addEventListener("mouseleave", () => {
+      if (state.isMobile) return;
       if (state.hoveredShell === shell.id) {
         state.hoveredShell = null;
         drawCanvas();
@@ -1855,11 +2157,13 @@ function renderCaseDOM() {
     });
 
     btn.addEventListener("focus", () => {
+      if (state.isMobile) return;
       state.hoveredShell = shell.id;
       drawCanvas();
     });
 
     btn.addEventListener("blur", () => {
+      if (state.isMobile) return;
       if (state.hoveredShell === shell.id) {
         state.hoveredShell = null;
         drawCanvas();
@@ -1868,6 +2172,7 @@ function renderCaseDOM() {
 
     btn.addEventListener("click", () => {
       state.hasInteracted = true;
+      state.mobileSelectedShell = shell.id;
       state.isolatedShell = state.isolatedShell === shell.id ? null : shell.id;
       for (const p of dom.quotePlates.querySelectorAll(".quote-plate")) {
         p.setAttribute("aria-pressed", String(p.dataset.shellId === state.isolatedShell));
@@ -1884,6 +2189,15 @@ function renderCaseDOM() {
   dom.ledgerOpen.textContent = refCase.stillOpen;
   dom.ledgerLever.textContent = refCase.lever;
 
+  // Clickable primary source receipts directly inside the summary strip
+  if (dom.ledgerReceipts) {
+    const receipts = CASE_RECEIPTS[refCase.id] || [];
+    dom.ledgerReceipts.innerHTML = `
+      <span class="ledger-receipts-label">Primary Receipts</span>
+      ${receipts.map((r) => `<a href="${escapeHtml(r.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(r.label)}</a>`).join("")}
+    `;
+  }
+
   // Physical Ground + linked Synergy brief metadata
   dom.groundCopy.textContent = refCase.physicalGround;
   if (primary && stats) {
@@ -1891,7 +2205,7 @@ function renderCaseDOM() {
     const thinWarning = stats.thinSlides > 0 ? `<span>· ${stats.thinSlides} thin slide${stats.thinSlides === 1 ? "" : "s"} labeled</span>` : "";
     dom.synergyBriefLine.innerHTML = `
       <span>Primary Synergy brief: <strong>${escapeHtml(primary.title)}</strong></span>
-      <span>${stats.sources} sources · ${stats.orgs} orgs · ${stats.lenses} ${stats.lenses === 1 ? "lens" : "lenses"} · reviewed ${escapeHtml(primary.reviewed)}</span>
+      <span>${stats.sources} sources · ${stats.orgs} orgs · ${OBSERVER_SHELLS.length} shells · reviewed ${escapeHtml(primary.reviewed)}</span>
       ${thinWarning}
       ${secText}
     `;
@@ -2013,6 +2327,7 @@ function setupCanvasInteractions() {
     }
 
     if (hit.kind === "ray") {
+      state.mobileSelectedShell = hit.shellId;
       state.isolatedShell = state.isolatedShell === hit.shellId ? null : hit.shellId;
       for (const p of dom.quotePlates.querySelectorAll(".quote-plate")) {
         p.setAttribute("aria-pressed", String(p.dataset.shellId === state.isolatedShell));
@@ -2172,6 +2487,7 @@ function setInteractiveDemoState() {
   state.lensX = 0.67;
   state.isolatedShell = null;
   state.hoveredShell = null;
+  state.mobileSelectedShell = "agency";
   state.hasInteracted = true;
   resizeCanvas();
   drawCanvas();

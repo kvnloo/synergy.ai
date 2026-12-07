@@ -14,46 +14,48 @@
     <script type="module" src="./v5-stratigraphic-excavation.js"></script>
     <style>
       :root {
-        --paper: #f0ece3;
-        --paper-bright: #f8f5ee;
+        --paper: #f3efe4;
+        --paper-bright: #f8f5ec;
         --paper-rule: rgba(22, 20, 18, 0.16);
         --paper-rule-strong: rgba(22, 20, 18, 0.34);
-        --ink: #151412;
-        --ink-muted: #524d46;
-        --ink-faint: #787268;
+        --ink: #102541;
+        --ink-muted: #424852;
+        --ink-faint: #4b525c;
 
         /* Stratum materials (0m -> -120m) */
         --l4-bg: #fcfbf8;
         --l4-ink: #161311;
-        --l4-accent: #dc3518;
-        --l4-soft: rgba(220, 53, 24, 0.11);
+        --l4-accent: #e5522d;
+        --l4-accent-ink: #a82c10;
+        --l4-soft: rgba(229, 82, 45, 0.11);
 
         --l3-bg: #e3ddd1;
         --l3-ink: #1a1713;
-        --l3-accent: #9b5c0c;
+        --l3-accent: #102541;
         --l3-soft: rgba(155, 92, 12, 0.12);
 
-        --l2-bg: #c7a568;
-        --l2-bg-deep: #b89352;
+        --l2-bg: #ebdfc0;
+        --l2-bg-deep: #e0d1a6;
         --l2-ink: #1c1408;
-        --l2-accent: #4d2f07;
+        --l2-accent: #5c3b07;
 
-        --l1-bg: #263340;
-        --l1-bg-deep: #1e2a35;
-        --l1-ink: #eef4fa;
-        --l1-muted: #b6c8db;
-        --l1-accent: #82b8ff;
+        --l1-bg: #dce8df;
+        --l1-bg-deep: #cfdfd4;
+        --l1-ink: #102541;
+        --l1-muted: #1f334d;
+        --l1-accent: #145a40;
 
-        --l0-bg: #071b20;
-        --l0-bg-deep: #041115;
-        --l0-ink: #edf8f3;
-        --l0-muted: #9bc4b6;
-        --l0-emerald: #57c492;
-        --l0-lime: #d8ff65;
+        --l0-bg: #e7e5e0;
+        --l0-bg-deep: #d9d7d1;
+        --l0-ink: #1c1c1b;
+        --l0-muted: #383735;
+        --l0-emerald: #1b6f50;
+        --l0-anchor: #155c42;
+        --l0-anchor-bright: #8ee8bd;
 
-        --ruler-bg: #171614;
-        --ruler-ink: #ebe5d8;
-        --ruler-muted: #8c8579;
+        --ruler-bg: #e8e3d4;
+        --ruler-ink: #102541;
+        --ruler-muted: #dfd9ca;
 
         --font-display: "Instrument Serif", Georgia, serif;
         --font-editorial: "Newsreader", Georgia, serif;
@@ -80,7 +82,7 @@
         margin: 0;
         min-height: 100vh;
         background:
-          radial-gradient(circle at 8% 0%, rgba(220, 53, 24, 0.045), transparent 36%),
+          radial-gradient(circle at 8% 0%, rgba(229, 82, 45, 0.045), transparent 36%),
           radial-gradient(circle at 92% 100%, rgba(7, 27, 32, 0.08), transparent 44%),
           var(--paper);
         color: var(--ink);
@@ -159,7 +161,7 @@
       }
 
       .brand-title strong {
-        color: var(--l4-accent);
+        color: var(--l4-accent-ink);
         font-weight: 500;
       }
 
@@ -199,12 +201,13 @@
       }
 
       .folio-tab-num {
-        opacity: 0.58;
+        color: #364354;
+        opacity: 1;
         font-size: 10px;
       }
 
       .folio-tab.is-active .folio-tab-num {
-        color: var(--l0-lime);
+        color: #c8f3dc;
         opacity: 1;
       }
 
@@ -212,7 +215,7 @@
       .excavation-shell {
         max-width: 1440px;
         margin: 0 auto;
-        padding: 14px 20px 28px;
+        padding: 10px 20px 20px;
       }
 
       /* ── Case Heading + Core-Drill Instrument Row ── */
@@ -221,8 +224,8 @@
         grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
         gap: 16px;
         align-items: end;
-        padding-bottom: 12px;
-        margin-bottom: 14px;
+        padding-bottom: 9px;
+        margin-bottom: 10px;
         border-bottom: 1px solid var(--paper-rule-strong);
       }
 
@@ -243,7 +246,7 @@
       }
 
       .case-domain-tag {
-        color: var(--l4-accent);
+        color: var(--l4-accent-ink);
         font-weight: 500;
       }
 
@@ -330,11 +333,12 @@
         font-size: 9.5px;
         letter-spacing: 0.05em;
         text-transform: uppercase;
-        opacity: 0.72;
+        color: #2f4156;
+        opacity: 1;
       }
 
       .drill-btn.is-active .drill-btn-top {
-        color: var(--l0-lime);
+        color: #c8f3dc;
         opacity: 1;
       }
 
@@ -345,7 +349,6 @@
         line-height: 1.15;
         white-space: nowrap;
         overflow: hidden;
-        text-overflow: ellipsis;
       }
 
       .drill-profile-bar {
@@ -396,16 +399,18 @@
       .ruler-datum-top {
         position: absolute;
         top: 4px;
-        left: 6px;
-        right: 6px;
+        left: 0;
+        right: 0;
         font-family: var(--font-mono);
         font-size: 8.5px;
+        font-weight: 500;
         letter-spacing: 0.08em;
         text-transform: uppercase;
-        color: var(--ruler-muted);
+        color: #f3efe4;
         pointer-events: none;
         display: flex;
-        justify-content: space-between;
+        justify-content: center;
+        transition: opacity 120ms ease;
       }
 
       .ruler-ticks-svg {
@@ -430,33 +435,26 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 0 6px 0 7px;
+        padding: 0 6px 0 6px;
         font-family: var(--font-mono);
         font-size: 10px;
         font-weight: 500;
         font-variant-numeric: tabular-nums;
-        color: rgba(235, 229, 216, 0.78);
-        transition: color 120ms ease;
+        color: #ece6d8;
+        transition: color 120ms ease, opacity 120ms ease;
       }
 
       .ruler-marker::after {
         content: "";
-        width: 8px;
+        width: 7px;
         height: 1px;
         background: currentColor;
-        opacity: 0.65;
+        opacity: 0.85;
       }
 
       .ruler-marker.is-active {
-        color: var(--l0-lime);
-      }
-
-      .ruler-marker[data-layer="L4"] {
-        transform: translateY(4px);
-      }
-
-      .ruler-marker[data-layer="L0"] {
-        transform: translateY(-100%);
+        color: var(--l0-anchor-bright);
+        font-weight: 600;
       }
 
       /* Tactile Draggable Depth Cleaver Handle */
@@ -468,19 +466,19 @@
         transform: translateY(-50%);
         z-index: 12;
         height: 26px;
-        background: var(--l0-lime);
-        color: #07191d;
-        border: 1.5px solid #07191d;
+        background: #145a40;
+        color: #f8f5ec;
+        border: 1.5px solid #e7f1ea;
         display: flex;
         align-items: center;
         justify-content: space-between;
         padding: 0 5px;
         font-family: var(--font-mono);
         font-size: 10px;
-        font-weight: 500;
+        font-weight: 600;
         font-variant-numeric: tabular-nums;
         letter-spacing: -0.02em;
-        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(216, 255, 101, 0.4);
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(20, 90, 64, 0.5);
         cursor: grab;
         touch-action: none;
       }
@@ -499,7 +497,7 @@
         display: block;
         width: 7px;
         height: 1px;
-        background: #07191d;
+        background: #f8f5ec;
       }
 
       /* ── Strata Column + Live Canvas Overlay ── */
@@ -529,8 +527,8 @@
         right: 0;
         top: 0;
         height: 2px;
-        background: linear-gradient(90deg, var(--l0-lime) 0%, rgba(216, 255, 101, 0.85) 35%, rgba(216, 255, 101, 0.22) 100%);
-        box-shadow: 0 0 12px rgba(216, 255, 101, 0.65);
+        background: linear-gradient(90deg, var(--l0-anchor) 0%, rgba(27, 111, 80, 0.85) 35%, rgba(27, 111, 80, 0.22) 100%);
+        box-shadow: 0 0 12px rgba(27, 111, 80, 0.65);
         pointer-events: none;
         z-index: 8;
         transform: translateY(-1px);
@@ -566,7 +564,7 @@
 
       .stratum.is-cleaved::before {
         opacity: 1;
-        box-shadow: inset 3px 0 0 var(--l0-lime), inset 0 1px 0 rgba(216, 255, 101, 0.55), inset 0 -1px 0 rgba(216, 255, 101, 0.45);
+        box-shadow: inset 3px 0 0 var(--l0-anchor), inset 0 1px 0 rgba(27, 111, 80, 0.55), inset 0 -1px 0 rgba(27, 111, 80, 0.45);
       }
 
       /* Stratum Header Bar */
@@ -606,7 +604,6 @@
         text-transform: uppercase;
         white-space: nowrap;
         overflow: hidden;
-        text-overflow: ellipsis;
       }
 
       .stratum-stat {
@@ -616,7 +613,7 @@
         letter-spacing: 0.03em;
         white-space: nowrap;
         flex-shrink: 0;
-        opacity: 0.85;
+        opacity: 1;
       }
 
       .stratum-body {
@@ -655,7 +652,6 @@
         letter-spacing: 0.04em;
         white-space: nowrap;
         overflow: hidden;
-        text-overflow: ellipsis;
       }
 
       .stratum.is-hairline .stratum-hairline-note {
@@ -667,25 +663,25 @@
         background:
           repeating-linear-gradient(
             -45deg,
-            rgba(220, 53, 24, 0.032) 0px,
-            rgba(220, 53, 24, 0.032) 6px,
+            rgba(229, 82, 45, 0.032) 0px,
+            rgba(229, 82, 45, 0.032) 6px,
             transparent 6px,
             transparent 16px
           ),
           var(--l4-bg);
         color: var(--l4-ink);
         border-top: 3px solid var(--l4-accent);
-        border-bottom: 2px dashed rgba(220, 53, 24, 0.55);
+        border-bottom: 2px dashed rgba(229, 82, 45, 0.55);
       }
 
       .stratum-l4 .stratum-code {
-        background: var(--l4-accent);
+        background: var(--l4-accent-ink);
         color: #fff;
       }
 
       .stratum-l4 .stratum-stat {
-        color: var(--l4-accent);
-        font-weight: 500;
+        color: var(--l4-accent-ink);
+        font-weight: 600;
       }
 
       .l4-scream-banner {
@@ -706,7 +702,6 @@
         line-height: 1.2;
         color: var(--l4-ink);
         display: -webkit-box;
-        -webkit-line-clamp: 1;
         -webkit-box-orient: vertical;
         overflow: hidden;
       }
@@ -716,7 +711,7 @@
         font-size: 10px;
         font-weight: 500;
         color: #fff;
-        background: var(--l4-accent);
+        background: var(--l4-accent-ink);
         padding: 2px 6px;
         white-space: nowrap;
         flex-shrink: 0;
@@ -756,10 +751,9 @@
         font-family: var(--font-mono);
         font-size: 9px;
         font-weight: 500;
-        color: var(--l4-accent);
+        color: var(--l4-accent-ink);
         white-space: nowrap;
         overflow: hidden;
-        text-overflow: ellipsis;
       }
 
       .repost-text {
@@ -769,7 +763,6 @@
         font-weight: 600;
         color: var(--l4-ink);
         display: -webkit-box;
-        -webkit-line-clamp: 2;
         -webkit-box-orient: vertical;
         overflow: hidden;
       }
@@ -789,7 +782,7 @@
         position: relative;
         z-index: 7;
         background: #1a1110;
-        color: #ffdcd4;
+        color: #fff0ec;
         border: 1.5px solid var(--l4-accent);
         padding: 3px 10px;
         font-family: var(--font-mono);
@@ -800,19 +793,18 @@
         display: inline-flex;
         align-items: center;
         gap: 7px;
-        box-shadow: 0 2px 10px rgba(220, 53, 24, 0.24);
+        box-shadow: 0 2px 10px rgba(229, 82, 45, 0.24);
         max-width: 100%;
       }
 
       .l4-single-root-pill strong {
-        color: #ff7a5c;
-        font-weight: 500;
+        color: #ff9c84;
+        font-weight: 600;
       }
 
       .l4-single-root-label {
         white-space: nowrap;
         overflow: hidden;
-        text-overflow: ellipsis;
       }
 
       /* ── L3: -12m COLLECTIVE STORY / AGENCY SITREP (Warm Ash Newsprint) ── */
@@ -832,7 +824,12 @@
 
       .stratum-l3 .stratum-code {
         background: var(--l3-ink);
-        color: var(--l3-bg);
+        color: #f8f5ec;
+      }
+
+      .stratum-l3 .stratum-stat {
+        color: #2c251d;
+        font-weight: 500;
       }
 
       .l3-broadsheet-headline {
@@ -843,13 +840,11 @@
         line-height: 1.24;
         color: var(--l3-ink);
         display: -webkit-box;
-        -webkit-line-clamp: 2;
         -webkit-box-orient: vertical;
         overflow: hidden;
       }
 
       .stratum-l3.is-compact .l3-broadsheet-headline {
-        -webkit-line-clamp: 1;
         font-size: 14px;
       }
 
@@ -860,7 +855,6 @@
         line-height: 1.38;
         color: #3a342c;
         display: -webkit-box;
-        -webkit-line-clamp: 3;
         -webkit-box-orient: vertical;
         overflow: hidden;
       }
@@ -886,13 +880,14 @@
         margin: 0 0 3px;
         font-family: var(--font-mono);
         font-size: 9.5px;
+        font-weight: 600;
         letter-spacing: 0.06em;
         text-transform: uppercase;
-        color: #5b4932;
+        color: #3d3020;
       }
 
       .l3-compare-col.is-ai h4 {
-        color: var(--l4-accent);
+        color: #851f09;
       }
 
       .l3-compare-col p {
@@ -902,7 +897,6 @@
         line-height: 1.34;
         color: #2c2721;
         display: -webkit-box;
-        -webkit-line-clamp: 2;
         -webkit-box-orient: vertical;
         overflow: hidden;
       }
@@ -940,7 +934,12 @@
 
       .stratum-l2 .stratum-code {
         background: var(--l2-ink);
-        color: #ecd19a;
+        color: #f8ecd0;
+      }
+
+      .stratum-l2 .stratum-stat {
+        color: #2b1d07;
+        font-weight: 500;
       }
 
       .l2-compression-pair {
@@ -960,7 +959,6 @@
         color: var(--l2-ink);
         white-space: nowrap;
         overflow: hidden;
-        text-overflow: ellipsis;
       }
 
       .l2-arrow {
@@ -978,7 +976,6 @@
         line-height: 1.3;
         color: var(--l2-ink);
         display: -webkit-box;
-        -webkit-line-clamp: 2;
         -webkit-box-orient: vertical;
         overflow: hidden;
       }
@@ -999,40 +996,46 @@
       }
 
       .stratum-l1 .stratum-code {
-        background: var(--l1-accent);
-        color: #0d1822;
+        background: #145a40;
+        color: #f8f5ec;
+      }
+
+      .stratum-l1 .stratum-stat {
+        color: #103d2c;
+        font-weight: 600;
       }
 
       .l1-voices-grid {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 10px;
-        padding-right: 78px;
+        padding-right: 0;
       }
 
       .l1-voice-card {
-        background: rgba(8, 16, 24, 0.36);
-        border: 1px solid rgba(130, 184, 255, 0.24);
-        border-left: 2.5px solid var(--l1-accent);
+        background: #f8f5ec;
+        border: 1px solid rgba(16, 37, 65, 0.22);
+        border-left: 3px solid #145a40;
         padding: 7px 9px;
         min-width: 0;
       }
 
       .l1-voice-card.is-resident {
-        border-left-color: #e6cd86;
+        border-left-color: #8c5a0b;
       }
 
       .l1-voice-role {
         font-family: var(--font-mono);
         font-size: 9.5px;
+        font-weight: 600;
         letter-spacing: 0.06em;
         text-transform: uppercase;
-        color: var(--l1-accent);
+        color: #145a40;
         margin-bottom: 3px;
       }
 
       .l1-voice-card.is-resident .l1-voice-role {
-        color: #e6cd86;
+        color: #145a40;
       }
 
       .l1-voice-head {
@@ -1041,9 +1044,8 @@
         font-size: 12px;
         font-weight: 600;
         line-height: 1.24;
-        color: var(--l1-ink);
+        color: #102541;
         display: -webkit-box;
-        -webkit-line-clamp: 2;
         -webkit-box-orient: vertical;
         overflow: hidden;
       }
@@ -1053,25 +1055,24 @@
         font-family: var(--font-editorial);
         font-size: 12px;
         line-height: 1.32;
-        color: var(--l1-muted);
+        color: #1f334d;
         display: -webkit-box;
-        -webkit-line-clamp: 2;
         -webkit-box-orient: vertical;
         overflow: hidden;
       }
 
       .l1-fault-strip {
         margin-top: auto;
-        margin-right: 78px;
-        padding: 5px 9px;
-        background: rgba(87, 196, 146, 0.1);
-        border-left: 2.5px solid var(--l0-emerald);
+        margin-right: 0;
+        padding: 6px 10px;
+        background: #e7f1ea;
+        border: 1px solid rgba(27, 111, 80, 0.28);
+        border-left: 3px solid #1b6f50;
         font-family: var(--font-sans);
         font-size: 11.5px;
-        line-height: 1.3;
-        color: #d6efe5;
+        line-height: 1.32;
+        color: #102541;
         display: -webkit-box;
-        -webkit-line-clamp: 2;
         -webkit-box-orient: vertical;
         overflow: hidden;
       }
@@ -1079,9 +1080,10 @@
       .l1-fault-strip strong {
         font-family: var(--font-mono);
         font-size: 9.5px;
+        font-weight: 600;
         letter-spacing: 0.05em;
         text-transform: uppercase;
-        color: var(--l0-lime);
+        color: #145a40;
         margin-right: 6px;
       }
 
@@ -1093,14 +1095,13 @@
         color: var(--l1-muted);
         white-space: nowrap;
         overflow: hidden;
-        text-overflow: ellipsis;
       }
 
       .stratum.is-expanded .l1-compact-line {
         display: none;
       }
 
-      /* ── L0: -120m PHYSICAL GROUND & ACID-LIME ACTION BEDROCK ── */
+      /* ── L0: -120m PHYSICAL GROUND & Archival ACTION BEDROCK ── */
       .stratum-l0 {
         background:
           radial-gradient(circle at 74% 48%, rgba(87, 196, 146, 0.14), transparent 52%),
@@ -1116,18 +1117,19 @@
       }
 
       .stratum-l0 .stratum-code {
-        background: var(--l0-lime);
-        color: #06181c;
+        background: #0f4a34;
+        color: #f8f5ec;
       }
 
       .stratum-l0 .stratum-stat {
-        color: var(--l0-lime);
+        color: #103d2c;
+        font-weight: 600;
       }
 
       .stratum-l0.is-hairline {
         background:
-          linear-gradient(90deg, #071b20 0%, #0a292d 72%, rgba(216, 255, 101, 0.22) 100%);
-        border-top: 2px solid var(--l0-lime);
+          linear-gradient(90deg, #e7e5e0 0%, #dedcd6 72%, rgba(27, 111, 80, 0.22) 100%);
+        border-top: 2px solid var(--l0-anchor);
       }
 
       .l0-ground-copy {
@@ -1135,12 +1137,11 @@
         font-family: var(--font-editorial);
         font-size: 13px;
         line-height: 1.38;
-        color: #dff3eb;
+        color: #162436;
         display: -webkit-box;
-        -webkit-line-clamp: 3;
         -webkit-box-orient: vertical;
         overflow: hidden;
-        padding-right: 92px;
+        padding-right: 0;
       }
 
       .l0-nodes-row {
@@ -1149,7 +1150,7 @@
         gap: 6px;
         position: relative;
         z-index: 5;
-        padding-right: 92px;
+        padding-right: 0;
       }
 
       .bedrock-node-chip {
@@ -1165,9 +1166,9 @@
       }
 
       .bedrock-node-chip.is-critical {
-        background: rgba(216, 255, 101, 0.16);
-        border-color: var(--l0-lime);
-        color: var(--l0-lime);
+        background: rgba(27, 111, 80, 0.16);
+        border-color: var(--l0-anchor);
+        color: var(--l0-anchor);
       }
 
       .bedrock-node-heat {
@@ -1177,18 +1178,18 @@
         background: currentColor;
       }
 
-      /* Acid-Lime Action Ore Seam (#d8ff65) */
+      /* Archival Action Ore Seam (#155c42) */
       .l0-action-seam {
         margin-top: auto;
-        background: var(--l0-lime);
-        color: #06171b;
+        background: #155c42;
+        color: #f8f5ec;
         padding: 8px 11px;
         display: grid;
         grid-template-columns: auto minmax(0, 1fr);
         gap: 10px;
         align-items: center;
-        border: 1px solid #f0ffb8;
-        box-shadow: 0 0 18px rgba(216, 255, 101, 0.22);
+        border: 1px solid #0e402d;
+        box-shadow: 0 0 18px rgba(27, 111, 80, 0.22);
       }
 
       .action-seam-badge {
@@ -1197,8 +1198,8 @@
         font-weight: 500;
         letter-spacing: 0.08em;
         text-transform: uppercase;
-        background: #06171b;
-        color: var(--l0-lime);
+        background: #102541;
+        color: #f8f5ec;
         padding: 3px 7px;
         white-space: nowrap;
       }
@@ -1209,9 +1210,8 @@
         font-size: 12px;
         font-weight: 600;
         line-height: 1.28;
-        color: #06171b;
+        color: #f8f5ec;
         display: -webkit-box;
-        -webkit-line-clamp: 2;
         -webkit-box-orient: vertical;
         overflow: hidden;
       }
@@ -1228,30 +1228,13 @@
         transition: background-color 220ms ease, color 220ms ease, border-color 220ms ease;
       }
 
-      .core-inspector[data-layer="L0"] {
-        background: #07191e;
-        color: #ecf7f2;
-        border-color: #07191e;
-      }
-
-      .core-inspector[data-layer="L1"] {
-        background: #1f2b37;
-        color: #eef4fa;
-        border-color: #151e27;
-      }
-
       .inspector-top-bar {
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 8px;
-        padding: 10px 14px;
+        padding: 7px 14px;
         border-bottom: 1.5px solid var(--paper-rule-strong);
-      }
-
-      .core-inspector[data-layer="L0"] .inspector-top-bar,
-      .core-inspector[data-layer="L1"] .inspector-top-bar {
-        border-bottom-color: rgba(255, 255, 255, 0.14);
       }
 
       .inspector-kicker {
@@ -1263,23 +1246,15 @@
         display: flex;
         align-items: center;
         gap: 8px;
+        color: var(--ink);
       }
 
       .inspector-depth-pill {
-        padding: 2px 6px;
+        padding: 2px 7px;
         background: var(--ink);
-        color: var(--l0-lime);
+        color: #f8f5ec;
+        font-weight: 600;
         font-variant-numeric: tabular-nums;
-      }
-
-      .core-inspector[data-layer="L0"] .inspector-depth-pill {
-        background: var(--l0-lime);
-        color: #06181c;
-      }
-
-      .core-inspector[data-layer="L1"] .inspector-depth-pill {
-        background: var(--l1-accent);
-        color: #0d1822;
       }
 
       .cleave-step-controls {
@@ -1289,156 +1264,148 @@
 
       .step-btn {
         appearance: none;
-        border: 1px solid currentColor;
-        background: transparent;
+        border: 1.5px solid #102541;
+        background: #ece7d9;
+        color: #102541;
         padding: 3px 8px;
         font-family: var(--font-mono);
         font-size: 10px;
+        font-weight: 600;
         letter-spacing: 0.04em;
         text-transform: uppercase;
-        opacity: 0.8;
-        transition: opacity 120ms ease, background-color 120ms ease;
+        opacity: 1;
+        transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
       }
 
       .step-btn:hover:not(:disabled) {
-        opacity: 1;
-        background: rgba(128, 128, 128, 0.14);
+        background: #102541;
+        color: #f8f5ec;
       }
 
       .step-btn:disabled {
-        opacity: 0.28;
+        color: #46505e;
+        background: #f2eee4;
+        border-color: #8c929c;
+        opacity: 1;
+        font-weight: 500;
         cursor: not-allowed;
       }
 
       .inspector-content {
-        padding: 14px 16px;
+        padding: 8px 13px;
         display: flex;
         flex-direction: column;
-        gap: 12px;
+        gap: 6px;
         flex: 1 1 auto;
       }
 
       .inspector-layer-title {
         margin: 0;
         font-family: var(--font-display);
-        font-size: 29px;
-        line-height: 1.05;
+        font-size: 22px;
+        line-height: 1.04;
         font-weight: 400;
+        color: var(--ink);
       }
 
       .inspector-layer-epistemic {
-        margin: 0;
+        margin: 2px 0 0;
         font-family: var(--font-editorial);
-        font-size: 13.5px;
-        line-height: 1.44;
-        opacity: 0.88;
+        font-size: 12.5px;
+        line-height: 1.35;
+        color: #1a2d47;
+        opacity: 1;
       }
 
       .inspector-loss-bar {
-        padding: 8px 10px;
+        padding: 5px 9px;
         border-left: 3px solid var(--l4-accent);
-        background: rgba(220, 53, 24, 0.08);
+        background: rgba(229, 82, 45, 0.08);
         font-family: var(--font-mono);
-        font-size: 11px;
-        line-height: 1.4;
-      }
-
-      .core-inspector[data-layer="L0"] .inspector-loss-bar {
-        border-left-color: var(--l0-lime);
-        background: rgba(216, 255, 101, 0.1);
-        color: #e2f5ec;
-      }
-
-      .core-inspector[data-layer="L1"] .inspector-loss-bar {
-        border-left-color: var(--l1-accent);
-        background: rgba(130, 184, 255, 0.1);
-        color: #dce9f7;
+        font-size: 10.5px;
+        line-height: 1.32;
+        color: #102541;
       }
 
       .inspector-section {
         border-top: 1px solid var(--paper-rule);
-        padding-top: 10px;
+        padding-top: 7px;
         display: flex;
         flex-direction: column;
-        gap: 6px;
-      }
-
-      .core-inspector[data-layer="L0"] .inspector-section,
-      .core-inspector[data-layer="L1"] .inspector-section {
-        border-top-color: rgba(255, 255, 255, 0.13);
+        gap: 4px;
       }
 
       .inspector-section-label {
         margin: 0;
         font-family: var(--font-mono);
         font-size: 10px;
-        font-weight: 500;
+        font-weight: 600;
         letter-spacing: 0.07em;
         text-transform: uppercase;
-        opacity: 0.72;
+        color: #26384f;
+        opacity: 1;
       }
 
       .inspector-headline {
         margin: 0;
         font-family: var(--font-sans);
-        font-size: 14.5px;
+        font-size: 14px;
         font-weight: 700;
-        line-height: 1.28;
+        line-height: 1.26;
+        color: var(--ink);
       }
 
       .inspector-quote {
         margin: 0;
-        padding: 8px 10px;
-        border-left: 2px solid currentColor;
-        background: rgba(128, 128, 128, 0.08);
+        padding: 6px 9px;
+        border-left: 2.5px solid #102541;
+        background: rgba(16, 37, 65, 0.055);
         font-family: var(--font-editorial);
-        font-size: 13.5px;
-        line-height: 1.45;
+        font-size: 12.5px;
+        line-height: 1.38;
+        color: #102541;
       }
 
       .fact-columns {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 8px;
+        gap: 7px;
       }
 
       .fact-box {
-        padding: 8px 9px;
+        padding: 6px 8px;
         border: 1px solid var(--paper-rule-strong);
-        background: rgba(128, 128, 128, 0.05);
-      }
-
-      .core-inspector[data-layer="L0"] .fact-box,
-      .core-inspector[data-layer="L1"] .fact-box {
-        border-color: rgba(255, 255, 255, 0.16);
-        background: rgba(255, 255, 255, 0.04);
+        background: rgba(16, 37, 65, 0.035);
       }
 
       .fact-box h4 {
-        margin: 0 0 5px;
+        margin: 0 0 3px;
         font-family: var(--font-mono);
         font-size: 9.5px;
+        font-weight: 600;
         letter-spacing: 0.06em;
         text-transform: uppercase;
-        opacity: 0.78;
+        color: #26384f;
+        opacity: 1;
       }
 
       .fact-box ul {
         margin: 0;
         padding-left: 14px;
-        font-size: 12px;
-        line-height: 1.38;
+        font-size: 11.5px;
+        line-height: 1.34;
+        color: #102541;
         display: flex;
         flex-direction: column;
-        gap: 3px;
+        gap: 2px;
       }
 
       .fact-box.is-hidden-facts {
-        border-color: rgba(220, 53, 24, 0.45);
+        border-color: rgba(168, 44, 16, 0.42);
       }
 
       .fact-box.is-hidden-facts h4 {
-        color: var(--l4-accent);
+        color: var(--l4-accent-ink);
         opacity: 1;
       }
 
@@ -1449,71 +1416,67 @@
         padding: 0;
         display: flex;
         flex-direction: column;
-        gap: 6px;
+        gap: 4px;
       }
 
       .source-receipt {
-        padding: 7px 9px;
-        border: 1px solid rgba(255, 255, 255, 0.14);
-        background: rgba(255, 255, 255, 0.04);
+        padding: 5px 8px;
+        border: 1px solid var(--paper-rule-strong);
+        background: rgba(16, 37, 65, 0.035);
         display: flex;
         flex-direction: column;
-        gap: 3px;
-      }
-
-      .core-inspector:not([data-layer="L0"]):not([data-layer="L1"]) .source-receipt {
-        border-color: var(--paper-rule-strong);
-        background: rgba(21, 20, 18, 0.03);
+        gap: 2px;
       }
 
       .source-receipt a {
-        color: inherit;
+        color: #102541;
         text-decoration: underline;
         text-underline-offset: 2px;
         font-family: var(--font-sans);
-        font-size: 12px;
+        font-size: 11.5px;
         font-weight: 600;
-      }
-
-      .core-inspector[data-layer="L0"] .source-receipt a {
-        color: var(--l0-lime);
       }
 
       .source-receipt p {
         margin: 0;
         font-family: var(--font-editorial);
-        font-size: 12px;
-        line-height: 1.36;
-        opacity: 0.86;
+        font-size: 11.5px;
+        line-height: 1.3;
+        color: #24354c;
+        opacity: 1;
       }
 
       .inspector-lever-card {
-        background: var(--l0-lime);
-        color: #06181c;
-        padding: 11px 12px;
-        border: 1px solid #f0ffb8;
+        background: #e6f0ea;
+        color: #102541;
+        padding: 7px 10px;
+        border: 1px solid rgba(27, 87, 62, 0.36);
+        border-left: 3.5px solid #1b573e;
       }
 
       .inspector-lever-card h4 {
-        margin: 0 0 4px;
+        margin: 0 0 2px;
         font-family: var(--font-mono);
-        font-size: 10px;
+        font-size: 9.5px;
+        font-weight: 600;
         letter-spacing: 0.08em;
         text-transform: uppercase;
+        color: #145a40;
       }
 
       .inspector-lever-card p {
         margin: 0;
         font-family: var(--font-sans);
-        font-size: 13px;
-        font-weight: 600;
-        line-height: 1.36;
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 1.32;
+        color: #102541;
       }
 
       /* Inspector Footer Telemetry / Quick Excavate Trigger */
       .inspector-footer {
         margin-top: auto;
-        padding: 10px 14px;
+        padding: 7px 14px;
         border-top: 1.5px solid var(--paper-rule-strong);
         display: flex;
         align-items: center;
@@ -1521,22 +1484,18 @@
         gap: 10px;
         font-family: var(--font-mono);
         font-size: 10.5px;
-      }
-
-      .core-inspector[data-layer="L0"] .inspector-footer,
-      .core-inspector[data-layer="L1"] .inspector-footer {
-        border-top-color: rgba(255, 255, 255, 0.15);
+        color: var(--ink);
       }
 
       .excavate-cta {
         appearance: none;
-        border: 1.5px solid var(--ink);
-        background: var(--ink);
-        color: var(--l0-lime);
+        border: 1.5px solid #102541;
+        background: #102541;
+        color: #f8f5ec;
         padding: 5px 10px;
         font-family: var(--font-mono);
         font-size: 10px;
-        font-weight: 500;
+        font-weight: 600;
         letter-spacing: 0.06em;
         text-transform: uppercase;
         white-space: nowrap;
@@ -1544,13 +1503,8 @@
       }
 
       .excavate-cta:hover {
-        background: #0a2a31;
-      }
-
-      .core-inspector[data-layer="L0"] .excavate-cta {
-        border-color: var(--l0-lime);
-        background: transparent;
-        color: var(--l0-lime);
+        background: #145a40;
+        border-color: #145a40;
       }
 
       /* ── Bottom Plate Legend / Colophon Strip ── */
@@ -1592,13 +1546,13 @@
       }
 
       .legend-swatch.is-fault {
-        background: linear-gradient(90deg, var(--l0-emerald), var(--l0-lime));
+        background: linear-gradient(90deg, var(--l0-emerald), var(--l0-anchor));
       }
 
       .legend-swatch.is-seam {
         height: 6px;
-        background: var(--l0-lime);
-        border: 1px solid #071b20;
+        background: var(--l0-anchor);
+        border: 1px solid #e7e5e0;
       }
 
       /* ── Tablet & Mobile Choreography (Zero Overflow at 390px) ── */
@@ -1619,8 +1573,8 @@
 
       @media (max-width: 720px) {
         :root {
-          --stage-height: 620px;
-          --ruler-width: 50px;
+          --stage-height: 520px;
+          --ruler-width: 38px;
         }
 
         .masthead-inner {
@@ -1730,7 +1684,6 @@
         .repost-text {
           font-size: 9.5px;
           line-height: 1.18;
-          -webkit-line-clamp: 1;
         }
 
         .l4-root-cavern {
@@ -1749,26 +1702,26 @@
 
         .l1-voices-grid {
           grid-template-columns: 1fr;
-          gap: 5px;
-          padding-right: 18px;
+          gap: 6px;
+          padding-right: 0;
         }
 
         .l1-voice-card {
-          padding: 5px 7px;
+          padding: 6px 8px;
         }
 
         .l1-voice-head {
-          font-size: 11px;
-          -webkit-line-clamp: 1;
+          font-size: 11.5px;
         }
 
         .l1-voice-quote {
-          font-size: 11px;
-          -webkit-line-clamp: 1;
+          font-size: 11.5px;
         }
 
         .l1-fault-strip {
-          display: none;
+          display: block;
+          margin-top: 4px;
+          margin-right: 0;
         }
 
         .l2-compression-pair {
@@ -1781,7 +1734,6 @@
         }
 
         .l2-spoken-quote {
-          -webkit-line-clamp: 1;
           font-size: 11px;
         }
 
@@ -1791,13 +1743,12 @@
 
         .l0-ground-copy {
           font-size: 11.5px;
-          line-height: 1.32;
-          -webkit-line-clamp: 2;
-          padding-right: 18px;
+          line-height: 1.34;
+          padding-right: 0;
         }
 
         .l0-nodes-row {
-          padding-right: 18px;
+          padding-right: 0;
           gap: 4px;
         }
 
@@ -1836,6 +1787,68 @@
           transition-duration: 0.001ms !important;
         }
       }
+    
+      /* ── Archival provenance gutter, 4-drill dock, mobile ergonomics ── */
+      :root { --gutter: 56px; }
+      .strata-canvas { left: auto !important; right: 0 !important; width: var(--gutter) !important; height: 100% !important; pointer-events: none; }
+      .stratum-head, .stratum-body { padding-right: calc(var(--gutter) + 10px) !important; }
+      .stratum-l0 { background: repeating-linear-gradient(135deg, #e7e5e0 0 5px, #d3d1cb 5px 6px) !important; color: #162436 !important; }
+      .stratum-l0 .l0-ground-copy, .stratum-l0 p { color: #162436 !important; }
+      .stratum-l0 .bedrock-node-chip { color: #162436 !important; border-color: rgba(22, 36, 54, 0.45) !important; background: rgba(248, 246, 240, 0.94) !important; }
+      .stratum-l0 .bedrock-node-chip.is-critical { border-color: #145a40 !important; background: #e8f2ec !important; color: #103b2a !important; }
+      .core-inspector { background: var(--paper-bright) !important; color: var(--ink) !important; }
+      .core-drill-switch { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 6px; }
+      .drill-btn-name, .drill-btn-name * { white-space: normal; overflow: visible; }
+      .drill-short, .tab-tiny, .repost-tag { display: none; }
+      .repost-tag { display: inline-block; font: 500 8px var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--l4-accent-ink); margin-left: 6px; }
+      .drill-band { border: 1px solid var(--paper-rule-strong); background: var(--paper); padding: 6px 9px; margin: 0; }
+      .drill-band-row { margin: 2px 0; font-size: 11.5px; line-height: 1.32; color: #102541; }
+      .drill-band-row strong { display: inline-block; min-width: 82px; font: 600 10px var(--font-mono); text-transform: uppercase; letter-spacing: 0.05em; color: #145a40; }
+      .drill-band-row.is-blind strong { color: var(--l4-accent-ink); }
+      .cascade-list { margin: 4px 0 0; padding-left: 16px; font-size: 11.5px; line-height: 1.36; color: #102541; }
+      .cascade-list em { color: var(--l4-accent-ink); font-style: normal; font: 500 9px var(--font-mono); text-transform: uppercase; }
+      .source-receipt a { overflow: visible; white-space: normal; }
+      @media (max-width: 720px) {
+        :root { --gutter: 22px; --ruler-width: 38px; }
+        .masthead-inner { padding: 5px 12px !important; }
+        .case-folio-tabs { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 0 !important; border-bottom: 1px solid var(--paper-rule-strong); }
+        .folio-tab { padding: 5px 2px !important; font-size: 10.5px !important; justify-content: center !important; background: transparent !important; color: #424852 !important; border: 0 !important; border-bottom: 2.5px solid transparent !important; white-space: normal; }
+        .folio-tab.is-active { background: transparent !important; color: #102541 !important; font-weight: 700 !important; border-bottom-color: #a82c10 !important; }
+        .folio-tab-num, .tab-full { display: none !important; }
+        .tab-tiny { display: inline !important; }
+        .case-title { font-size: 15px !important; line-height: 1.15 !important; margin: 2px 0 !important; }
+        .case-meta-line, #case-domain, #case-gap, .instrument-label-row, .drill-profile-bar, .drill-btn-top { display: none !important; }
+        .core-drill-dock { padding: 4px 0 !important; }
+        .core-drill-switch { gap: 3px; }
+        .drill-btn { padding: 5px 4px !important; min-height: 36px; display: flex !important; align-items: center !important; justify-content: center !important; text-align: center !important; }
+        .drill-btn-name { text-align: center !important; justify-content: center !important; }
+        .drill-full { display: none; }
+        .drill-short { display: inline; font-size: 10.5px; }
+        .depth-ruler { height: auto !important; min-height: 100%; align-self: stretch; }
+        .strata-viewport { height: auto !important; overflow: visible !important; }
+        .stratum { height: auto !important; overflow: visible !important; }
+        .stratum-body { overflow: visible !important; }
+        .stratum.is-hairline { min-height: 36px; justify-content: center; }
+        .stratum.is-hairline .stratum-head { padding: 7px 9px !important; padding-right: calc(var(--gutter) + 10px) !important; }
+        .ruler-datum-top { left: 0; right: 0; justify-content: center; font-size: 8px; letter-spacing: 0.04em; }
+        .ruler-marker { font-size: 8px !important; padding: 0 3px 0 2px !important; letter-spacing: -0.04em; justify-content: flex-start; }
+        .ruler-marker::after { display: none; }
+        .cleaver-handle { font-size: 8px !important; padding: 0 2px !important; height: 22px !important; left: 1px !important; right: -4px !important; justify-content: center !important; letter-spacing: -0.04em; }
+        .stratum-ident, .stratum-head { flex-wrap: wrap; white-space: normal; overflow: visible; align-items: center; }
+        .stratum-ident { gap: 5px; }
+        .stratum-code { flex-shrink: 0; white-space: nowrap !important; }
+        .stratum-name, .stratum-stat { white-space: normal; overflow: visible; overflow-wrap: anywhere; }
+        .stratum.is-hairline .stratum-hairline-note, .stratum-hairline-note { display: none !important; }
+        .l1-voice-head, .l1-voice-quote, .l0-ground-copy, .l3-broadsheet-headline, .l4-scream-headline { display: block !important; overflow: visible !important; -webkit-line-clamp: unset !important; }
+        .stratum.is-active .l1-fault-strip, .stratum.is-active .l2-spoken-quote, .stratum.is-active .l3-excerpt { display: block !important; overflow: visible !important; -webkit-line-clamp: unset !important; }
+        .stratum:not(.is-active) .l2-spoken-quote, .stratum:not(.is-active) .l1-fault-strip { display: none !important; }
+        .l1-voices-grid { gap: 5px !important; }
+        .l1-voice-card { padding: 6px 8px !important; }
+        .l1-voice-quote { font-size: 11px !important; line-height: 1.28 !important; }
+        .repost-text, .repost-tag { display: none !important; }
+        .repost-handle { white-space: normal; overflow-wrap: anywhere; }
+        .core-inspector { max-height: none !important; overflow: visible !important; }
+      }
     </style>
   </head>
   <body>
@@ -1873,9 +1886,8 @@
         <!-- Left: Full-width Living Geological Cross-Section -->
         <div class="geological-plate" id="geological-plate">
           <aside class="depth-ruler" id="depth-ruler" aria-label="USGS Depth Ruler and Excavation Cleaver">
-            <div class="ruler-datum-top" aria-hidden="true">
+            <div class="ruler-datum-top" id="ruler-datum-top" aria-hidden="true">
               <span>USGS</span>
-              <span>m</span>
             </div>
             <svg class="ruler-ticks-svg" id="ruler-ticks-svg" aria-hidden="true"></svg>
             <div class="ruler-depth-markers" id="ruler-depth-markers" aria-hidden="true"></div>
@@ -1932,9 +1944,9 @@
 
       <footer class="plate-colophon">
         <div class="legend-items">
-          <span class="legend-item"><span class="legend-swatch is-red"></span>10 viral reposts → 1 unverified shallow root</span>
-          <span class="legend-item"><span class="legend-swatch is-fault"></span>Deep physical fault crack (−70m / −120m)</span>
-          <span class="legend-item"><span class="legend-swatch is-seam"></span>Bounded human action seam (#d8ff65)</span>
+          <span class="legend-item"><span class="legend-swatch is-red"></span>10 illustrative echoes → 1 shallow root</span>
+          <span class="legend-item"><span class="legend-swatch is-fault"></span>Triangulation sightlines → L0 bedrock anchor</span>
+          <span class="legend-item"><span class="legend-swatch is-seam"></span>Bounded human lever (L0 dossier)</span>
         </div>
         <span id="colophon-datum">DRAG RULER OR CLICK ANY STRATUM TO DELAMINATE · VERIFIED LATE-2026 SOURCES</span>
       </footer>
