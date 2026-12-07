@@ -6,10 +6,10 @@
     "node": ">=20"
   },
   "scripts": {
-    "check": "node --check app.js board.js companion-bot.js companion-physics.js content.js perspectives.js recall.js trust.js sw.js && node scripts/export-briefs.mjs",
+    "check": "node --check app.js atlas-core.js atlas-data.js atlas-view.js strata-core.js strata-data.js strata-view.js board.js companion-bot.js companion-physics.js content.js perspectives.js recall.js trust.js sw.js && node scripts/export-briefs.mjs",
     "test:unit": "node --test test/unit/*.test.js",
     "test:prop": "node --test test/property/*.test.js",
-    "test": "npm run check:trace && npm run check && npm run test:unit && npm run test:prop",
+    "test": "npm run check && npm run check:trace && npm run test:unit && npm run test:prop",
     "test:companion": "cd companion && if [ -x .venv/bin/python ]; then .venv/bin/python -m unittest discover -s tests -q; else python3 -m unittest discover -s tests -q; fi",
     "test:smoke": "node scripts/smoke-ui.mjs",
     "test:mutation": "stryker run",

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "product": "synergy.ai",
-  "updated": "2026-09-09",
+  "updated": "2026-12-06",
   "ethos": {
     "E0": {
       "title": "Earn the reader's trust",
@@ -84,7 +84,7 @@
       "ethos": ["E0", "E1", "E2", "E3", "E5"],
       "acceptance": "Daily claim rotates deterministically; correction URL targets synergy-tasks verify-evidence template with brief, insights, and length guard under 6000 characters; comment shape is stable.",
       "ui": ["index.html", "app.js"],
-      "backend": ["trust.js", "board.js", "data/board.json"],
+      "backend": ["trust.js", "board.js", "generated:data/board.json"],
       "tests": ["test/unit/trust.test.js", "smoke:boot"]
     },
     "F-recall": {
@@ -135,7 +135,7 @@
       "ethos": ["E3"],
       "acceptance": "data/board.json built from the public queue; site renders claimable work without secrets.",
       "ui": ["index.html", "app.js"],
-      "backend": ["board.js", "scripts/build_board.py", "data/board.json"],
+      "backend": ["board.js", "scripts/build_board.py", "generated:data/board.json"],
       "tests": ["smoke:boot"]
     },
     "F-offline-shell": {
@@ -145,6 +145,34 @@
       "ui": [],
       "backend": ["sw.js"],
       "tests": ["scripts/check-trace.mjs"]
+    },
+    "F-epistemic-strata": {
+      "name": "Stratigraphic Reality Bench (5-Layer Observer Core-Drill)",
+      "ethos": ["E0", "E1", "E2", "E5", "E6", "E8"],
+      "acceptance": "Five-layer archival broadsheet excavation (L4 Algorithmic Crust to L0 Monochrome Physical Ground) across 4 late-2026 primary-source cases with spring-warped observer core-drills, 10-to-1 illustrative echo collapse, explicit umwelt blind spots, verifiable outbound receipts, and 1-click multi-source seminar launch.",
+      "ui": ["index.html", "styles.css", "app.js", "strata-view.js"],
+      "backend": ["strata-data.js", "strata-core.js", "sw.js"],
+      "tests": [
+        "test/unit/strata.test.js",
+        "test/property/strata.prop.test.js",
+        "smoke:strata-boot",
+        "smoke:strata-drill",
+        "smoke:strata-brief"
+      ]
+    },
+    "F-systems-atlas": {
+      "name": "Living Systems Atlas (Chrysalis / Radial / Flow)",
+      "ethos": ["E0", "E1", "E2", "E5", "E6", "E8"],
+      "acceptance": "Interactive 36-pattern dual-polarity (Fracture ↔ Synergy) systems map across 6 domains with Chrysalis/Radial/Flow layouts, live causal filaments, guided threads, Observatory/Paper themes, and direct links into all Synergy primary-source seminars.",
+      "ui": ["index.html", "styles.css", "app.js", "atlas-view.js"],
+      "backend": ["atlas-data.js", "atlas-core.js", "sw.js"],
+      "tests": [
+        "test/unit/atlas.test.js",
+        "test/property/atlas.prop.test.js",
+        "smoke:atlas-boot",
+        "smoke:atlas-morph",
+        "smoke:atlas-brief"
+      ]
     },
     "F-quality-gate": {
       "name": "Layered quality orchestration",
@@ -164,6 +192,12 @@
   },
   "smoke_asserts": {
     "boot": "F-catalog",
+    "strata-boot": "F-epistemic-strata",
+    "strata-drill": "F-epistemic-strata",
+    "strata-brief": "F-epistemic-strata",
+    "atlas-boot": "F-systems-atlas",
+    "atlas-morph": "F-systems-atlas",
+    "atlas-brief": "F-systems-atlas",
     "reader-scroll": "F-reader",
     "theme-open-close": "F-reader",
     "api-flick": "F-companion-pet",

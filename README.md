@@ -18,7 +18,8 @@ The workflow in `.github/workflows/pages.yml` deploys the repository root to Git
 
 ## Edit the site
 
-- `index.html` owns the page structure, lead story, projects, reader dialog, and editorial principles.
+- `index.html` owns the page structure, Living Systems Atlas observatory, lead story, projects, reader dialog, and editorial principles.
+- `atlas-data.js`, `atlas-core.js`, and `atlas-view.js` own the 36-pattern dual-polarity Living Systems Atlas (Fracture ↔ Synergy across Ecology, Power, Perception, Technology, Culture, and Knowing), Chrysalis / Radial / Flow spatial layouts, guided causal threads, and direct links into the evidence briefings.
 - `content.js` owns the issue briefs, causal chains, attempted solutions, translation questions, and typed evidence links.
 - `app.js` owns rendering plus topic, search, reader navigation, mobile gestures, and signup-preview behavior.
 - `styles.css` owns the visual system and responsive layouts.

@@ -16,7 +16,7 @@ const fail = (m) => errors.push(m);
 const warn = (m) => warnings.push(m);
 
 function resolveAnchor(anchor) {
-  if (anchor.startsWith("smoke:")) return { ok: true };
+  if (anchor.startsWith("smoke:") || anchor.startsWith("generated:")) return { ok: true };
   const pathPart = anchor.split("#")[0].split(/\s+/)[0];
   const file = join(root, pathPart);
   if (!existsSync(file)) return { ok: false, path: pathPart };
@@ -90,12 +90,28 @@ function main() {
   }
 
   const sw = readFileSync(join(root, "sw.js"), "utf8");
-  if (!sw.includes("companion-physics.js")) fail("sw.js SHELL missing companion-physics.js");
-  else console.log("  ok  sw shell includes companion-physics.js");
+  for (const mod of [
+    "companion-physics.js",
+    "strata-data.js",
+    "strata-core.js",
+    "strata-view.js",
+    "atlas-data.js",
+    "atlas-core.js",
+    "atlas-view.js"
+  ]) {
+    if (!sw.includes(mod)) fail(`sw.js SHELL missing ${mod}`);
+  }
+  console.log("  ok  sw shell includes companion-physics.js, strata, and atlas modules");
 
   const smokeSrc = readFileSync(join(root, "scripts/smoke-ui.mjs"), "utf8");
   for (const label of [
     "boot SynCompanion",
+    "strata boot",
+    "strata drill",
+    "strata brief",
+    "atlas boot",
+    "atlas morph",
+    "atlas brief",
     "reader scroll",
     "theme open",
     "theme closed",
@@ -113,11 +129,15 @@ function main() {
 
   // Bidirectional: test files → @feature
   const testFiles = [
+    "test/unit/atlas.test.js",
+    "test/unit/strata.test.js",
     "test/unit/content.test.js",
     "test/unit/perspectives.test.js",
     "test/unit/physics.test.js",
     "test/unit/recall.test.js",
     "test/unit/trust.test.js",
+    "test/property/atlas.prop.test.js",
+    "test/property/strata.prop.test.js",
     "test/property/physics.prop.test.js",
     "test/property/recall.prop.test.js"
   ];

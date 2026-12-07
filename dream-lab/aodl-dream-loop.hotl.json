@@ -1,0 +1,404 @@
+{
+  "specVersion": "0.2",
+  "graphId": "synergy-dream-loop-fable-advisor",
+  "revision": 2,
+  "intentGraph": {
+    "nodes": [
+      {
+        "id": "quota_router",
+        "kind": "task",
+        "ports": [
+          { "id": "in", "direction": "in", "schema": "QuotaSnapshot" },
+          { "id": "out", "direction": "out", "schema": "DefectPacket" }
+        ],
+        "capabilities": ["execute"],
+        "authorityCeiling": ["execute"],
+        "lifecycle": "declared"
+      },
+      {
+        "id": "lane_v1_cave",
+        "kind": "executor",
+        "harness": "claude",
+        "ports": [
+          { "id": "in", "direction": "in", "schema": "DefectPacket" },
+          { "id": "out", "direction": "out", "schema": "ArtifactPatch" }
+        ],
+        "capabilities": ["execute"],
+        "authorityCeiling": ["execute"],
+        "lifecycle": "declared"
+      },
+      {
+        "id": "lane_v2_shell",
+        "kind": "executor",
+        "harness": "claude",
+        "ports": [
+          { "id": "in", "direction": "in", "schema": "DefectPacket" },
+          { "id": "out", "direction": "out", "schema": "ArtifactPatch" }
+        ],
+        "capabilities": ["execute"],
+        "authorityCeiling": ["execute"],
+        "lifecycle": "declared"
+      },
+      {
+        "id": "lane_v3_cymatic",
+        "kind": "executor",
+        "harness": "claude",
+        "ports": [
+          { "id": "in", "direction": "in", "schema": "DefectPacket" },
+          { "id": "out", "direction": "out", "schema": "ArtifactPatch" }
+        ],
+        "capabilities": ["execute"],
+        "authorityCeiling": ["execute"],
+        "lifecycle": "declared"
+      },
+      {
+        "id": "lane_v4_prism",
+        "kind": "executor",
+        "harness": "claude",
+        "ports": [
+          { "id": "in", "direction": "in", "schema": "DefectPacket" },
+          { "id": "out", "direction": "out", "schema": "ArtifactPatch" }
+        ],
+        "capabilities": ["execute"],
+        "authorityCeiling": ["execute"],
+        "lifecycle": "declared"
+      },
+      {
+        "id": "lane_v5_strata",
+        "kind": "executor",
+        "harness": "claude",
+        "ports": [
+          { "id": "in", "direction": "in", "schema": "DefectPacket" },
+          { "id": "out", "direction": "out", "schema": "ArtifactPatch" }
+        ],
+        "capabilities": ["execute"],
+        "authorityCeiling": ["execute"],
+        "lifecycle": "declared"
+      },
+      {
+        "id": "lane_v6_parallax",
+        "kind": "executor",
+        "harness": "claude",
+        "ports": [
+          { "id": "in", "direction": "in", "schema": "DefectPacket" },
+          { "id": "out", "direction": "out", "schema": "ArtifactPatch" }
+        ],
+        "capabilities": ["execute"],
+        "authorityCeiling": ["execute"],
+        "lifecycle": "declared"
+      },
+      {
+        "id": "lane_homepage_bench",
+        "kind": "executor",
+        "harness": "claude",
+        "ports": [
+          { "id": "in", "direction": "in", "schema": "DefectPacket" },
+          { "id": "out", "direction": "out", "schema": "ArtifactPatch" }
+        ],
+        "capabilities": ["execute"],
+        "authorityCeiling": ["execute"],
+        "lifecycle": "declared"
+      },
+      {
+        "id": "render_capture",
+        "kind": "task",
+        "ports": [
+          { "id": "in", "direction": "in", "schema": "ArtifactPatch" },
+          { "id": "out", "direction": "out", "schema": "RenderPack2xDPR" }
+        ],
+        "capabilities": ["execute"],
+        "authorityCeiling": ["execute"],
+        "lifecycle": "declared"
+      },
+      {
+        "id": "critic_epistemic",
+        "kind": "verifier",
+        "ports": [
+          { "id": "in", "direction": "in", "schema": "RenderPack2xDPR" },
+          { "id": "out", "direction": "out", "schema": "RubricScore" }
+        ],
+        "capabilities": ["execute"],
+        "authorityCeiling": ["execute"],
+        "lifecycle": "declared"
+      },
+      {
+        "id": "critic_taste",
+        "kind": "verifier",
+        "ports": [
+          { "id": "in", "direction": "in", "schema": "RenderPack2xDPR" },
+          { "id": "out", "direction": "out", "schema": "RubricScore" }
+        ],
+        "capabilities": ["execute"],
+        "authorityCeiling": ["execute"],
+        "lifecycle": "declared"
+      },
+      {
+        "id": "critic_mobile",
+        "kind": "verifier",
+        "ports": [
+          { "id": "in", "direction": "in", "schema": "RenderPack2xDPR" },
+          { "id": "out", "direction": "out", "schema": "RubricScore" }
+        ],
+        "capabilities": ["execute"],
+        "authorityCeiling": ["execute"],
+        "lifecycle": "declared"
+      },
+      {
+        "id": "keel_gate",
+        "kind": "verifier",
+        "ports": [
+          { "id": "in", "direction": "in", "schema": "RubricScore" },
+          { "id": "out", "direction": "out", "schema": "ReleaseDecision" }
+        ],
+        "capabilities": ["execute"],
+        "authorityCeiling": ["execute"],
+        "lifecycle": "declared"
+      }
+    ],
+    "edges": [
+      {
+        "id": "e-router-v1",
+        "relation": "delegation",
+        "from": "quota_router",
+        "to": "lane_v1_cave",
+        "fromPort": "out",
+        "toPort": "in",
+        "delivery": { "order": "ordered", "idempotent": true, "timeoutMs": 600000, "maxRetries": 1 },
+        "authority": { "grant": ["execute"], "delegationDepth": 1 },
+        "provenance": { "sourceHash": "475faee86f2d6ba1838915ed8a91b1359c602c65000000000000000000000001" }
+      },
+      {
+        "id": "e-router-v2",
+        "relation": "delegation",
+        "from": "quota_router",
+        "to": "lane_v2_shell",
+        "fromPort": "out",
+        "toPort": "in",
+        "delivery": { "order": "ordered", "idempotent": true, "timeoutMs": 600000, "maxRetries": 1 },
+        "authority": { "grant": ["execute"], "delegationDepth": 1 },
+        "provenance": { "sourceHash": "475faee86f2d6ba1838915ed8a91b1359c602c65000000000000000000000001" }
+      },
+      {
+        "id": "e-router-v3",
+        "relation": "delegation",
+        "from": "quota_router",
+        "to": "lane_v3_cymatic",
+        "fromPort": "out",
+        "toPort": "in",
+        "delivery": { "order": "ordered", "idempotent": true, "timeoutMs": 600000, "maxRetries": 1 },
+        "authority": { "grant": ["execute"], "delegationDepth": 1 },
+        "provenance": { "sourceHash": "475faee86f2d6ba1838915ed8a91b1359c602c65000000000000000000000001" }
+      },
+      {
+        "id": "e-router-v4",
+        "relation": "delegation",
+        "from": "quota_router",
+        "to": "lane_v4_prism",
+        "fromPort": "out",
+        "toPort": "in",
+        "delivery": { "order": "ordered", "idempotent": true, "timeoutMs": 600000, "maxRetries": 1 },
+        "authority": { "grant": ["execute"], "delegationDepth": 1 },
+        "provenance": { "sourceHash": "475faee86f2d6ba1838915ed8a91b1359c602c65000000000000000000000001" }
+      },
+      {
+        "id": "e-router-v5",
+        "relation": "delegation",
+        "from": "quota_router",
+        "to": "lane_v5_strata",
+        "fromPort": "out",
+        "toPort": "in",
+        "delivery": { "order": "ordered", "idempotent": true, "timeoutMs": 600000, "maxRetries": 1 },
+        "authority": { "grant": ["execute"], "delegationDepth": 1 },
+        "provenance": { "sourceHash": "475faee86f2d6ba1838915ed8a91b1359c602c65000000000000000000000001" }
+      },
+      {
+        "id": "e-router-v6",
+        "relation": "delegation",
+        "from": "quota_router",
+        "to": "lane_v6_parallax",
+        "fromPort": "out",
+        "toPort": "in",
+        "delivery": { "order": "ordered", "idempotent": true, "timeoutMs": 600000, "maxRetries": 1 },
+        "authority": { "grant": ["execute"], "delegationDepth": 1 },
+        "provenance": { "sourceHash": "475faee86f2d6ba1838915ed8a91b1359c602c65000000000000000000000001" }
+      },
+      {
+        "id": "e-router-home",
+        "relation": "delegation",
+        "from": "quota_router",
+        "to": "lane_homepage_bench",
+        "fromPort": "out",
+        "toPort": "in",
+        "delivery": { "order": "ordered", "idempotent": true, "timeoutMs": 600000, "maxRetries": 1 },
+        "authority": { "grant": ["execute"], "delegationDepth": 1 },
+        "provenance": { "sourceHash": "475faee86f2d6ba1838915ed8a91b1359c602c65000000000000000000000001" }
+      },
+      {
+        "id": "e-v1-cap",
+        "relation": "dependency",
+        "from": "lane_v1_cave",
+        "to": "render_capture",
+        "fromPort": "out",
+        "toPort": "in",
+        "delivery": { "order": "ordered", "idempotent": true, "timeoutMs": 120000, "maxRetries": 0 },
+        "authority": { "grant": ["execute"], "delegationDepth": 0 },
+        "provenance": { "sourceHash": "475faee86f2d6ba1838915ed8a91b1359c602c65000000000000000000000001" }
+      },
+      {
+        "id": "e-v2-cap",
+        "relation": "dependency",
+        "from": "lane_v2_shell",
+        "to": "render_capture",
+        "fromPort": "out",
+        "toPort": "in",
+        "delivery": { "order": "ordered", "idempotent": true, "timeoutMs": 120000, "maxRetries": 0 },
+        "authority": { "grant": ["execute"], "delegationDepth": 0 },
+        "provenance": { "sourceHash": "475faee86f2d6ba1838915ed8a91b1359c602c65000000000000000000000001" }
+      },
+      {
+        "id": "e-v3-cap",
+        "relation": "dependency",
+        "from": "lane_v3_cymatic",
+        "to": "render_capture",
+        "fromPort": "out",
+        "toPort": "in",
+        "delivery": { "order": "ordered", "idempotent": true, "timeoutMs": 120000, "maxRetries": 0 },
+        "authority": { "grant": ["execute"], "delegationDepth": 0 },
+        "provenance": { "sourceHash": "475faee86f2d6ba1838915ed8a91b1359c602c65000000000000000000000001" }
+      },
+      {
+        "id": "e-v4-cap",
+        "relation": "dependency",
+        "from": "lane_v4_prism",
+        "to": "render_capture",
+        "fromPort": "out",
+        "toPort": "in",
+        "delivery": { "order": "ordered", "idempotent": true, "timeoutMs": 120000, "maxRetries": 0 },
+        "authority": { "grant": ["execute"], "delegationDepth": 0 },
+        "provenance": { "sourceHash": "475faee86f2d6ba1838915ed8a91b1359c602c65000000000000000000000001" }
+      },
+      {
+        "id": "e-v5-cap",
+        "relation": "dependency",
+        "from": "lane_v5_strata",
+        "to": "render_capture",
+        "fromPort": "out",
+        "toPort": "in",
+        "delivery": { "order": "ordered", "idempotent": true, "timeoutMs": 120000, "maxRetries": 0 },
+        "authority": { "grant": ["execute"], "delegationDepth": 0 },
+        "provenance": { "sourceHash": "475faee86f2d6ba1838915ed8a91b1359c602c65000000000000000000000001" }
+      },
+      {
+        "id": "e-v6-cap",
+        "relation": "dependency",
+        "from": "lane_v6_parallax",
+        "to": "render_capture",
+        "fromPort": "out",
+        "toPort": "in",
+        "delivery": { "order": "ordered", "idempotent": true, "timeoutMs": 120000, "maxRetries": 0 },
+        "authority": { "grant": ["execute"], "delegationDepth": 0 },
+        "provenance": { "sourceHash": "475faee86f2d6ba1838915ed8a91b1359c602c65000000000000000000000001" }
+      },
+      {
+        "id": "e-home-cap",
+        "relation": "dependency",
+        "from": "lane_homepage_bench",
+        "to": "render_capture",
+        "fromPort": "out",
+        "toPort": "in",
+        "delivery": { "order": "ordered", "idempotent": true, "timeoutMs": 120000, "maxRetries": 0 },
+        "authority": { "grant": ["execute"], "delegationDepth": 0 },
+        "provenance": { "sourceHash": "475faee86f2d6ba1838915ed8a91b1359c602c65000000000000000000000001" }
+      },
+      {
+        "id": "e-cap-crit-a",
+        "relation": "verification",
+        "from": "render_capture",
+        "to": "critic_epistemic",
+        "fromPort": "out",
+        "toPort": "in",
+        "delivery": { "order": "ordered", "idempotent": true, "timeoutMs": 180000, "maxRetries": 0 },
+        "authority": { "grant": ["execute"], "delegationDepth": 0 },
+        "provenance": { "sourceHash": "475faee86f2d6ba1838915ed8a91b1359c602c65000000000000000000000001" }
+      },
+      {
+        "id": "e-cap-crit-b",
+        "relation": "verification",
+        "from": "render_capture",
+        "to": "critic_taste",
+        "fromPort": "out",
+        "toPort": "in",
+        "delivery": { "order": "ordered", "idempotent": true, "timeoutMs": 180000, "maxRetries": 0 },
+        "authority": { "grant": ["execute"], "delegationDepth": 0 },
+        "provenance": { "sourceHash": "475faee86f2d6ba1838915ed8a91b1359c602c65000000000000000000000001" }
+      },
+      {
+        "id": "e-cap-crit-c",
+        "relation": "verification",
+        "from": "render_capture",
+        "to": "critic_mobile",
+        "fromPort": "out",
+        "toPort": "in",
+        "delivery": { "order": "ordered", "idempotent": true, "timeoutMs": 180000, "maxRetries": 0 },
+        "authority": { "grant": ["execute"], "delegationDepth": 0 },
+        "provenance": { "sourceHash": "475faee86f2d6ba1838915ed8a91b1359c602c65000000000000000000000001" }
+      },
+      {
+        "id": "e-crit-a-keel",
+        "relation": "verification",
+        "from": "critic_epistemic",
+        "to": "keel_gate",
+        "fromPort": "out",
+        "toPort": "in",
+        "delivery": { "order": "ordered", "idempotent": true, "timeoutMs": 60000, "maxRetries": 0 },
+        "authority": { "grant": ["execute"], "delegationDepth": 0 },
+        "provenance": { "sourceHash": "475faee86f2d6ba1838915ed8a91b1359c602c65000000000000000000000001" }
+      },
+      {
+        "id": "e-crit-b-keel",
+        "relation": "verification",
+        "from": "critic_taste",
+        "to": "keel_gate",
+        "fromPort": "out",
+        "toPort": "in",
+        "delivery": { "order": "ordered", "idempotent": true, "timeoutMs": 60000, "maxRetries": 0 },
+        "authority": { "grant": ["execute"], "delegationDepth": 0 },
+        "provenance": { "sourceHash": "475faee86f2d6ba1838915ed8a91b1359c602c65000000000000000000000001" }
+      },
+      {
+        "id": "e-crit-c-keel",
+        "relation": "verification",
+        "from": "critic_mobile",
+        "to": "keel_gate",
+        "fromPort": "out",
+        "toPort": "in",
+        "delivery": { "order": "ordered", "idempotent": true, "timeoutMs": 60000, "maxRetries": 0 },
+        "authority": { "grant": ["execute"], "delegationDepth": 0 },
+        "provenance": { "sourceHash": "475faee86f2d6ba1838915ed8a91b1359c602c65000000000000000000000001" }
+      }
+    ]
+  },
+  "policies": {
+    "kinds": ["fanout", "reducer", "recursion"],
+    "fanIn": "reducer",
+    "reducer": "render_capture",
+    "dynamic": {
+      "allowed": true,
+      "maxChildren": 7,
+      "maxDepth": 2
+    }
+  },
+  "constraints": {
+    "budgets": {
+      "tokens": 250000,
+      "children": 7
+    },
+    "termination": {
+      "on": "verifier.succeeded"
+    }
+  },
+  "provenance": {
+    "source": "synergy-dream-loop-round-2",
+    "sourceHash": "475faee86f2d6ba1838915ed8a91b1359c602c65000000000000000000000001"
+  }
+}
