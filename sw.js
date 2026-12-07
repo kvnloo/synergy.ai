@@ -1,10 +1,13 @@
-const VERSION = "2026-09-09-quality-gate";
+const VERSION = "2026-12-06-living-atlas";
 const CACHE = `synergy-${VERSION}`;
 const SHELL = [
   "./",
   "./index.html",
   "./styles.css",
   "./app.js",
+  "./atlas-data.js",
+  "./atlas-core.js",
+  "./atlas-view.js",
   "./board.js",
   "./content.js",
   "./companion-bot.js",

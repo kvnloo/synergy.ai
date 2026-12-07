@@ -21,6 +21,7 @@ const CHROME =
   [
     `${process.env.HOME}/.omp/puppeteer/chrome/linux-150.0.7871.24/chrome-linux64/chrome`,
     `${process.env.HOME}/.cache/ms-playwright/chromium-1243/chrome-linux64/chrome`,
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
     "/usr/bin/google-chrome-stable",
     "/usr/bin/chromium"
   ].find((p) => p && existsSync(p));
@@ -99,6 +100,54 @@ async function run() {
       timeout: 10000
     });
     ok("boot SynCompanion");
+
+    // —— Living Systems Atlas boot, morph, layout switch, and brief launch
+    await page.waitForFunction(() => typeof window.SynergyAtlas?.getState === "function", {
+      timeout: 10000
+    });
+    const atlasBoot = await page.evaluate(() => window.SynergyAtlas.getState());
+    if (atlasBoot.nodeCount !== 36 || atlasBoot.edgeCount < 40) {
+      fail(`atlas boot unexpected counts (${JSON.stringify(atlasBoot)})`);
+    } else {
+      ok(`atlas boot (${atlasBoot.nodeCount} nodes, ${atlasBoot.edgeCount} edges)`);
+    }
+
+    await page.evaluate(() => {
+      window.SynergyAtlas.setLayout("radial");
+      window.SynergyAtlas.setPolarity(1);
+      window.SynergyAtlas.selectNode("perverse-incentives");
+    });
+    await new Promise((r) => setTimeout(r, 180));
+    const atlasMorph = await page.evaluate(() => ({
+      state: window.SynergyAtlas.getState(),
+      heading: document.querySelector("#atlas-inspector h3")?.textContent || "",
+      briefBtns: document.querySelectorAll("#atlas-inspector [data-open-brief]").length
+    }));
+    if (
+      atlasMorph.state.layout !== "radial" ||
+      atlasMorph.state.targetPolarity !== 1 ||
+      !/Aligned Public Incentives/i.test(atlasMorph.heading) ||
+      atlasMorph.briefBtns < 1
+    ) {
+      fail(`atlas morph failed (${JSON.stringify(atlasMorph)})`);
+    } else {
+      ok(`atlas morph (${atlasMorph.state.layout} · ${atlasMorph.heading})`);
+    }
+
+    await page.click('#atlas-inspector [data-open-brief="sudan-access"]');
+    await page.waitForFunction(() => document.querySelector("#story-reader")?.open, {
+      timeout: 5000
+    });
+    ok("atlas brief opened seminar reader");
+    await page.click(".reader-close");
+    await page.waitForFunction(() => !document.querySelector("#story-reader")?.open, {
+      timeout: 5000
+    });
+    await page.evaluate(() => {
+      window.SynergyAtlas.setLayout("chrysalis");
+      window.SynergyAtlas.setPolarity(0);
+      window.SynergyAtlas.clearSelection();
+    });
 
     // —— Reader scroll + theme
     await page.evaluate(() => {

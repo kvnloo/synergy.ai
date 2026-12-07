@@ -18,7 +18,7 @@
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
     <script type="module" src="app.js"></script>
   </head>
@@ -52,6 +52,7 @@
       </div>
 
       <nav class="topic-nav shell" id="site-nav" aria-label="Topics">
+        <a href="#systems-atlas" data-topic="atlas">Living Atlas</a>
         <a href="#latest" data-topic="all" class="is-active">Latest</a>
         <a href="#latest" data-topic="conflict">Conflict</a>
         <a href="#latest" data-topic="climate">Climate</a>
@@ -71,6 +72,85 @@
     </header>
 
     <main id="main">
+      <section class="systems-atlas" id="systems-atlas" data-atlas-theme="night" data-polarity="fracture" data-layout="chrysalis" aria-labelledby="atlas-heading">
+        <div class="shell atlas-shell">
+          <header class="atlas-header">
+            <div class="atlas-title-block">
+              <p class="eyebrow">Living systems atlas · 36 patterns · 6 domains</p>
+              <h2 id="atlas-heading">Every crisis is connected. <em>So is every lever.</em></h2>
+            </div>
+
+            <div class="atlas-controls-cluster">
+              <div class="atlas-polarity-box" role="group" aria-label="System polarity morph">
+                <div class="atlas-segmented">
+                  <button type="button" data-atlas-polarity="0" class="is-active" aria-pressed="true">Fracture</button>
+                  <button type="button" data-atlas-polarity="0.5" aria-pressed="false">Bridge</button>
+                  <button type="button" data-atlas-polarity="1" aria-pressed="false">Synergy</button>
+                </div>
+                <label class="atlas-slider-wrap" for="atlas-polarity-slider">
+                  <span class="sr-only">Morph continuously between Fracture and Synergy</span>
+                  <input id="atlas-polarity-slider" type="range" min="0" max="100" value="0" step="1">
+                  <span class="atlas-polarity-readout" id="atlas-polarity-readout">Fracture · Metacrisis (0%)</span>
+                </label>
+              </div>
+
+              <div class="atlas-layout-switch" role="group" aria-label="Atlas geometry">
+                <button type="button" data-atlas-layout="chrysalis" class="is-active" aria-pressed="true">Chrysalis</button>
+                <button type="button" data-atlas-layout="radial" aria-pressed="false">Radial</button>
+                <button type="button" data-atlas-layout="flow" aria-pressed="false">Flow</button>
+              </div>
+            </div>
+          </header>
+
+          <div class="atlas-workspace">
+            <div class="atlas-stage" id="atlas-stage">
+              <div class="atlas-toolbar-top">
+                <div class="atlas-domain-bar" role="group" aria-label="Filter by domain">
+                  <button type="button" data-atlas-domain="all" class="is-active" aria-pressed="true">All</button>
+                  <button type="button" data-atlas-domain="ecology" aria-pressed="false">Ecology</button>
+                  <button type="button" data-atlas-domain="power" aria-pressed="false">Power</button>
+                  <button type="button" data-atlas-domain="perception" aria-pressed="false">Perception</button>
+                  <button type="button" data-atlas-domain="technology" aria-pressed="false">Technology</button>
+                  <button type="button" data-atlas-domain="culture" aria-pressed="false">Culture</button>
+                  <button type="button" data-atlas-domain="knowing" aria-pressed="false">Knowing</button>
+                </div>
+
+                <div class="atlas-utility-bar">
+                  <label class="atlas-search-wrap" for="atlas-search">
+                    <span class="sr-only">Filter atlas patterns</span>
+                    <input id="atlas-search" type="search" autocomplete="off" placeholder="Filter patterns…">
+                  </label>
+                  <button type="button" id="atlas-brief-only" class="atlas-chip-btn" aria-pressed="false" title="Show only patterns linked to primary-source Synergy briefs">Briefs</button>
+                  <button type="button" id="atlas-theme-toggle" class="atlas-chip-btn" aria-pressed="false">Paper ink</button>
+                  <button type="button" id="atlas-sound-toggle" class="atlas-chip-btn" aria-pressed="false" title="Toggle subtle harmonic feedback">Sound</button>
+                  <button type="button" id="atlas-immerse-toggle" class="atlas-chip-btn is-immerse-btn" aria-pressed="false">Immerse</button>
+                </div>
+              </div>
+
+              <div class="atlas-canvas-wrap">
+                <canvas id="atlas-canvas" tabindex="0" role="application" aria-label="Interactive Living Systems Atlas — pan, zoom, and click any node to inspect causal links and primary-source briefings"></canvas>
+
+                <div class="atlas-camera-controls" aria-label="Map zoom controls">
+                  <button type="button" id="atlas-zoom-in" aria-label="Zoom in">+</button>
+                  <button type="button" id="atlas-zoom-out" aria-label="Zoom out">−</button>
+                  <button type="button" id="atlas-reset" aria-label="Reset map view">Reset</button>
+                </div>
+
+                <div class="atlas-thread-banner" id="atlas-thread-banner" hidden></div>
+              </div>
+              <p class="sr-only" id="atlas-live-status" aria-live="polite"></p>
+            </div>
+
+            <aside class="atlas-inspector" id="atlas-inspector" aria-label="Pattern inspector" aria-live="polite"></aside>
+          </div>
+
+          <details class="atlas-directory">
+            <summary><span>Browse all 36 Fracture ↔ Synergy patterns as plain text</span><span>6 domains · 9 linked briefings</span></summary>
+            <div class="atlas-directory-grid" id="atlas-directory-list"></div>
+          </details>
+        </div>
+      </section>
+
       <section class="hero shell" id="top" aria-labelledby="lead-title">
         <aside class="most-read section-rule" aria-labelledby="most-read-title">
           <div class="section-heading">
@@ -107,7 +187,7 @@
               <span class="map-marker marker-three"></span>
               <p>ACCESS<br>IS THE<br>STORY</p>
             </div>
-            <span class="art-credit">A field-note view, not a live map</span>
+            <span class="art-credit">Primary-source dossier · 4 lenses · 15 sources</span>
           </a>
           <div class="story-meta"><span>Conflict</span><span>7 min briefing</span></div>
           <h1 id="lead-title"><a class="article-link" href="#story-reader" data-article="sudan-access">A crisis is also a logistics system. Sudan shows where it breaks.</a></h1>

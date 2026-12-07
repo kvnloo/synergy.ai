@@ -1,6 +1,7 @@
 import { articles } from "./content.js";
 import { setupSynCompanion } from "./companion-bot.js";
 import { setupBoard } from "./board.js";
+import { setupSystemsAtlas } from "./atlas-view.js";
 import { buildPrompts, primingText, loadState, saveState, grade, dueCards, renderRecall, scoreExplanation, shuffleSteps } from "./recall.js";
 import { diversityStats, renderSeminarMarkup, escapeHtml } from "./perspectives.js";
 import {
@@ -10,7 +11,7 @@ import {
   pickDailyClaim
 } from "./trust.js";
 
-const NON_FILTER_TOPICS = new Set(["projects", "contribute"]);
+const NON_FILTER_TOPICS = new Set(["atlas", "projects", "contribute"]);
 const TASK_QUEUE_NEW = "https://github.com/kvnloo/synergy-tasks/issues/new";
 
 const dispatches = [
@@ -2136,6 +2137,7 @@ readerStage.addEventListener("touchend", (event) => {
 }, { passive: true });
 
 reader.addEventListener("close", () => {
+  if (reader.open) return;
   stopReaderProgressFrame();
   window.clearTimeout(readerInteractionTimer);
   readerInteractionPaused = false;
@@ -2190,6 +2192,14 @@ document.querySelector("#current-date").textContent = new Intl.DateTimeFormat("e
 document.querySelector("#current-year").textContent = today.getFullYear();
 completeOpenRouterConnection();
 setupSynCompanion({ motion: SynergyMotion });
+setupSystemsAtlas({
+  root: document.querySelector("#systems-atlas"),
+  articles,
+  onOpenArticle: (articleId) => openArticle(articleId),
+  onMoodHint: (_mood) => {
+    window.SynCompanion?.setExpression?.("curious");
+  }
+});
 boardApi = setupBoard({
   articles,
   companion: {

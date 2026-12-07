@@ -5,7 +5,7 @@
 
 schema_version: 1
 product: synergy.ai
-updated: 2026-09-09
+updated: 2026-12-06
 
 # ── Product ethos ──────────────────────────────────────────────
 # E0–E3 = published editorial code (#principles).
@@ -204,6 +204,29 @@ features:
       - sw.js
     tests:
       - scripts/check-trace.mjs#sw-shell
+
+  F-systems-atlas:
+    name: Living Systems Atlas (Chrysalis / Radial / Flow)
+    ethos: [E0, E1, E2, E5, E6, E8]
+    acceptance: >
+      Interactive 36-pattern dual-polarity (Fracture ↔ Synergy) systems map across 6 domains
+      with Chrysalis/Radial/Flow layouts, live causal filaments, guided threads, Observatory/Paper
+      themes, and direct links into all Synergy primary-source seminars.
+    ui:
+      - index.html#systems-atlas
+      - styles.css .systems-atlas / .atlas-*
+      - atlas-view.js
+      - app.js setupSystemsAtlas wiring
+    backend:
+      - atlas-data.js
+      - atlas-core.js
+      - sw.js SHELL
+    tests:
+      - test/unit/atlas.test.js
+      - test/property/atlas.prop.test.js
+      - smoke:atlas-boot
+      - smoke:atlas-morph
+      - smoke:atlas-brief
 
   F-quality-gate:
     name: Layered quality orchestration

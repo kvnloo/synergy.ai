@@ -144,6 +144,9 @@ class CompanionHandler(BaseHTTPRequestHandler):
         files = {
             "/app/": "index.html",
             "/app/app.js": "app.js",
+            "/app/atlas-data.js": "atlas-data.js",
+            "/app/atlas-core.js": "atlas-core.js",
+            "/app/atlas-view.js": "atlas-view.js",
             "/app/content.js": "content.js",
             "/app/styles.css": "styles.css",
             "/app/favicon.svg": "favicon.svg",

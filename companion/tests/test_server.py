@@ -110,6 +110,16 @@ class CompanionServerTests(unittest.TestCase):
         self.assertEqual(captured["timeout"], 90)
         self.assertNotIn("sk-provider-secret", json.dumps(payload))
 
+    def test_app_serves_atlas_modules(self):
+        for asset in ("/app/atlas-data.js", "/app/atlas-core.js", "/app/atlas-view.js"):
+            connection = http.client.HTTPConnection("127.0.0.1", self.server.server_port, timeout=3)
+            connection.request("GET", asset, headers={"Host": f"127.0.0.1:{self.server.server_port}"})
+            response = connection.getresponse()
+            body = response.read()
+            connection.close()
+            self.assertEqual(response.status, 200, asset)
+            self.assertGreater(len(body), 100, asset)
+
     def test_jobs_busy_returns_409(self):
         busy_job = Job("busy", kind="run", status="running")
         self.server.jobs._jobs[busy_job.id] = busy_job
