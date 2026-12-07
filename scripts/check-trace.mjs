@@ -90,14 +90,25 @@ function main() {
   }
 
   const sw = readFileSync(join(root, "sw.js"), "utf8");
-  for (const mod of ["companion-physics.js", "atlas-data.js", "atlas-core.js", "atlas-view.js"]) {
+  for (const mod of [
+    "companion-physics.js",
+    "strata-data.js",
+    "strata-core.js",
+    "strata-view.js",
+    "atlas-data.js",
+    "atlas-core.js",
+    "atlas-view.js"
+  ]) {
     if (!sw.includes(mod)) fail(`sw.js SHELL missing ${mod}`);
   }
-  console.log("  ok  sw shell includes companion-physics.js and atlas modules");
+  console.log("  ok  sw shell includes companion-physics.js, strata, and atlas modules");
 
   const smokeSrc = readFileSync(join(root, "scripts/smoke-ui.mjs"), "utf8");
   for (const label of [
     "boot SynCompanion",
+    "strata boot",
+    "strata drill",
+    "strata brief",
     "atlas boot",
     "atlas morph",
     "atlas brief",
@@ -119,12 +130,14 @@ function main() {
   // Bidirectional: test files → @feature
   const testFiles = [
     "test/unit/atlas.test.js",
+    "test/unit/strata.test.js",
     "test/unit/content.test.js",
     "test/unit/perspectives.test.js",
     "test/unit/physics.test.js",
     "test/unit/recall.test.js",
     "test/unit/trust.test.js",
     "test/property/atlas.prop.test.js",
+    "test/property/strata.prop.test.js",
     "test/property/physics.prop.test.js",
     "test/property/recall.prop.test.js"
   ];

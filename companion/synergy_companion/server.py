@@ -144,6 +144,9 @@ class CompanionHandler(BaseHTTPRequestHandler):
         files = {
             "/app/": "index.html",
             "/app/app.js": "app.js",
+            "/app/strata-data.js": "strata-data.js",
+            "/app/strata-core.js": "strata-core.js",
+            "/app/strata-view.js": "strata-view.js",
             "/app/atlas-data.js": "atlas-data.js",
             "/app/atlas-core.js": "atlas-core.js",
             "/app/atlas-view.js": "atlas-view.js",

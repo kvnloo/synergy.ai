@@ -3533,3 +3533,861 @@ html.atlas-immersed body {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* ==========================================================================
+   EPISODIC / EPISTEMIC STRATA — Archival Broadsheet Reality Bench
+   Round-2 synthesis: V5 Stratigraphic Spine + V2 Chromatic Umwelt +
+   V4 Archival Drafting Craft + V6 Mobile 390px Ergonomics
+   ========================================================================== */
+
+.epistemic-strata {
+  background: var(--paper, #f3efe4);
+  color: var(--ink, #102541);
+  border-bottom: 2px solid var(--ink, #102541);
+  padding: 18px 0 30px;
+}
+
+.strata-shell {
+  display: grid;
+  gap: 12px;
+}
+
+.strata-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  border-bottom: 1px solid rgba(16, 37, 65, 0.2);
+  padding-bottom: 8px;
+}
+
+.strata-case-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  align-items: center;
+}
+
+.strata-case-tab {
+  appearance: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: rgba(16, 37, 65, 0.68);
+  padding: 6px 2px;
+  font: 500 0.84rem/1.25 var(--sans, "DM Sans", system-ui, sans-serif);
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  cursor: pointer;
+  transition: color 140ms ease, border-color 140ms ease;
+}
+
+.strata-case-tab:hover {
+  color: var(--ink, #102541);
+}
+
+.strata-case-tab.is-active {
+  color: var(--ink, #102541);
+  border-bottom-color: var(--orange, #e5522d);
+  font-weight: 700;
+}
+
+.strata-case-code {
+  font: 500 0.72rem/1 var(--mono, "DM Mono", monospace);
+  color: var(--orange, #e5522d);
+}
+
+.strata-lab-pill {
+  font: 500 0.72rem/1.2 var(--mono, "DM Mono", monospace);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ink, #102541);
+  text-decoration: none;
+  padding: 4px 8px;
+  border: 1px solid rgba(16, 37, 65, 0.28);
+  background: rgba(248, 245, 236, 0.7);
+}
+
+.strata-lab-pill:hover {
+  border-color: var(--orange, #e5522d);
+  color: var(--orange, #e5522d);
+}
+
+.strata-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 12px 24px;
+  align-items: end;
+}
+
+.strata-attention-gap {
+  margin: 0 0 4px;
+  font: 500 0.72rem/1.35 var(--mono, "DM Mono", monospace);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--orange, #e5522d);
+}
+
+.strata-headline-wrap h2 {
+  margin: 0;
+  font: 400 clamp(1.75rem, 2.9vw, 2.55rem)/1.04 var(--serif, "Instrument Serif", Georgia, serif);
+  letter-spacing: -0.015em;
+  color: var(--ink, #102541);
+}
+
+.strata-drill-wrap {
+  display: grid;
+  gap: 6px;
+}
+
+.strata-drill-caption {
+  margin: 0;
+  font: 500 0.7rem/1.2 var(--mono, "DM Mono", monospace);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: rgba(16, 37, 65, 0.65);
+}
+
+.strata-drill-bar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border: 1px solid var(--ink, #102541);
+  background: #f8f5ec;
+}
+
+.strata-drill-btn {
+  appearance: none;
+  border: 0;
+  border-right: 1px solid rgba(16, 37, 65, 0.22);
+  background: transparent;
+  color: var(--ink, #102541);
+  padding: 8px 9px;
+  min-height: 44px;
+  text-align: left;
+  cursor: pointer;
+  display: grid;
+  gap: 2px;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.strata-drill-btn:last-child {
+  border-right: 0;
+}
+
+.strata-drill-btn:hover {
+  background: rgba(16, 37, 65, 0.06);
+}
+
+.strata-drill-btn.is-active {
+  background: var(--ink, #102541);
+  color: var(--paper, #f3efe4);
+}
+
+.strata-drill-btn.is-triangulate.is-active {
+  background: #1b6f50;
+  color: #f6f4ec;
+}
+
+.strata-drill-layer {
+  font: 500 0.66rem/1 var(--mono, "DM Mono", monospace);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.78;
+}
+
+.strata-drill-label {
+  font: 600 0.78rem/1.2 var(--sans, "DM Sans", system-ui, sans-serif);
+}
+
+.strata-drill-short {
+  display: none;
+  font: 600 0.74rem/1.15 var(--sans, "DM Sans", system-ui, sans-serif);
+}
+
+.strata-telemetry {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 16px;
+  padding: 7px 12px;
+  border-top: 1px solid rgba(16, 37, 65, 0.25);
+  border-bottom: 1px solid rgba(16, 37, 65, 0.25);
+  background: #ece6d7;
+  font: 500 0.74rem/1.35 var(--mono, "DM Mono", monospace);
+}
+
+.strata-telemetry[data-status="echo-loop"] .strata-tel-verdict {
+  color: #b43213;
+}
+
+.strata-telemetry[data-status="triangulated"] .strata-tel-verdict {
+  color: #145a40;
+}
+
+.strata-tel-split {
+  color: rgba(16, 37, 65, 0.74);
+}
+
+.strata-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.strata-plate {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 38px;
+  border: 1px solid var(--ink, #102541);
+  background: #f8f5ec;
+}
+
+.strata-ruler {
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid rgba(16, 37, 65, 0.24);
+  background: #ece6d7;
+}
+
+.strata-ruler-tick {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  padding: 8px 6px 4px 2px;
+  border-bottom: 1px solid rgba(16, 37, 65, 0.16);
+  font: 500 0.66rem/1 var(--mono, "DM Mono", monospace);
+  color: rgba(16, 37, 65, 0.72);
+  box-sizing: border-box;
+}
+
+.strata-ruler-tick:last-child {
+  border-bottom: 0;
+}
+
+.strata-ruler-tick.is-active {
+  color: var(--ink, #102541);
+  font-weight: 700;
+  background: rgba(16, 37, 65, 0.08);
+}
+
+.strata-stack {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.strata-band {
+  appearance: none;
+  border: 0;
+  border-bottom: 1px solid rgba(16, 37, 65, 0.22);
+  border-left: 4px solid transparent;
+  width: 100%;
+  text-align: left;
+  padding: 9px 13px 10px;
+  background: #f8f5ec;
+  color: var(--ink, #102541);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 5px;
+  box-sizing: border-box;
+  transition: background-color 140ms ease, border-left-color 140ms ease;
+}
+
+.strata-band:last-child {
+  border-bottom: 0;
+}
+
+.strata-band:hover {
+  filter: brightness(0.985);
+}
+
+.strata-band.is-selected {
+  box-shadow: inset 0 0 0 1.5px var(--ink, #102541);
+}
+
+.strata-tone-vermilion {
+  background: #f7eae2;
+  border-left-color: #e5522d;
+}
+
+.strata-tone-prussian {
+  background: #eef2f5;
+  border-left-color: #1d5f8a;
+}
+
+.strata-tone-ochre {
+  background: #f6efe0;
+  border-left-color: #94691c;
+}
+
+.strata-tone-verdigris {
+  background: #e9f2ec;
+  border-left-color: #1b6f50;
+}
+
+.strata-tone-monochrome {
+  background:
+    repeating-linear-gradient(
+      135deg,
+      rgba(16, 37, 65, 0.042) 0 4px,
+      transparent 4px 11px
+    ),
+    #eceae2;
+  border-left-color: #2b3137;
+}
+
+.strata-band-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  width: 100%;
+}
+
+.strata-band-id {
+  font: 600 0.68rem/1.2 var(--mono, "DM Mono", monospace);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(16, 37, 65, 0.72);
+}
+
+.strata-tone-vermilion .strata-band-id {
+  color: #b43213;
+}
+
+.strata-tone-verdigris .strata-band-id {
+  color: #145a40;
+}
+
+.strata-band-name {
+  font: 700 0.78rem/1.25 var(--sans, "DM Sans", system-ui, sans-serif);
+  color: var(--ink, #102541);
+}
+
+.strata-band-pct {
+  margin-left: auto;
+  font: 500 0.68rem/1.2 var(--mono, "DM Mono", monospace);
+  color: rgba(16, 37, 65, 0.64);
+}
+
+.strata-band-body {
+  display: grid;
+  gap: 5px;
+  width: 100%;
+}
+
+.strata-band-lead {
+  margin: 0;
+  font: 600 0.88rem/1.32 var(--serif-body, "Newsreader", Georgia, serif);
+  color: var(--ink, #102541);
+  overflow-wrap: anywhere;
+}
+
+.strata-band-sub {
+  margin: 0;
+  font: 500 0.74rem/1.35 var(--sans, "DM Sans", system-ui, sans-serif);
+  color: rgba(16, 37, 65, 0.74);
+}
+
+.strata-band-foot {
+  margin: 0;
+  font: 500 0.7rem/1.3 var(--mono, "DM Mono", monospace);
+  color: #b43213;
+}
+
+.strata-echo-row,
+.strata-l0-markers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.strata-echo-row span {
+  font: 500 0.67rem/1.25 var(--mono, "DM Mono", monospace);
+  padding: 2px 6px;
+  border: 1px solid rgba(229, 82, 45, 0.34);
+  background: rgba(255, 250, 246, 0.85);
+  color: #8f2810;
+}
+
+.strata-l0-markers span {
+  font: 500 0.68rem/1.25 var(--mono, "DM Mono", monospace);
+  padding: 2px 6px;
+  border: 1px solid rgba(43, 49, 55, 0.35);
+  background: rgba(248, 246, 240, 0.88);
+  color: #1f252b;
+}
+
+.strata-cadence-pair {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  font-size: 0.82rem;
+  line-height: 1.35;
+}
+
+.strata-flat-chip {
+  font: 500 0.72rem/1.3 var(--mono, "DM Mono", monospace);
+  padding: 2px 6px;
+  border: 1px solid rgba(148, 105, 28, 0.35);
+  background: rgba(255, 252, 244, 0.82);
+  color: #694910;
+}
+
+.strata-cadence-sep {
+  font: 700 0.85rem/1 var(--mono, "DM Mono", monospace);
+  color: var(--orange, #e5522d);
+}
+
+.strata-spoken-line {
+  font: italic 0.84rem/1.35 var(--serif-body, "Newsreader", Georgia, serif);
+  color: var(--ink, #102541);
+}
+
+.strata-band[data-compact="true"] .strata-echo-row,
+.strata-band[data-compact="true"] .strata-band-foot,
+.strata-band[data-compact="true"] .strata-cadence-sep,
+.strata-band[data-compact="true"] .strata-spoken-line {
+  display: none;
+}
+
+.strata-gutter {
+  border-left: 1px solid rgba(16, 37, 65, 0.22);
+  background: #f3efe4;
+  position: relative;
+  overflow: hidden;
+}
+
+.strata-gutter canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Right Column: Archival Paper Core Sample Dossier (ZERO dark-panel flip) */
+.strata-dossier {
+  border: 1px solid var(--ink, #102541);
+  background: #f8f5ec;
+  padding: 15px 16px 16px;
+  display: grid;
+  gap: 11px;
+}
+
+.strata-dossier-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(16, 37, 65, 0.2);
+}
+
+.strata-dossier-eyebrow {
+  margin: 0 0 2px;
+  font: 500 0.68rem/1.2 var(--mono, "DM Mono", monospace);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--orange, #e5522d);
+}
+
+.strata-dossier-head h3 {
+  margin: 0;
+  font: 400 1.48rem/1.08 var(--serif, "Instrument Serif", Georgia, serif);
+  color: var(--ink, #102541);
+}
+
+.strata-drill-chip {
+  font: 600 0.68rem/1.2 var(--mono, "DM Mono", monospace);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 4px 8px;
+  border: 1px solid var(--ink, #102541);
+  background: var(--paper, #f3efe4);
+}
+
+.strata-umwelt-box {
+  display: grid;
+  gap: 6px;
+  padding: 9px 10px;
+  border: 1px solid rgba(16, 37, 65, 0.2);
+  background: var(--paper, #f3efe4);
+}
+
+.strata-umwelt-row {
+  display: grid;
+  grid-template-columns: 82px minmax(0, 1fr);
+  gap: 8px;
+  align-items: baseline;
+}
+
+.strata-umwelt-row p {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--ink, #102541);
+}
+
+.strata-umwelt-tag {
+  font: 600 0.65rem/1.25 var(--mono, "DM Mono", monospace);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #145a40;
+}
+
+.strata-umwelt-row.is-blind .strata-umwelt-tag {
+  color: #b43213;
+}
+
+.strata-sample-quote {
+  padding: 10px 12px;
+  border-left: 3px solid var(--ink, #102541);
+  background: #f3efe4;
+  display: grid;
+  gap: 5px;
+}
+
+.strata-sample-quote.is-l4 {
+  border-left-color: #e5522d;
+  background: #f7eae2;
+}
+
+.strata-sample-quote.is-l0 {
+  border-left-color: #2b3137;
+  background: #eceae2;
+}
+
+.strata-sample-kicker {
+  margin: 0;
+  font: 600 0.66rem/1.25 var(--mono, "DM Mono", monospace);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: rgba(16, 37, 65, 0.72);
+}
+
+.strata-sample-second {
+  margin-top: 6px;
+}
+
+.strata-sample-headline {
+  margin: 0;
+  font: 600 0.9rem/1.3 var(--sans, "DM Sans", system-ui, sans-serif);
+  color: var(--ink, #102541);
+}
+
+.strata-sample-quote p {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.45;
+}
+
+.strata-sample-quote blockquote {
+  margin: 0;
+  font: 400 0.9rem/1.44 var(--serif-body, "Newsreader", Georgia, serif);
+  color: var(--ink, #102541);
+}
+
+.strata-mono-note {
+  font: 500 0.74rem/1.35 var(--mono, "DM Mono", monospace);
+  color: #394149;
+}
+
+.strata-compression-note {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: rgba(16, 37, 65, 0.78);
+}
+
+.strata-synthesis-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.strata-synth-card {
+  padding: 8px 10px;
+  border: 1px solid rgba(16, 37, 65, 0.18);
+  background: var(--paper, #f3efe4);
+}
+
+.strata-synth-card.is-holds.is-converged {
+  border-color: #1b6f50;
+  background: #e9f2ec;
+}
+
+.strata-synth-card.is-lever {
+  border-left: 3px solid #1b6f50;
+  background: #f2f5ee;
+}
+
+.strata-synth-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 10px;
+  margin-bottom: 3px;
+}
+
+.strata-synth-card h4 {
+  margin: 0 0 3px;
+  font: 600 0.67rem/1.2 var(--mono, "DM Mono", monospace);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(16, 37, 65, 0.76);
+}
+
+.strata-synth-head h4 {
+  margin: 0;
+}
+
+.strata-synth-head span {
+  font: 600 0.64rem/1.2 var(--mono, "DM Mono", monospace);
+  color: #145a40;
+}
+
+.strata-synth-card p {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.42;
+  color: var(--ink, #102541);
+}
+
+.strata-receipts {
+  border-top: 1px solid rgba(16, 37, 65, 0.2);
+  padding-top: 9px;
+  display: grid;
+  gap: 6px;
+}
+
+.strata-receipts-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 10px;
+  font: 500 0.68rem/1.2 var(--mono, "DM Mono", monospace);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: rgba(16, 37, 65, 0.68);
+}
+
+.strata-receipts-head h4 {
+  margin: 0;
+  font: inherit;
+  color: var(--ink, #102541);
+  font-weight: 700;
+}
+
+.strata-receipt-list {
+  display: grid;
+  gap: 5px;
+}
+
+.strata-receipt-link {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  align-items: baseline;
+  text-decoration: none;
+  padding: 5px 8px;
+  border: 1px solid rgba(16, 37, 65, 0.16);
+  background: var(--paper, #f3efe4);
+  color: var(--ink, #102541);
+  font-size: 0.78rem;
+  line-height: 1.35;
+}
+
+.strata-receipt-link strong {
+  font: 600 0.72rem/1.2 var(--mono, "DM Mono", monospace);
+  color: var(--orange, #e5522d);
+}
+
+.strata-receipt-link:hover {
+  border-color: var(--ink, #102541);
+}
+
+.strata-dossier-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding-top: 4px;
+}
+
+.strata-open-seminar {
+  appearance: none;
+  border: 1px solid var(--ink, #102541);
+  background: var(--ink, #102541);
+  color: var(--paper, #f3efe4);
+  padding: 10px 14px;
+  min-height: 44px;
+  font: 600 0.82rem/1.2 var(--sans, "DM Sans", system-ui, sans-serif);
+  cursor: pointer;
+}
+
+.strata-open-seminar:hover {
+  background: var(--orange, #e5522d);
+  border-color: var(--orange, #e5522d);
+}
+
+.strata-dream-link {
+  font: 500 0.74rem/1.3 var(--mono, "DM Mono", monospace);
+  color: var(--ink, #102541);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Five-layer projection stack inside #principles */
+.projection-ladder {
+  grid-column: 1 / -1;
+  margin-top: 28px;
+  padding-top: 22px;
+  border-top: 1px solid rgba(16, 37, 65, 0.22);
+}
+
+.projection-ladder-head h3 {
+  margin: 6px 0 14px;
+  font: 400 clamp(1.45rem, 2.4vw, 2rem)/1.1 var(--serif, "Instrument Serif", Georgia, serif);
+}
+
+.projection-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  border: 1px solid rgba(16, 37, 65, 0.24);
+  background: #f8f5ec;
+}
+
+.projection-steps li {
+  padding: 12px 13px;
+  border-right: 1px solid rgba(16, 37, 65, 0.16);
+  display: grid;
+  align-content: start;
+  gap: 5px;
+}
+
+.projection-steps li:last-child {
+  border-right: 0;
+}
+
+.projection-steps span {
+  font: 600 0.68rem/1.2 var(--mono, "DM Mono", monospace);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--orange, #e5522d);
+}
+
+.projection-steps strong {
+  font: 700 0.86rem/1.25 var(--sans, "DM Sans", system-ui, sans-serif);
+  color: var(--ink, #102541);
+}
+
+.projection-steps p {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.42;
+  color: rgba(16, 37, 65, 0.78);
+}
+
+@media (max-width: 1020px) {
+  .strata-header {
+    grid-template-columns: 1fr;
+  }
+  .strata-workspace {
+    grid-template-columns: 1fr;
+  }
+  .projection-steps {
+    grid-template-columns: 1fr;
+  }
+  .projection-steps li {
+    border-right: 0;
+    border-bottom: 1px solid rgba(16, 37, 65, 0.16);
+  }
+  .projection-steps li:last-child {
+    border-bottom: 0;
+  }
+}
+
+@media (max-width: 760px) {
+  .epistemic-strata {
+    padding: 10px 0 22px;
+  }
+  .strata-shell {
+    gap: 8px;
+  }
+  .strata-topbar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 6px;
+  }
+  .strata-topbar::-webkit-scrollbar {
+    display: none;
+  }
+  .strata-case-tabs {
+    flex-wrap: nowrap;
+    gap: 12px;
+    flex: 0 0 auto;
+  }
+  .strata-case-tab {
+    white-space: nowrap;
+    padding: 8px 2px;
+    font-size: 0.8rem;
+  }
+  .strata-lab-pill {
+    display: none;
+  }
+  .strata-headline-wrap h2 {
+    font-size: 1.62rem;
+    line-height: 1.06;
+  }
+  .strata-drill-caption {
+    display: none;
+  }
+  .strata-drill-btn {
+    padding: 6px 5px;
+    min-height: 44px;
+    text-align: center;
+    justify-items: center;
+  }
+  .strata-drill-label {
+    display: none;
+  }
+  .strata-drill-short {
+    display: block;
+  }
+  .strata-plate {
+    grid-template-columns: 36px minmax(0, 1fr) 20px;
+  }
+  .strata-ruler-tick {
+    padding: 8px 4px 4px 2px;
+    font-size: 0.58rem;
+  }
+  .strata-synthesis-grid {
+    grid-template-columns: 1fr;
+  }
+  .strata-band {
+    padding: 8px 9px;
+  }
+  .strata-band-lead {
+    font-size: 0.84rem;
+  }
+  .strata-umwelt-row {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+  /* Dedicated safe bottom clearance so floating #syn-buddy never occludes controls */
+  .strata-dossier,
+  .atlas-inspector {
+    padding-bottom: 92px;
+  }
+}

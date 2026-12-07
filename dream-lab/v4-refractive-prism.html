@@ -1,0 +1,1446 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f3efe4">
+    <meta name="description" content="Synergy Dream 04: The Refractive Prism Bench — Newtonian optical dispersion engraved natively on broadsheet newsprint.">
+    <title>Synergy · Dream 04 / The Refractive Prism Bench</title>
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Instrument+Serif:ital@0;1&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+    <style>
+      :root {
+        --paper: #f3efe4;
+        --paper-light: #faf7ef;
+        --paper-deep: #e8e1d2;
+        --paper-tint: #ede7d8;
+        --ink: #102541;
+        --ink-mid: #283c56;
+        --ink-soft: #516071;
+        --line: rgba(16, 37, 65, 0.22);
+        --line-strong: rgba(16, 37, 65, 0.56);
+        --line-faint: rgba(16, 37, 65, 0.11);
+        --vermilion: #e5522d;
+        --vermilion-ink: #b83315;
+        --plum: #6c3a99;
+        --plum-ink: #5b2e85;
+        --cerulean: #1e6593;
+        --cerulean-ink: #17537a;
+        --sage: #227a54;
+        --sage-ink: #1b6545;
+        --ochre: #a66d14;
+        --ochre-ink: #87560c;
+        --brass: #966c22;
+        --mono: "DM Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+        --sans: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        --serif: "Newsreader", Georgia, "Times New Roman", serif;
+        --display: "Instrument Serif", "Newsreader", Georgia, serif;
+        --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      *, *::before, *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        background: var(--paper);
+        color: var(--ink);
+        -webkit-text-size-adjust: 100%;
+        overflow-x: clip;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background-color: var(--paper);
+        background-image:
+          radial-gradient(rgba(16, 37, 65, 0.032) 1px, transparent 0),
+          radial-gradient(rgba(150, 108, 34, 0.025) 1px, transparent 0);
+        background-size: 24px 24px, 38px 38px;
+        background-position: 0 0, 11px 13px;
+        color: var(--ink);
+        font-family: var(--sans);
+        line-height: 1.45;
+        -webkit-font-smoothing: antialiased;
+        overflow-x: clip;
+      }
+
+      button, input {
+        font: inherit;
+        color: inherit;
+      }
+
+      button {
+        cursor: pointer;
+        border-radius: 0;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--vermilion);
+        outline-offset: 2px;
+      }
+
+      .page-shell {
+        width: min(1400px, calc(100% - 48px));
+        margin-inline: auto;
+        padding-bottom: 56px;
+      }
+
+      /* ── Top Broadsheet Hairline Masthead ─────────────────────────── */
+      .masthead {
+        padding-top: 10px;
+      }
+
+      .masthead-ticker {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px 20px;
+        padding: 6px 0;
+        border-top: 3px solid var(--ink);
+        border-bottom: 1px solid var(--ink);
+        font-family: var(--mono);
+        font-size: 10px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      .masthead-brand {
+        font-weight: 500;
+        color: var(--ink);
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .masthead-brand strong {
+        font-weight: 700;
+        letter-spacing: 0.16em;
+      }
+
+      .masthead-mark {
+        display: inline-block;
+        width: 0;
+        height: 0;
+        border-left: 5px solid transparent;
+        border-right: 5px solid transparent;
+        border-bottom: 9px solid var(--vermilion);
+        transform: translateY(-1px);
+      }
+
+      .masthead-plate {
+        color: var(--ink-soft);
+      }
+
+      .masthead-stats {
+        color: var(--cerulean-ink);
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* ── 4-Case Editorial Index Strip (Zero SaaS Pills) ───────────── */
+      .case-index {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        border-bottom: 2px solid var(--ink);
+        background: transparent;
+      }
+
+      .case-tab {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2px;
+        padding: 8px 13px 9px;
+        border: 0;
+        border-right: 1px solid var(--line);
+        background: transparent;
+        text-align: left;
+        transition: background-color 160ms var(--ease);
+      }
+
+      .case-tab:last-child {
+        border-right: 0;
+      }
+
+      .case-tab::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 3px;
+        background: var(--vermilion);
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 220ms var(--ease);
+      }
+
+      .case-tab:hover {
+        background: rgba(16, 37, 65, 0.04);
+      }
+
+      .case-tab.is-active {
+        background: var(--paper-light);
+      }
+
+      .case-tab.is-active::after {
+        transform: scaleX(1);
+      }
+
+      .case-tab-top {
+        display: flex;
+        align-items: baseline;
+        gap: 7px;
+        width: 100%;
+      }
+
+      .case-num {
+        font-family: var(--mono);
+        font-size: 10px;
+        font-weight: 500;
+        color: var(--vermilion-ink);
+        letter-spacing: 0.08em;
+      }
+
+      .case-name {
+        font-family: var(--serif);
+        font-size: 16px;
+        font-weight: 600;
+        line-height: 1.15;
+        color: var(--ink);
+      }
+
+      .case-domain {
+        font-family: var(--mono);
+        font-size: 9.5px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--ink-soft);
+      }
+
+      /* ── Editorial Lead Banner ────────────────────────────────────── */
+      .case-headline-band {
+        display: grid;
+        grid-template-columns: minmax(0, 1.65fr) minmax(240px, 0.9fr);
+        gap: 14px 28px;
+        align-items: end;
+        padding: 11px 0 10px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .case-kicker {
+        margin: 0 0 3px;
+        font-family: var(--mono);
+        font-size: 10px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--vermilion-ink);
+      }
+
+      .case-title {
+        margin: 0;
+        font-family: var(--display);
+        font-size: clamp(24px, 2.5vw, 35px);
+        font-weight: 400;
+        line-height: 1.04;
+        letter-spacing: -0.01em;
+        color: var(--ink);
+      }
+
+      .case-gap-box {
+        border-left: 2px solid var(--ink);
+        padding: 2px 0 2px 14px;
+      }
+
+      .case-gap-label {
+        margin: 0 0 3px;
+        font-family: var(--mono);
+        font-size: 9.5px;
+        letter-spacing: 0.13em;
+        text-transform: uppercase;
+        color: var(--ink-soft);
+      }
+
+      .case-gap-text {
+        margin: 0;
+        font-family: var(--serif);
+        font-size: 14.5px;
+        font-weight: 500;
+        line-height: 1.3;
+        color: var(--ink);
+      }
+
+      /* ── Optical Bench Control Rail (Mechanical Engraved Strip) ───── */
+      .bench-rail-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px 18px;
+        padding: 7px 0;
+        border-bottom: 1px solid var(--ink);
+      }
+
+      .bench-readout-group {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 18px;
+        font-family: var(--mono);
+        font-size: 10.5px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .readout-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--ink-soft);
+      }
+
+      .readout-item strong {
+        color: var(--ink);
+        font-weight: 500;
+      }
+
+      .readout-item.is-converged strong {
+        color: var(--sage-ink);
+      }
+
+      .readout-item.is-collapsed strong {
+        color: var(--vermilion-ink);
+      }
+
+      .bench-levers {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+      }
+
+      /* Squared engraved brass/navy levers — zero pills */
+      .optical-lever {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 7px 11px;
+        border: 1px solid var(--ink);
+        background: var(--paper-light);
+        color: var(--ink);
+        font-family: var(--mono);
+        font-size: 10.5px;
+        font-weight: 500;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        transition: background-color 150ms var(--ease), border-color 150ms var(--ease), color 150ms var(--ease);
+      }
+
+      .optical-lever:hover {
+        background: var(--paper-deep);
+      }
+
+      .lever-notch {
+        width: 9px;
+        height: 9px;
+        border: 1px solid currentColor;
+        display: inline-block;
+        position: relative;
+        flex-shrink: 0;
+      }
+
+      .lever-notch::after {
+        content: "";
+        position: absolute;
+        inset: 2px;
+        background: transparent;
+      }
+
+      .optical-lever.lever-lens[aria-pressed="true"] {
+        border-color: var(--sage);
+        background: rgba(34, 122, 84, 0.12);
+        color: var(--sage-ink);
+      }
+
+      .optical-lever.lever-lens[aria-pressed="true"] .lever-notch::after {
+        background: var(--sage);
+      }
+
+      .optical-lever.lever-slab[aria-pressed="true"] {
+        border-color: var(--vermilion);
+        background: rgba(229, 82, 45, 0.13);
+        color: var(--vermilion-ink);
+      }
+
+      .optical-lever.lever-slab[aria-pressed="true"] .lever-notch::after {
+        background: var(--vermilion);
+      }
+
+      .vernier-dial-wrap {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 4px 10px;
+        border: 1px solid var(--line-strong);
+        background: transparent;
+        font-family: var(--mono);
+        font-size: 10px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--ink-soft);
+      }
+
+      .vernier-dial-wrap input[type="range"] {
+        width: 82px;
+        height: 16px;
+        accent-color: var(--ink);
+        cursor: ew-resize;
+      }
+
+      .vernier-dial-val {
+        min-width: 38px;
+        text-align: right;
+        color: var(--ink);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .bench-reset {
+        padding: 7px 9px;
+        border: 1px solid var(--line-strong);
+        background: transparent;
+        font-family: var(--mono);
+        font-size: 10px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--ink-soft);
+      }
+
+      .bench-reset:hover {
+        border-color: var(--ink);
+        color: var(--ink);
+        background: var(--paper-deep);
+      }
+
+      /* ── Hero Optical Bench Workspace (Canvas + Synchronized Right Wall) ── */
+      .bench-workspace {
+        display: grid;
+        grid-template-columns: minmax(0, 1.42fr) minmax(355px, 430px);
+        gap: 0;
+        border-bottom: 2px solid var(--ink);
+        position: relative;
+      }
+
+      .mobile-slit-banner {
+        display: none;
+      }
+
+      .optical-stage {
+        position: relative;
+        min-height: 580px;
+        background: transparent;
+      }
+
+      .optical-canvas-frame {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+      }
+
+      #optical-canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+      /* Left Entry Slit Plaque (Crisp HTML typography over left beam) */
+      .entry-slit-plaque {
+        position: absolute;
+        left: 26px;
+        top: 50%;
+        transform: translateY(-122%);
+        max-width: 238px;
+        padding: 7px 10px 8px;
+        border-left: 3px solid var(--ink);
+        border-top: 1px solid var(--line);
+        border-right: 1px solid var(--line);
+        border-bottom: 1px solid var(--ink);
+        background: rgba(250, 247, 239, 0.93);
+        pointer-events: none;
+        z-index: 3;
+      }
+
+      .entry-slit-tag {
+        display: block;
+        margin: 0 0 3px;
+        font-family: var(--mono);
+        font-size: 9px;
+        font-weight: 500;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--ink-soft);
+      }
+
+      .entry-slit-headline {
+        margin: 0;
+        font-family: var(--serif);
+        font-size: 16.5px;
+        font-weight: 600;
+        line-height: 1.18;
+        color: var(--ink);
+      }
+
+      .entry-slit-sub {
+        position: absolute;
+        left: 26px;
+        top: 50%;
+        transform: translateY(22px);
+        max-width: 232px;
+        padding: 4px 8px;
+        border-left: 2px solid var(--brass);
+        background: rgba(243, 239, 228, 0.88);
+        font-family: var(--mono);
+        font-size: 9.5px;
+        line-height: 1.35;
+        letter-spacing: 0.04em;
+        color: var(--ink-soft);
+        pointer-events: none;
+        z-index: 3;
+      }
+
+      /* Lower-Left Optical Stage Instrument Bay (Focal Crystallization / Slab / Ray Inspector) */
+      .stage-callout {
+        position: absolute;
+        left: 22px;
+        bottom: 34px;
+        width: min(268px, 39%);
+        padding: 9px 11px;
+        border: 1px solid var(--line-strong);
+        border-top: 3px solid var(--ink);
+        background: rgba(250, 247, 239, 0.95);
+        z-index: 4;
+        transition: border-color 180ms var(--ease), background-color 180ms var(--ease);
+      }
+
+      .stage-callout[data-mode="focus"] {
+        border-color: var(--sage);
+        border-top-width: 3px;
+        background: rgba(250, 247, 239, 0.97);
+      }
+
+      .stage-callout[data-mode="slab"] {
+        border-color: var(--vermilion);
+        border-top-width: 3px;
+        background: rgba(253, 244, 240, 0.97);
+      }
+
+      .stage-callout[data-mode="isolated"] {
+        border-top-width: 3px;
+      }
+
+      .stage-callout-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 5px;
+      }
+
+      .stage-callout-kicker {
+        font-family: var(--mono);
+        font-size: 9px;
+        font-weight: 500;
+        letter-spacing: 0.13em;
+        text-transform: uppercase;
+        color: var(--ink-soft);
+      }
+
+      .stage-callout[data-mode="focus"] .stage-callout-kicker {
+        color: var(--sage-ink);
+      }
+
+      .stage-callout[data-mode="slab"] .stage-callout-kicker {
+        color: var(--vermilion-ink);
+      }
+
+      .stage-callout-metric {
+        font-family: var(--mono);
+        font-size: 9.5px;
+        color: var(--ink);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .stage-callout-body {
+        margin: 0;
+        font-family: var(--serif);
+        font-size: 13.5px;
+        line-height: 1.38;
+        color: var(--ink);
+      }
+
+      .stage-callout-facts {
+        margin-top: 7px;
+        padding-top: 6px;
+        border-top: 1px solid var(--line);
+        font-family: var(--mono);
+        font-size: 9.5px;
+        line-height: 1.45;
+        color: var(--ink-mid);
+      }
+
+      .stage-callout-facts div + div {
+        margin-top: 3px;
+      }
+
+      .fact-tag-vis {
+        color: var(--sage-ink);
+        font-weight: 500;
+      }
+
+      .fact-tag-hid {
+        color: var(--vermilion-ink);
+        font-weight: 500;
+      }
+
+      .stage-drag-hint {
+        position: absolute;
+        right: 64px;
+        bottom: 6px;
+        font-family: var(--mono);
+        font-size: 9px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--ink-soft);
+        background: rgba(243, 239, 228, 0.85);
+        padding: 1px 6px;
+        pointer-events: none;
+        z-index: 3;
+      }
+
+      /* Mobile-only tactile slider bar right under canvas */
+      .mobile-controls {
+        display: none;
+      }
+
+      /* ── Right Wall: 5 Synchronized Broadsheet Quote Plates ───────── */
+      .quote-wall {
+        display: flex;
+        flex-direction: column;
+        border-left: 1px solid var(--ink);
+        background: var(--paper-light);
+        position: relative;
+      }
+
+      .quote-wall-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 7px 14px;
+        border-bottom: 1px solid var(--ink);
+        background: var(--paper-deep);
+        font-family: var(--mono);
+        font-size: 9.5px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--ink-soft);
+      }
+
+      .quote-wall-clear {
+        padding: 2px 6px;
+        border: 1px solid var(--line-strong);
+        background: var(--paper-light);
+        font-family: var(--mono);
+        font-size: 9px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--ink);
+      }
+
+      .quote-wall-clear[hidden] {
+        display: none;
+      }
+
+      .quote-plates {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+      }
+
+      .quote-plate {
+        position: relative;
+        flex: 1 1 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 3px;
+        width: 100%;
+        padding: 8px 13px 8px 16px;
+        border: 0;
+        border-bottom: 1px solid var(--line);
+        border-left: 4px solid var(--plate-ink, var(--ink));
+        background: var(--paper-light);
+        text-align: left;
+        transition:
+          background-color 150ms var(--ease),
+          opacity 180ms var(--ease),
+          border-left-width 150ms var(--ease);
+      }
+
+      .quote-plate:last-child {
+        border-bottom: 0;
+      }
+
+      /* Brass receptor notch flush with canvas edge */
+      .quote-plate::before {
+        content: "";
+        position: absolute;
+        left: -8px;
+        top: 50%;
+        width: 8px;
+        height: 8px;
+        margin-top: -4px;
+        border-radius: 50%;
+        background: var(--plate-ink, var(--ink));
+        border: 1.5px solid var(--paper-light);
+      }
+
+      .quote-plate:hover {
+        background: #fffdf8;
+      }
+
+      .quote-plate.is-isolated {
+        background: #fffdf8;
+        box-shadow: inset 0 0 0 1px var(--plate-ink, var(--ink));
+      }
+
+      .quote-plate.is-dimmed {
+        opacity: 0.36;
+      }
+
+      .quote-plate.is-ghosted {
+        opacity: 0.38;
+        background: var(--paper);
+        border-left-style: dashed;
+      }
+
+      .quote-plate.is-amplified {
+        background: rgba(229, 82, 45, 0.09);
+        box-shadow: inset 0 0 0 1px var(--vermilion);
+      }
+
+      .quote-plate.is-converged {
+        background: rgba(34, 122, 84, 0.055);
+      }
+
+      .plate-meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        font-family: var(--mono);
+        font-size: 9.5px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .plate-identity {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-width: 0;
+      }
+
+      .plate-shell-name {
+        font-weight: 500;
+        color: var(--plate-text, var(--ink));
+      }
+
+      .plate-layer {
+        color: var(--ink-soft);
+      }
+
+      .plate-optics {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        flex-shrink: 0;
+        color: var(--ink-soft);
+      }
+
+      .plate-angle {
+        font-weight: 500;
+        color: var(--plate-text, var(--ink));
+      }
+
+      .plate-headline {
+        margin: 0;
+        font-family: var(--serif);
+        font-size: 13.8px;
+        font-weight: 600;
+        line-height: 1.2;
+        color: var(--ink);
+      }
+
+      .plate-excerpt {
+        margin: 0;
+        font-family: var(--sans);
+        font-size: 11.5px;
+        line-height: 1.35;
+        color: var(--ink-mid);
+      }
+
+      .plate-status-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        margin-top: 2px;
+        font-family: var(--mono);
+        font-size: 9px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .plate-status-tag {
+        color: var(--ink-soft);
+      }
+
+      .plate-status-tag.tag-converge {
+        color: var(--sage-ink);
+        font-weight: 500;
+      }
+
+      .plate-status-tag.tag-miss {
+        color: var(--vermilion-ink);
+        font-weight: 500;
+      }
+
+      .plate-status-tag.tag-ghost {
+        color: var(--ink-soft);
+        text-decoration: line-through;
+      }
+
+      .plate-status-tag.tag-strobe {
+        color: var(--vermilion-ink);
+        font-weight: 500;
+      }
+
+      /* ── Broadsheet Analysis Columns Below the Optical Bench ──────── */
+      .editorial-ledger {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        border-bottom: 1px solid var(--ink);
+      }
+
+      .ledger-col {
+        padding: 18px 20px 20px;
+        border-right: 1px solid var(--line);
+      }
+
+      .ledger-col:first-child {
+        padding-left: 0;
+      }
+
+      .ledger-col:last-child {
+        border-right: 0;
+        padding-right: 0;
+      }
+
+      .ledger-col.is-highlighted {
+        background: rgba(34, 122, 84, 0.06);
+        padding-left: 16px;
+      }
+
+      .ledger-kicker {
+        margin: 0 0 6px;
+        font-family: var(--mono);
+        font-size: 9.5px;
+        font-weight: 500;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: var(--ink-soft);
+      }
+
+      .ledger-kicker.k-sage { color: var(--sage-ink); }
+      .ledger-kicker.k-vermilion { color: var(--vermilion-ink); }
+      .ledger-kicker.k-cerulean { color: var(--cerulean-ink); }
+
+      .ledger-text {
+        margin: 0;
+        font-family: var(--serif);
+        font-size: 16px;
+        line-height: 1.44;
+        color: var(--ink);
+      }
+
+      .ledger-sub {
+        margin: 10px 0 0;
+        padding-top: 9px;
+        border-top: 1px solid var(--line);
+        font-size: 13px;
+        line-height: 1.45;
+        color: var(--ink-mid);
+      }
+
+      .ledger-sub strong {
+        font-family: var(--mono);
+        font-size: 9.5px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--ink);
+      }
+
+      /* ── Physical Ground + Synergy Primary Brief + Layers Legend ──── */
+      .ground-band {
+        display: grid;
+        grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+        gap: 0;
+        border-bottom: 3px solid var(--ink);
+      }
+
+      .ground-panel {
+        padding: 18px 22px 20px 0;
+        border-right: 1px solid var(--line);
+      }
+
+      .ground-heading {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+
+      .ground-heading h2 {
+        margin: 0;
+        font-family: var(--serif);
+        font-size: 19px;
+        font-weight: 600;
+      }
+
+      .ground-badge {
+        font-family: var(--mono);
+        font-size: 9.5px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--sage-ink);
+      }
+
+      .ground-copy {
+        margin: 0 0 12px;
+        font-size: 14px;
+        line-height: 1.55;
+        color: var(--ink-mid);
+      }
+
+      .synergy-brief-line {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 6px 14px;
+        padding-top: 10px;
+        border-top: 1px solid var(--line);
+        font-family: var(--mono);
+        font-size: 10px;
+        letter-spacing: 0.05em;
+        color: var(--ink-soft);
+      }
+
+      .synergy-brief-line strong {
+        color: var(--ink);
+        font-weight: 500;
+      }
+
+      .layers-panel {
+        padding: 18px 0 20px 22px;
+      }
+
+      .layers-panel h3 {
+        margin: 0 0 10px;
+        font-family: var(--mono);
+        font-size: 10px;
+        font-weight: 500;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--ink-soft);
+      }
+
+      .layers-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+
+      .layers-list li {
+        display: grid;
+        grid-template-columns: 34px 48px minmax(0, 1fr);
+        gap: 8px;
+        align-items: baseline;
+        padding: 5px 0;
+        border-top: 1px solid var(--line-faint);
+        font-size: 12px;
+      }
+
+      .layers-list li:first-child {
+        border-top: 0;
+      }
+
+      .layer-id {
+        font-family: var(--mono);
+        font-size: 10px;
+        font-weight: 500;
+      }
+
+      .layer-depth {
+        font-family: var(--mono);
+        font-size: 9.5px;
+        color: var(--ink-soft);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .layer-desc strong {
+        font-weight: 600;
+        color: var(--ink);
+      }
+
+      .layer-desc span {
+        color: var(--ink-soft);
+      }
+
+      /* ── Mobile 390px Choreography ────────────────────────────────── */
+      @media (max-width: 979px) {
+        .page-shell {
+          width: min(100%, calc(100% - 24px));
+          padding-bottom: 36px;
+        }
+
+        .masthead-ticker {
+          font-size: 9px;
+          gap: 4px 12px;
+          padding: 7px 0;
+        }
+
+        .masthead-plate {
+          display: none;
+        }
+
+        .case-index {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .case-tab {
+          padding: 9px 10px 10px;
+          border-bottom: 1px solid var(--line);
+        }
+
+        .case-tab:nth-child(2n) {
+          border-right: 0;
+        }
+
+        .case-tab:nth-child(n + 3) {
+          border-bottom: 0;
+        }
+
+        .case-name {
+          font-size: 14px;
+        }
+
+        .case-headline-band {
+          grid-template-columns: 1fr;
+          gap: 10px;
+          padding: 12px 0;
+        }
+
+        .case-title {
+          font-size: 26px;
+        }
+
+        .bench-rail-bar {
+          padding: 8px 0;
+          gap: 8px;
+        }
+
+        .bench-readout-group {
+          font-size: 9.5px;
+          gap: 5px 12px;
+        }
+
+        .bench-levers {
+          width: 100%;
+          gap: 7px;
+        }
+
+        .optical-lever {
+          flex: 1 1 calc(50% - 4px);
+          justify-content: center;
+          padding: 8px 8px;
+          font-size: 9.5px;
+        }
+
+        .vernier-dial-wrap,
+        .bench-reset {
+          display: none;
+        }
+
+        .bench-workspace {
+          grid-template-columns: 1fr;
+        }
+
+        /* Compact top beam banner above mobile canvas */
+        .mobile-slit-banner {
+          display: block;
+          padding: 9px 11px;
+          border-bottom: 1px solid var(--line);
+          border-left: 3px solid var(--ink);
+          background: var(--paper-light);
+        }
+
+        .mobile-slit-banner .entry-slit-tag {
+          margin-bottom: 2px;
+        }
+
+        .mobile-slit-banner .entry-slit-headline {
+          font-size: 16px;
+        }
+
+        .mobile-slit-note {
+          margin: 3px 0 0;
+          font-family: var(--mono);
+          font-size: 9.5px;
+          color: var(--ink-soft);
+        }
+
+        .entry-slit-plaque,
+        .entry-slit-sub,
+        .stage-drag-hint {
+          display: none;
+        }
+
+        .optical-stage {
+          min-height: 0;
+          height: auto;
+        }
+
+        .optical-canvas-frame {
+          position: relative;
+          inset: auto;
+          height: 296px;
+          width: 100%;
+          border-bottom: 1px solid var(--line);
+        }
+
+        /* Move stage callout into clean block flow below canvas on mobile */
+        .stage-callout {
+          position: static;
+          width: 100%;
+          border-left: 0;
+          border-right: 0;
+          border-top: 2px solid var(--ink);
+          border-bottom: 1px solid var(--line);
+          padding: 10px 12px;
+        }
+
+        .mobile-controls {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 8px 12px;
+          padding: 10px 12px;
+          border-bottom: 1px solid var(--ink);
+          background: var(--paper-tint);
+        }
+
+        .mobile-slider-field {
+          display: flex;
+          flex-direction: column;
+          gap: 3px;
+          font-family: var(--mono);
+          font-size: 9.5px;
+          letter-spacing: 0.06em;
+          text-transform: uppercase;
+          color: var(--ink-soft);
+        }
+
+        .mobile-slider-head {
+          display: flex;
+          justify-content: space-between;
+          color: var(--ink);
+        }
+
+        .mobile-slider-field input[type="range"] {
+          width: 100%;
+          margin: 0;
+          accent-color: var(--ink);
+        }
+
+        .mobile-slider-field[hidden] {
+          display: none;
+        }
+
+        .mobile-slider-field.is-full {
+          grid-column: 1 / -1;
+        }
+
+        .quote-wall {
+          border-left: 0;
+        }
+
+        .quote-plate::before {
+          display: none;
+        }
+
+        .quote-plate {
+          padding: 12px 12px 12px 13px;
+        }
+
+        .plate-headline {
+          font-size: 15px;
+        }
+
+        .plate-excerpt {
+          font-size: 12.5px;
+        }
+
+        .editorial-ledger {
+          grid-template-columns: 1fr;
+        }
+
+        .ledger-col,
+        .ledger-col:first-child,
+        .ledger-col:last-child,
+        .ledger-col.is-highlighted {
+          padding: 14px 0;
+          border-right: 0;
+          border-bottom: 1px solid var(--line);
+        }
+
+        .ledger-col.is-highlighted {
+          padding: 14px 10px;
+        }
+
+        .ledger-col:last-child {
+          border-bottom: 0;
+        }
+
+        .ground-band {
+          grid-template-columns: 1fr;
+        }
+
+        .ground-panel {
+          padding: 14px 0;
+          border-right: 0;
+          border-bottom: 1px solid var(--line);
+        }
+
+        .layers-panel {
+          padding: 14px 0 18px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+          transition-duration: 0.01ms !important;
+          animation-duration: 0.01ms !important;
+        }
+      }
+    </style>
+    <script type="module" src="./v4-refractive-prism.js"></script>
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="masthead">
+        <div class="masthead-ticker">
+          <span class="masthead-brand">
+            <span class="masthead-mark" aria-hidden="true"></span>
+            <strong>SYNERGY</strong> · DREAM 04 / THE REFRACTIVE PRISM BENCH
+          </span>
+          <span class="masthead-plate">PLATE IV · NEWTONIAN OPTICKS DISPERSION</span>
+          <span class="masthead-stats" id="masthead-stats">LOADING BRIEF TELEMETRY…</span>
+        </div>
+
+        <nav class="case-index" id="case-index" aria-label="Refraction cases">
+          <button type="button" class="case-tab is-active" data-case-id="sudan-corridor" aria-pressed="true">
+            <span class="case-tab-top">
+              <span class="case-num">01</span>
+              <span class="case-name">Sudan Corridor</span>
+            </span>
+            <span class="case-domain">Conflict · Logistics</span>
+          </button>
+          <button type="button" class="case-tab" data-case-id="night-heat-grid" aria-pressed="false">
+            <span class="case-tab-top">
+              <span class="case-num">02</span>
+              <span class="case-name">Night Heat &amp; Grid</span>
+            </span>
+            <span class="case-domain">Climate · Energy · Sleep</span>
+          </button>
+          <button type="button" class="case-tab" data-case-id="glp1-patent-counterfeit" aria-pressed="false">
+            <span class="case-tab-top">
+              <span class="case-num">03</span>
+              <span class="case-name">GLP-1 &amp; Counterfeits</span>
+            </span>
+            <span class="case-domain">Health · Bio-Agency</span>
+          </button>
+          <button type="button" class="case-tab" data-case-id="ai-slop-consensus" aria-pressed="false">
+            <span class="case-tab-top">
+              <span class="case-num">04</span>
+              <span class="case-name">AI Slop Consensus</span>
+            </span>
+            <span class="case-domain">Knowing · Internet · AI</span>
+          </button>
+        </nav>
+
+        <div class="case-headline-band">
+          <div>
+            <p class="case-kicker" id="case-kicker">Conflict · Logistics</p>
+            <h1 class="case-title" id="case-title">A halted convoy and a dark clinic on a Darfur corridor</h1>
+          </div>
+          <div class="case-gap-box">
+            <p class="case-gap-label">Attention &amp; Verification Gap</p>
+            <p class="case-gap-text" id="case-gap">NRC #1 Most Neglected Crisis · &gt;33M in need · &lt;50% funded</p>
+          </div>
+        </div>
+      </header>
+
+      <main>
+        <section class="bench-section" aria-label="Interactive Refractive Prism Bench">
+          <div class="bench-rail-bar">
+            <div class="bench-readout-group">
+              <span class="readout-item" id="readout-status">
+                Beam <strong id="readout-mode">1 → 5 Spectral Rays</strong>
+              </span>
+              <span class="readout-item">
+                Prism <strong id="readout-prism">X 37% · θᵢ +0.0°</strong>
+              </span>
+              <span class="readout-item">
+                Dispersion <strong id="readout-span">74°</strong>
+              </span>
+            </div>
+
+            <div class="bench-levers" role="group" aria-label="Optical bench elements">
+              <label class="vernier-dial-wrap" for="tilt-slider">
+                <span>Tilt θᵢ</span>
+                <input id="tilt-slider" type="range" min="-16" max="16" step="0.5" value="0" aria-label="Prism incidence tilt angle">
+                <span class="vernier-dial-val" id="tilt-val">+0.0°</span>
+              </label>
+
+              <button type="button" class="optical-lever lever-lens" id="btn-lens" aria-pressed="false">
+                <span class="lever-notch" aria-hidden="true"></span>
+                <span>Converging Lens</span>
+              </button>
+
+              <button type="button" class="optical-lever lever-slab" id="btn-slab" aria-pressed="false">
+                <span class="lever-notch" aria-hidden="true"></span>
+                <span>Algorithmic Feed Slab</span>
+              </button>
+
+              <button type="button" class="bench-reset" id="btn-reset" aria-label="Reset optical bench">Reset</button>
+            </div>
+          </div>
+
+          <div class="mobile-slit-banner" aria-label="Compressed entry headline">
+            <span class="entry-slit-tag">Entry Slit · 0° Compressed Beam</span>
+            <p class="entry-slit-headline" id="mobile-slit-headline">“Aid is blocked in Sudan”</p>
+            <p class="mobile-slit-note">1 compressed headline · 5 hidden perspectives</p>
+          </div>
+
+          <div class="bench-workspace" id="bench-workspace">
+            <div class="optical-stage" id="optical-stage">
+              <div class="optical-canvas-frame" id="optical-canvas-frame">
+                <canvas id="optical-canvas" aria-label="Interactive Newtonian optical prism bench splitting one compressed headline into five perspective rays"></canvas>
+              </div>
+
+              <div class="entry-slit-plaque" id="entry-slit-plaque">
+                <span class="entry-slit-tag">Entry Slit · 0° Beam</span>
+                <p class="entry-slit-headline" id="slit-headline">“Aid is blocked in Sudan”</p>
+              </div>
+              <div class="entry-slit-sub" id="entry-slit-sub">
+                1 compressed headline · 5 hidden perspectives
+              </div>
+
+              <aside class="stage-callout" id="stage-callout" data-mode="neutral" aria-live="polite">
+                <div class="stage-callout-head">
+                  <span class="stage-callout-kicker" id="callout-kicker">Bench Apparatus</span>
+                  <span class="stage-callout-metric" id="callout-metric">5 / 5 RAYS</span>
+                </div>
+                <p class="stage-callout-body" id="callout-body">
+                  Drag the glass prism along the rail or tilt its apex to inspect Snell dispersion. Hover or click any quote plate to isolate one perspective ray.
+                </p>
+                <div class="stage-callout-facts" id="callout-facts" hidden></div>
+              </aside>
+
+              <div class="stage-drag-hint" id="stage-drag-hint">
+                Drag prism on rail · Drag apex to tilt θᵢ · Slide converging lens
+              </div>
+            </div>
+
+            <div class="mobile-controls" aria-label="Mobile optical bench controls">
+              <label class="mobile-slider-field" for="mobile-prism-slider">
+                <span class="mobile-slider-head"><span>Prism Rail</span><span id="mobile-prism-val">37%</span></span>
+                <input id="mobile-prism-slider" type="range" min="20" max="54" step="1" value="37">
+              </label>
+              <label class="mobile-slider-field" for="mobile-tilt-slider">
+                <span class="mobile-slider-head"><span>Tilt θᵢ</span><span id="mobile-tilt-val">+0.0°</span></span>
+                <input id="mobile-tilt-slider" type="range" min="-16" max="16" step="0.5" value="0">
+              </label>
+              <label class="mobile-slider-field is-full" for="mobile-lens-slider" id="mobile-lens-field" hidden>
+                <span class="mobile-slider-head"><span>Converging Lens Focus</span><span id="mobile-lens-val">68%</span></span>
+                <input id="mobile-lens-slider" type="range" min="54" max="78" step="1" value="68">
+              </label>
+            </div>
+
+            <div class="quote-wall" id="quote-wall" aria-label="Refracted perspective quote plates">
+              <div class="quote-wall-header">
+                <span>Refracted Quote Spectrum · Right Wall</span>
+                <button type="button" class="quote-wall-clear" id="btn-clear-isolate" hidden>All 5 rays</button>
+              </div>
+              <div class="quote-plates" id="quote-plates"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="editorial-ledger" aria-label="Cross-lens synthesis">
+          <article class="ledger-col" id="ledger-holds-col">
+            <p class="ledger-kicker k-sage">What Holds · Focal Convergence</p>
+            <p class="ledger-text" id="ledger-holds"></p>
+          </article>
+          <article class="ledger-col">
+            <p class="ledger-kicker k-vermilion">Where They Pull Apart · Dispersion</p>
+            <p class="ledger-text" id="ledger-tension"></p>
+          </article>
+          <article class="ledger-col">
+            <p class="ledger-kicker k-cerulean">Still Open &amp; Action Lever</p>
+            <p class="ledger-text" id="ledger-open"></p>
+            <p class="ledger-sub"><strong>Lever · </strong><span id="ledger-lever"></span></p>
+          </article>
+        </section>
+
+        <section class="ground-band" aria-label="Physical ground and projection layers">
+          <div class="ground-panel">
+            <div class="ground-heading">
+              <h2>Physical Ground Before Compression</h2>
+              <span class="ground-badge">Layer L0 · −120m</span>
+            </div>
+            <p class="ground-copy" id="ground-copy"></p>
+            <div class="synergy-brief-line" id="synergy-brief-line"></div>
+          </div>
+
+          <div class="layers-panel">
+            <h3>Projection Depth Scale (L0 → L4)</h3>
+            <ol class="layers-list" id="layers-list"></ol>
+          </div>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>

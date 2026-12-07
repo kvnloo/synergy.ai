@@ -1,0 +1,759 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f4f0e5">
+    <meta name="description" content="Synergy Dream 01: The Projection Cave — Anamorphic 3D event sculpture casting real-time 2D shadow projections across Viral Feed, Agency Sitrep, and Field Responder plaster walls.">
+    <title>Synergy · Dream 01 / The Projection Cave</title>
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+    <style>
+      :root {
+        --plaster: #f4f0e5;
+        --plaster-warm: #ede7d8;
+        --plaster-deep: #e2dac8;
+        --plaster-card: #f8f5ec;
+        --charcoal: #0e1b2a;
+        --charcoal-soft: #43505e;
+        --charcoal-muted: #697480;
+        --vermilion: #e5522d;
+        --vermilion-deep: #b83617;
+        --cerulean: #1f6f9f;
+        --field: #2d7a59;
+        --rule: rgba(14, 27, 42, 0.16);
+        --rule-strong: rgba(14, 27, 42, 0.42);
+        --mono: "DM Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+        --sans: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+        --serif: "Newsreader", Georgia, serif;
+        --display: "Instrument Serif", "Newsreader", Georgia, serif;
+        --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        background: var(--plaster);
+        color: var(--charcoal);
+        -webkit-text-size-adjust: 100%;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        background: var(--plaster);
+        color: var(--charcoal);
+        font-family: var(--sans);
+        -webkit-font-smoothing: antialiased;
+        overflow-x: clip;
+      }
+
+      button,
+      input {
+        font: inherit;
+        color: inherit;
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--vermilion);
+        outline-offset: 2px;
+      }
+
+      .page-shell {
+        width: 100%;
+        max-width: 1440px;
+        margin-inline: auto;
+        padding: 0 24px 20px;
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* Top Broadsheet Strip */
+      .cave-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 12px 0 10px;
+        border-bottom: 1px solid var(--charcoal);
+      }
+
+      .brand-lockup {
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .brand-title {
+        margin: 0;
+        font-family: var(--mono);
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        white-space: nowrap;
+      }
+
+      .brand-title strong {
+        font-weight: 700;
+        letter-spacing: 0.14em;
+      }
+
+      .brand-sep {
+        color: var(--vermilion);
+        font-weight: 500;
+      }
+
+      .folio-nav {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        flex-wrap: nowrap;
+      }
+
+      .folio-btn {
+        appearance: none;
+        border: 1px solid transparent;
+        border-bottom: 2px solid transparent;
+        background: transparent;
+        padding: 5px 10px 6px;
+        cursor: pointer;
+        font-family: var(--mono);
+        font-size: 11px;
+        letter-spacing: 0.03em;
+        color: var(--charcoal-soft);
+        white-space: nowrap;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: color 160ms var(--ease), border-color 160ms var(--ease), background-color 160ms var(--ease);
+      }
+
+      .folio-btn .folio-num {
+        font-size: 9.5px;
+        opacity: 0.56;
+      }
+
+      .folio-btn:hover {
+        color: var(--charcoal);
+        background: rgba(14, 27, 42, 0.04);
+      }
+
+      .folio-btn.is-active {
+        color: var(--charcoal);
+        border-bottom-color: var(--vermilion);
+        background: rgba(14, 27, 42, 0.055);
+        font-weight: 500;
+      }
+
+      .folio-btn.is-active .folio-num {
+        color: var(--vermilion);
+        opacity: 1;
+      }
+
+      /* Case Plate Strip */
+      .case-plate {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 9px 0 8px;
+        border-bottom: 1px solid var(--rule);
+      }
+
+      .case-plate-title {
+        margin: 0;
+        font-family: var(--display);
+        font-size: clamp(22px, 2.25vw, 31px);
+        font-weight: 400;
+        line-height: 1.08;
+        letter-spacing: -0.01em;
+        color: var(--charcoal);
+      }
+
+      .case-plate-meta {
+        margin: 0;
+        font-family: var(--mono);
+        font-size: 10.5px;
+        letter-spacing: 0.04em;
+        color: var(--charcoal-soft);
+        text-align: right;
+        flex-shrink: 0;
+      }
+
+      .case-plate-meta em {
+        font-style: normal;
+        color: var(--vermilion-deep);
+        font-weight: 500;
+      }
+
+      /* Optical Gallery Stage */
+      .stage-wrap {
+        position: relative;
+        width: 100%;
+        border-bottom: 1px solid var(--charcoal);
+        background: var(--plaster);
+      }
+
+      .canvas-frame {
+        position: relative;
+        width: 100%;
+        height: clamp(460px, calc(100dvh - 285px), 630px);
+        background: var(--plaster);
+        overflow: hidden;
+      }
+
+      #cave-canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        cursor: grab;
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+      #cave-canvas:active {
+        cursor: grabbing;
+      }
+
+      /* Weighted Physical Floor Control Rail (2 controls max) */
+      .floor-rail {
+        display: grid;
+        grid-template-columns: minmax(0, 1.25fr) auto;
+        align-items: center;
+        gap: 24px;
+        padding: 12px 18px;
+        background: linear-gradient(180deg, var(--plaster-warm) 0%, var(--plaster-deep) 100%);
+        border-top: 1px solid var(--rule-strong);
+      }
+
+      .control-group {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        min-width: 0;
+      }
+
+      .control-label-block {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        flex-shrink: 0;
+      }
+
+      .control-kicker {
+        font-family: var(--mono);
+        font-size: 10px;
+        font-weight: 500;
+        letter-spacing: 0.11em;
+        text-transform: uppercase;
+        color: var(--charcoal);
+      }
+
+      .control-sub {
+        font-family: var(--mono);
+        font-size: 10px;
+        color: var(--charcoal-soft);
+        white-space: nowrap;
+      }
+
+      .control-sub.is-strobe {
+        color: var(--vermilion-deep);
+        font-weight: 500;
+      }
+
+      .slider-track-wrap {
+        flex: 1 1 auto;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 140px;
+      }
+
+      .strobe-slider {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 100%;
+        height: 28px;
+        background: transparent;
+        cursor: pointer;
+        margin: 0;
+      }
+
+      .strobe-slider::-webkit-slider-runnable-track {
+        height: 4px;
+        border-radius: 2px;
+        background: linear-gradient(
+          90deg,
+          var(--charcoal) 0%,
+          var(--cerulean) 28%,
+          var(--vermilion) 100%
+        );
+        border: 1px solid rgba(14, 27, 42, 0.28);
+      }
+
+      .strobe-slider::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 18px;
+        height: 18px;
+        margin-top: -8px;
+        border-radius: 2px;
+        background: var(--charcoal);
+        border: 2px solid var(--plaster);
+        box-shadow: 0 1px 4px rgba(14, 27, 42, 0.38), inset 0 0 0 1px rgba(244, 240, 229, 0.3);
+        transition: transform 120ms var(--ease), background-color 140ms var(--ease);
+      }
+
+      .strobe-slider[data-strobe="high"]::-webkit-slider-thumb {
+        background: var(--vermilion);
+      }
+
+      .strobe-slider::-webkit-slider-thumb:hover {
+        transform: scale(1.1);
+      }
+
+      .strobe-slider::-moz-range-track {
+        height: 4px;
+        border-radius: 2px;
+        background: linear-gradient(90deg, var(--charcoal) 0%, var(--cerulean) 28%, var(--vermilion) 100%);
+        border: 1px solid rgba(14, 27, 42, 0.28);
+      }
+
+      .strobe-slider::-moz-range-thumb {
+        width: 16px;
+        height: 16px;
+        border-radius: 2px;
+        background: var(--charcoal);
+        border: 2px solid var(--plaster);
+        box-shadow: 0 1px 4px rgba(14, 27, 42, 0.38);
+      }
+
+      .strobe-slider[data-strobe="high"]::-moz-range-thumb {
+        background: var(--vermilion);
+      }
+
+      .amp-readout {
+        font-family: var(--mono);
+        font-size: 13px;
+        font-weight: 500;
+        font-variant-numeric: tabular-nums;
+        min-width: 42px;
+        text-align: right;
+        color: var(--charcoal);
+      }
+
+      .amp-readout.is-strobe {
+        color: var(--vermilion-deep);
+      }
+
+      /* Lamp Switch */
+      .lamp-group {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding-left: 20px;
+        border-left: 1px solid var(--rule-strong);
+      }
+
+      .lamp-switch {
+        display: inline-flex;
+        border: 1px solid var(--charcoal);
+        background: var(--plaster);
+      }
+
+      .lamp-btn {
+        appearance: none;
+        border: 0;
+        border-right: 1px solid var(--rule-strong);
+        background: transparent;
+        padding: 7px 12px;
+        cursor: pointer;
+        font-family: var(--mono);
+        font-size: 10.5px;
+        letter-spacing: 0.04em;
+        color: var(--charcoal-soft);
+        white-space: nowrap;
+        transition: background-color 140ms var(--ease), color 140ms var(--ease);
+      }
+
+      .lamp-btn:last-child {
+        border-right: 0;
+      }
+
+      .lamp-btn:hover {
+        background: rgba(14, 27, 42, 0.06);
+        color: var(--charcoal);
+      }
+
+      .lamp-btn.is-active {
+        background: var(--charcoal);
+        color: var(--plaster);
+        font-weight: 500;
+      }
+
+      .lamp-btn[data-lamp="feed"].is-active {
+        background: var(--vermilion-deep);
+        color: #fffaf5;
+      }
+
+      .lamp-btn[data-lamp="local"].is-active {
+        background: var(--field);
+        color: #f7fbf8;
+      }
+
+      /* Editorial Broadsheet Footer */
+      .editorial-footer {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 20px;
+        padding: 14px 0 10px;
+        border-bottom: 1px solid var(--rule);
+      }
+
+      .ed-col {
+        position: relative;
+        padding-top: 8px;
+        border-top: 2px solid var(--charcoal);
+        min-width: 0;
+      }
+
+      .ed-col--holds {
+        border-top-color: var(--field);
+      }
+
+      .ed-col--apart {
+        border-top-color: var(--vermilion);
+      }
+
+      .ed-col--open {
+        border-top-color: var(--cerulean);
+      }
+
+      .ed-kicker {
+        margin: 0 0 5px;
+        font-family: var(--mono);
+        font-size: 9.5px;
+        font-weight: 500;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--charcoal-soft);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .ed-col--holds .ed-kicker span:first-child {
+        color: var(--field);
+      }
+
+      .ed-col--apart .ed-kicker span:first-child {
+        color: var(--vermilion-deep);
+      }
+
+      .ed-col--open .ed-kicker span:first-child {
+        color: var(--cerulean);
+      }
+
+      .ed-body {
+        margin: 0;
+        font-family: var(--serif);
+        font-size: 13.5px;
+        line-height: 1.44;
+        color: var(--charcoal);
+      }
+
+      .ed-lever {
+        margin: 6px 0 0;
+        padding-top: 5px;
+        border-top: 1px dashed var(--rule);
+        font-family: var(--sans);
+        font-size: 12px;
+        line-height: 1.38;
+        color: var(--charcoal-soft);
+      }
+
+      .ed-lever strong {
+        font-family: var(--mono);
+        font-size: 9.5px;
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+        color: var(--charcoal);
+        margin-right: 5px;
+      }
+
+      .colophon {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding-top: 8px;
+        font-family: var(--mono);
+        font-size: 10px;
+        letter-spacing: 0.03em;
+        color: var(--charcoal-muted);
+        flex-wrap: wrap;
+      }
+
+      .colophon strong {
+        color: var(--charcoal-soft);
+        font-weight: 500;
+      }
+
+      /* Tablet breakpoint */
+      @media (max-width: 1080px) {
+        .cave-header {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 8px;
+        }
+
+        .folio-nav {
+          width: 100%;
+          flex-wrap: wrap;
+        }
+
+        .case-plate {
+          flex-direction: column;
+          gap: 3px;
+        }
+
+        .case-plate-meta {
+          text-align: left;
+        }
+
+        .floor-rail {
+          grid-template-columns: 1fr;
+          gap: 12px;
+        }
+
+        .lamp-group {
+          padding-left: 0;
+          padding-top: 10px;
+          border-left: 0;
+          border-top: 1px solid var(--rule);
+          justify-content: space-between;
+        }
+      }
+
+      /* Mobile (390px target) */
+      @media (max-width: 680px) {
+        .page-shell {
+          padding: 0 12px 18px;
+        }
+
+        .cave-header {
+          padding: 10px 0 8px;
+          gap: 7px;
+        }
+
+        .brand-title {
+          font-size: 10px;
+          letter-spacing: 0.08em;
+          white-space: normal;
+        }
+
+        .folio-nav {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 4px;
+          width: 100%;
+        }
+
+        .folio-btn {
+          padding: 6px 7px;
+          font-size: 10px;
+          justify-content: flex-start;
+          border: 1px solid var(--rule);
+          border-bottom-width: 2px;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+
+        .case-plate {
+          padding: 8px 0 7px;
+        }
+
+        .case-plate-title {
+          font-size: 20px;
+          line-height: 1.12;
+        }
+
+        .case-plate-meta {
+          font-size: 9.5px;
+          line-height: 1.35;
+        }
+
+        .canvas-frame {
+          height: 506px;
+        }
+
+        .floor-rail {
+          padding: 9px 12px;
+          gap: 8px;
+        }
+
+        .control-group {
+          flex-direction: column;
+          align-items: stretch;
+          gap: 4px;
+        }
+
+        .control-label-block {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 1px;
+        }
+
+        .control-sub {
+          white-space: normal;
+          font-size: 9.5px;
+        }
+
+        .lamp-group {
+          flex-direction: column;
+          align-items: stretch;
+          gap: 6px;
+          padding-top: 8px;
+        }
+
+        .lamp-switch {
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          width: 100%;
+        }
+
+        .lamp-btn {
+          padding: 7px 4px;
+          font-size: 9.5px;
+          text-align: center;
+          white-space: normal;
+          line-height: 1.15;
+        }
+
+        .editorial-footer {
+          grid-template-columns: 1fr;
+          gap: 14px;
+          padding: 12px 0;
+        }
+
+        .colophon {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 4px;
+          font-size: 9.5px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          transition-duration: 0.01ms !important;
+          animation-duration: 0.01ms !important;
+        }
+      }
+    </style>
+    <script type="module" src="./v1-projection-cave.js"></script>
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="cave-header">
+        <div class="brand-lockup">
+          <h1 class="brand-title">
+            <strong>SYNERGY</strong> <span class="brand-sep">·</span> DREAM 01 <span class="brand-sep">/</span> THE PROJECTION CAVE
+          </h1>
+        </div>
+        <nav class="folio-nav" id="folio-nav" aria-label="Refraction case folios">
+          <button type="button" class="folio-btn is-active" data-case="sudan-corridor" aria-pressed="true">
+            <span class="folio-num">01</span><span>Sudan Corridor</span>
+          </button>
+          <button type="button" class="folio-btn" data-case="night-heat-grid" aria-pressed="false">
+            <span class="folio-num">02</span><span>Night Heat &amp; Grid</span>
+          </button>
+          <button type="button" class="folio-btn" data-case="glp1-patent-counterfeit" aria-pressed="false">
+            <span class="folio-num">03</span><span>GLP-1 &amp; Counterfeits</span>
+          </button>
+          <button type="button" class="folio-btn" data-case="ai-slop-consensus" aria-pressed="false">
+            <span class="folio-num">04</span><span>AI Slop Consensus</span>
+          </button>
+        </nav>
+      </header>
+
+      <div class="case-plate">
+        <h2 class="case-plate-title" id="case-title">A halted convoy and a dark clinic on a Darfur corridor</h2>
+        <p class="case-plate-meta" id="case-meta"><em>Conflict · Logistics</em> · NRC #1 Most Neglected Crisis · &gt;33M in need · &lt;50% funded</p>
+      </div>
+
+      <main class="stage-wrap">
+        <div class="canvas-frame" id="canvas-frame">
+          <canvas
+            id="cave-canvas"
+            tabindex="0"
+            role="application"
+            aria-label="Interactive 3D event sculpture casting real-time 2D shadow projections onto Viral Feed, Agency Sitrep, and Field Responder plaster walls. Drag or use arrow keys to orbit."
+          ></canvas>
+        </div>
+
+        <section class="floor-rail" aria-label="Optical bench controls">
+          <div class="control-group">
+            <div class="control-label-block">
+              <label class="control-kicker" for="amp-slider">Feed Amplification Strobe</label>
+              <span class="control-sub" id="amp-regime">Collimated · Crisp triangulation</span>
+            </div>
+            <div class="slider-track-wrap">
+              <input
+                id="amp-slider"
+                class="strobe-slider"
+                type="range"
+                min="0"
+                max="100"
+                step="1"
+                value="14"
+                data-strobe="low"
+                aria-label="Feed Amplification Strobe percentage"
+              >
+              <output class="amp-readout" id="amp-value" for="amp-slider">14%</output>
+            </div>
+          </div>
+
+          <div class="lamp-group">
+            <span class="control-kicker" id="lamp-group-label">Observer Lamps</span>
+            <div class="lamp-switch" role="group" aria-labelledby="lamp-group-label">
+              <button type="button" class="lamp-btn is-active" data-lamp="all" aria-pressed="true">Triangulate All</button>
+              <button type="button" class="lamp-btn" data-lamp="feed" aria-pressed="false">Viral Feed Only</button>
+              <button type="button" class="lamp-btn" data-lamp="local" aria-pressed="false">Field Only</button>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="editorial-footer" aria-label="Broadsheet epistemic readout">
+        <article class="ed-col ed-col--holds">
+          <p class="ed-kicker"><span>What holds</span><span id="convergence-stat">Multi-lamp convergence</span></p>
+          <p class="ed-body" id="ed-holds"></p>
+        </article>
+        <article class="ed-col ed-col--apart">
+          <p class="ed-kicker"><span>Where they pull apart</span><span>Wall refraction delta</span></p>
+          <p class="ed-body" id="ed-apart"></p>
+        </article>
+        <article class="ed-col ed-col--open">
+          <p class="ed-kicker"><span>Still open &amp; Lever</span><span id="open-stat">Hatched umbra</span></p>
+          <p class="ed-body" id="ed-open"></p>
+          <p class="ed-lever" id="ed-lever"></p>
+        </article>
+      </footer>
+
+      <div class="colophon" id="colophon"></div>
+    </div>
+  </body>
+</html>

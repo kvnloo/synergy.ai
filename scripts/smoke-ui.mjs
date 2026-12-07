@@ -101,6 +101,55 @@ async function run() {
     });
     ok("boot SynCompanion");
 
+    // —— Stratigraphic Reality Bench boot, observer core-drill, and seminar launch
+    await page.waitForFunction(() => typeof window.SynergyStrata?.getState === "function", {
+      timeout: 10000
+    });
+    const strataBoot = await page.evaluate(() => ({
+      state: window.SynergyStrata.getState(),
+      overflowX: document.documentElement.scrollWidth - window.innerWidth
+    }));
+    if (
+      strataBoot.state.caseCount !== 4 ||
+      strataBoot.state.layerCount !== 5 ||
+      strataBoot.state.readout.independence.canTriangulate !== false ||
+      strataBoot.overflowX > 1
+    ) {
+      fail(`strata boot unexpected (${JSON.stringify(strataBoot)})`);
+    } else {
+      ok(`strata boot (${strataBoot.state.caseCount} cases, ${strataBoot.state.layerCount} layers, overflowX=${strataBoot.overflowX})`);
+    }
+
+    await page.evaluate(() => {
+      window.SynergyStrata.selectCase("night-heat-grid");
+      window.SynergyStrata.selectDrill("triangulate");
+    });
+    await new Promise((r) => setTimeout(r, 120));
+    const strataDrill = await page.evaluate(() => window.SynergyStrata.getState());
+    if (
+      strataDrill.caseId !== "night-heat-grid" ||
+      strataDrill.drillId !== "triangulate" ||
+      strataDrill.readout.independence.canTriangulate !== true
+    ) {
+      fail(`strata drill failed (${JSON.stringify(strataDrill)})`);
+    } else {
+      ok(`strata drill (${strataDrill.caseId} · ${strataDrill.drillId})`);
+    }
+
+    await page.click("#strata-dossier [data-strata-open-brief]");
+    await page.waitForFunction(() => document.querySelector("#story-reader")?.open, {
+      timeout: 5000
+    });
+    ok("strata brief opened seminar reader");
+    await page.click(".reader-close");
+    await page.waitForFunction(() => !document.querySelector("#story-reader")?.open, {
+      timeout: 5000
+    });
+    await page.evaluate(() => {
+      window.SynergyStrata.selectCase("sudan-corridor");
+      window.SynergyStrata.selectDrill("feed");
+    });
+
     // —— Living Systems Atlas boot, morph, layout switch, and brief launch
     await page.waitForFunction(() => typeof window.SynergyAtlas?.getState === "function", {
       timeout: 10000

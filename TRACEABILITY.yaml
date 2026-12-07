@@ -205,6 +205,30 @@ features:
     tests:
       - scripts/check-trace.mjs#sw-shell
 
+  F-epistemic-strata:
+    name: Stratigraphic Reality Bench (5-Layer Observer Core-Drill)
+    ethos: [E0, E1, E2, E5, E6, E8]
+    acceptance: >
+      Five-layer archival broadsheet excavation (L4 Algorithmic Crust to L0 Monochrome Physical
+      Ground) across 4 late-2026 primary-source cases with spring-warped observer core-drills,
+      10-to-1 illustrative echo collapse, explicit umwelt blind spots, verifiable outbound
+      receipts, and 1-click multi-source seminar launch.
+    ui:
+      - index.html#epistemic-strata
+      - styles.css .epistemic-strata / .strata-*
+      - strata-view.js
+      - app.js setupEpistemicStrata wiring
+    backend:
+      - strata-data.js
+      - strata-core.js
+      - sw.js SHELL
+    tests:
+      - test/unit/strata.test.js
+      - test/property/strata.prop.test.js
+      - smoke:strata-boot
+      - smoke:strata-drill
+      - smoke:strata-brief
+
   F-systems-atlas:
     name: Living Systems Atlas (Chrysalis / Radial / Flow)
     ethos: [E0, E1, E2, E5, E6, E8]
@@ -248,6 +272,9 @@ features:
 # ── Smoke assert IDs (must match scripts/smoke-ui.mjs ok() labels) ──
 smoke_asserts:
   boot: F-catalog
+  strata-boot: F-epistemic-strata
+  strata-drill: F-epistemic-strata
+  strata-brief: F-epistemic-strata
   reader-scroll: F-reader
   theme-open-close: F-reader
   api-flick: F-companion-pet

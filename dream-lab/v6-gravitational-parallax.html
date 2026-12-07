@@ -1,0 +1,846 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Synergy Dream 06: Gravitational Parallax Field — real-time Einstein spacetime lensing, outrage eclipse, and tap-to-deflate hype bubbles over invariant primary-source stars.">
+    <meta name="theme-color" content="#0c0c0a">
+    <title>Synergy · Dream 06 / Gravitational Parallax</title>
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+    <style>
+      :root {
+        --obsidian: #0c0c0a;
+        --obsidian-soft: #13120f;
+        --starlight: #ece8df;
+        --starlight-mid: rgba(236, 232, 223, 0.72);
+        --starlight-dim: rgba(236, 232, 223, 0.44);
+        --gold: #e6cd96;
+        --gold-soft: rgba(230, 205, 150, 0.34);
+        --vermilion: #e5522d;
+        --vermilion-soft: rgba(229, 82, 45, 0.28);
+        --violet: #c084fc;
+        --amber: #d99b38;
+        --sage: #6ec49c;
+        --agency: #9ec8e6;
+        --hairline: rgba(236, 232, 223, 0.14);
+        --hairline-strong: rgba(236, 232, 223, 0.28);
+        --serif-display: "Instrument Serif", "Newsreader", Georgia, serif;
+        --serif: "Newsreader", Georgia, serif;
+        --sans: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+        --mono: "DM Mono", ui-monospace, SFMono-Regular, monospace;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        max-width: 100vw;
+        overflow-x: hidden;
+        background: var(--obsidian);
+        color: var(--starlight);
+        font-family: var(--sans);
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+      }
+
+      button,
+      input,
+      a {
+        font: inherit;
+        color: inherit;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      :focus-visible {
+        outline: 1.5px solid var(--gold);
+        outline-offset: 3px;
+      }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      /* ─── Top Observatory Header Strip (Zero SaaS Bloat) ─── */
+      .obs-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px 24px;
+        padding: 12px clamp(14px, 3vw, 32px);
+        border-bottom: 1px solid var(--hairline);
+        background: var(--obsidian);
+      }
+
+      .obs-brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .obs-star-mark {
+        width: 11px;
+        height: 11px;
+        flex: 0 0 auto;
+        color: var(--gold);
+      }
+
+      .obs-title {
+        margin: 0;
+        font-family: var(--mono);
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--starlight);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .obs-title span {
+        color: var(--gold);
+      }
+
+      .case-nav {
+        display: flex;
+        align-items: center;
+        gap: 4px 18px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+      }
+
+      .case-tab {
+        position: relative;
+        appearance: none;
+        border: 0;
+        background: transparent;
+        padding: 6px 0;
+        font-family: var(--mono);
+        font-size: 11px;
+        letter-spacing: 0.04em;
+        color: var(--starlight-dim);
+        cursor: pointer;
+        white-space: nowrap;
+        transition: color 180ms ease;
+      }
+
+      .case-tab::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: -1px;
+        height: 1.5px;
+        background: var(--gold);
+        transform: scaleX(0);
+        transform-origin: left center;
+        transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .case-tab:hover {
+        color: var(--starlight);
+      }
+
+      .case-tab[aria-pressed="true"] {
+        color: var(--gold);
+      }
+
+      .case-tab[aria-pressed="true"]::after {
+        transform: scaleX(1);
+      }
+
+      /* ─── Hero Full-Bleed Celestial Observatory Stage ─── */
+      .celestial-stage {
+        position: relative;
+        width: 100%;
+        background: var(--obsidian);
+        border-bottom: 1px solid var(--hairline);
+        overflow: hidden;
+      }
+
+      .canvas-frame {
+        position: relative;
+        width: 100%;
+        height: clamp(440px, 64vh, 660px);
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+      #celestial-canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        cursor: crosshair;
+      }
+
+      .stage-overlay-top {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 16px clamp(14px, 3vw, 32px) 22px;
+        pointer-events: none;
+        background: linear-gradient(
+          to bottom,
+          rgba(12, 12, 10, 0.88) 0%,
+          rgba(12, 12, 10, 0.42) 62%,
+          rgba(12, 12, 10, 0) 100%
+        );
+      }
+
+      .stage-heading-block {
+        max-width: min(760px, 100%);
+        min-width: 0;
+      }
+
+      .stage-kicker {
+        margin: 0 0 4px;
+        font-family: var(--mono);
+        font-size: 10.5px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--gold);
+      }
+
+      .stage-headline {
+        margin: 0;
+        font-family: var(--serif-display);
+        font-size: clamp(24px, 2.7vw, 36px);
+        font-weight: 400;
+        line-height: 1.06;
+        letter-spacing: -0.01em;
+        color: var(--starlight);
+      }
+
+      .stage-hint {
+        margin: 2px 0 0;
+        font-family: var(--mono);
+        font-size: 10.5px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--starlight-dim);
+        text-align: right;
+        white-space: nowrap;
+        flex: 0 0 auto;
+      }
+
+      .stage-hint em {
+        font-style: normal;
+        color: var(--starlight-mid);
+      }
+
+      /* ─── Minimalist Bottom Edge Control Bar ─── */
+      .gravity-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px 24px;
+        padding: 11px clamp(14px, 3vw, 32px);
+        border-top: 1px solid var(--hairline);
+        background: rgba(12, 12, 10, 0.94);
+        flex-wrap: wrap;
+      }
+
+      .gravity-slider-group {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex: 1 1 340px;
+        min-width: 0;
+        max-width: 560px;
+      }
+
+      .gravity-label {
+        font-family: var(--mono);
+        font-size: 10.5px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--starlight-mid);
+        white-space: nowrap;
+      }
+
+      .slider-ends {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+
+      .slider-end {
+        font-family: var(--mono);
+        font-size: 10px;
+        letter-spacing: 0.04em;
+        color: var(--starlight-dim);
+        white-space: nowrap;
+      }
+
+      .slider-end--calm {
+        color: var(--gold);
+      }
+
+      .slider-end--storm {
+        color: var(--vermilion);
+      }
+
+      #gravity-slider {
+        -webkit-appearance: none;
+        appearance: none;
+        flex: 1 1 auto;
+        min-width: 84px;
+        height: 2px;
+        background: linear-gradient(90deg, var(--gold) 0%, var(--amber) 48%, var(--vermilion) 100%);
+        outline: none;
+        cursor: pointer;
+      }
+
+      #gravity-slider::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 13px;
+        height: 13px;
+        border-radius: 50%;
+        background: var(--obsidian);
+        border: 1.5px solid var(--starlight);
+        box-shadow: 0 0 0 3px rgba(12, 12, 10, 0.8);
+        transition: transform 140ms ease, border-color 140ms ease;
+      }
+
+      #gravity-slider::-webkit-slider-thumb:hover {
+        transform: scale(1.18);
+        border-color: var(--gold);
+      }
+
+      #gravity-slider::-moz-range-thumb {
+        width: 13px;
+        height: 13px;
+        border-radius: 50%;
+        background: var(--obsidian);
+        border: 1.5px solid var(--starlight);
+      }
+
+      .gravity-readout {
+        font-family: var(--mono);
+        font-size: 11px;
+        font-variant-numeric: tabular-nums;
+        color: var(--starlight);
+        min-width: 36px;
+        text-align: right;
+      }
+
+      .gravity-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px 16px;
+        flex-wrap: wrap;
+      }
+
+      .obs-action-btn {
+        appearance: none;
+        border: 1px solid var(--hairline-strong);
+        background: transparent;
+        padding: 6px 14px;
+        font-family: var(--mono);
+        font-size: 10.5px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--starlight);
+        cursor: pointer;
+        white-space: nowrap;
+        transition: border-color 160ms ease, color 160ms ease, background-color 160ms ease;
+      }
+
+      .obs-action-btn:hover {
+        border-color: var(--gold);
+        color: var(--gold);
+      }
+
+      .obs-action-btn--primary {
+        border-color: rgba(229, 82, 45, 0.65);
+        color: #f6b39d;
+      }
+
+      .obs-action-btn--primary:hover {
+        border-color: var(--vermilion);
+        background: rgba(229, 82, 45, 0.12);
+        color: var(--starlight);
+      }
+
+      .obs-action-btn--restore {
+        border-color: rgba(230, 205, 150, 0.62);
+        color: var(--gold);
+      }
+
+      .obs-action-btn--restore:hover {
+        border-color: var(--gold);
+        background: rgba(230, 205, 150, 0.1);
+      }
+
+      .obs-micro-btn {
+        appearance: none;
+        border: 0;
+        border-bottom: 1px solid transparent;
+        background: transparent;
+        padding: 4px 2px;
+        font-family: var(--mono);
+        font-size: 10px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--starlight-dim);
+        cursor: pointer;
+        white-space: nowrap;
+        transition: color 160ms ease, border-color 160ms ease;
+      }
+
+      .obs-micro-btn:hover,
+      .obs-micro-btn[aria-pressed="true"] {
+        color: var(--gold);
+        border-bottom-color: var(--gold-soft);
+      }
+
+      /* ─── Crisp Compact Bottom Editorial Strip (Zero SaaS Boxes) ─── */
+      .editorial-strip {
+        padding: 0 clamp(14px, 3vw, 32px) 24px;
+        background: var(--obsidian);
+      }
+
+      .telemetry-ledger {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 10px 24px;
+        padding: 13px 0;
+        border-bottom: 1px solid var(--hairline);
+        flex-wrap: wrap;
+      }
+
+      .fact-tally {
+        display: flex;
+        align-items: baseline;
+        gap: 14px 22px;
+        flex-wrap: wrap;
+        font-family: var(--mono);
+        font-size: 11.5px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .tally-item {
+        display: inline-flex;
+        align-items: baseline;
+        gap: 6px;
+        color: var(--starlight-mid);
+      }
+
+      .tally-dot {
+        display: inline-block;
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        transform: translateY(-1px);
+      }
+
+      .tally-dot--eclipsed {
+        background: var(--vermilion);
+      }
+
+      .tally-dot--revealed {
+        background: var(--gold);
+      }
+
+      .tally-dot--warp {
+        background: var(--violet);
+      }
+
+      .tally-value {
+        color: var(--starlight);
+        font-weight: 500;
+      }
+
+      .star-index {
+        display: flex;
+        align-items: center;
+        gap: 6px 14px;
+        flex-wrap: wrap;
+      }
+
+      .star-index-btn {
+        appearance: none;
+        border: 0;
+        border-bottom: 1px solid transparent;
+        background: transparent;
+        padding: 2px 0;
+        font-family: var(--mono);
+        font-size: 10.5px;
+        letter-spacing: 0.03em;
+        color: var(--starlight-dim);
+        cursor: pointer;
+        transition: color 150ms ease, border-color 150ms ease;
+      }
+
+      .star-index-btn[data-state="revealed"] {
+        color: var(--starlight-mid);
+      }
+
+      .star-index-btn[data-state="eclipsed"] {
+        color: rgba(229, 82, 45, 0.72);
+      }
+
+      .star-index-btn:hover {
+        color: var(--starlight);
+      }
+
+      .star-index-btn[aria-current="true"] {
+        color: var(--gold);
+        border-bottom-color: var(--gold);
+      }
+
+      .editorial-columns {
+        display: grid;
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.15fr);
+        gap: 20px clamp(20px, 4vw, 48px);
+        padding-top: 16px;
+      }
+
+      .evidence-column {
+        min-width: 0;
+        padding-right: clamp(0px, 2vw, 24px);
+        border-right: 1px solid var(--hairline);
+      }
+
+      .evidence-meta {
+        display: flex;
+        align-items: center;
+        gap: 8px 14px;
+        flex-wrap: wrap;
+        margin-bottom: 6px;
+        font-family: var(--mono);
+        font-size: 10px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+
+      .evidence-badge {
+        color: var(--gold);
+      }
+
+      .evidence-badge[data-state="eclipsed"] {
+        color: var(--vermilion);
+      }
+
+      .evidence-lens {
+        color: var(--starlight-dim);
+      }
+
+      .evidence-star-title {
+        margin: 0 0 8px;
+        font-family: var(--serif-display);
+        font-size: clamp(20px, 2vw, 26px);
+        font-weight: 400;
+        line-height: 1.12;
+        color: var(--starlight);
+      }
+
+      .evidence-quote {
+        margin: 0 0 10px;
+        padding-left: 14px;
+        border-left: 1.5px solid var(--gold-soft);
+        font-family: var(--serif);
+        font-style: italic;
+        font-size: 15px;
+        line-height: 1.5;
+        color: var(--starlight);
+      }
+
+      .evidence-source-line {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 10px 16px;
+        flex-wrap: wrap;
+        font-family: var(--mono);
+        font-size: 10.5px;
+        color: var(--starlight-dim);
+      }
+
+      .evidence-source-link {
+        color: var(--gold);
+        text-decoration: none;
+        border-bottom: 1px solid rgba(230, 205, 150, 0.35);
+      }
+
+      .evidence-source-link:hover {
+        border-bottom-color: var(--gold);
+      }
+
+      .triangulation-column {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 11px;
+      }
+
+      .tri-row {
+        display: grid;
+        grid-template-columns: 102px minmax(0, 1fr);
+        gap: 6px 14px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid var(--hairline);
+        align-items: baseline;
+      }
+
+      .tri-row:last-child {
+        border-bottom: 0;
+        padding-bottom: 0;
+      }
+
+      .tri-label {
+        font-family: var(--mono);
+        font-size: 10px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        white-space: nowrap;
+      }
+
+      .tri-label--holds {
+        color: var(--gold);
+      }
+
+      .tri-label--apart {
+        color: var(--vermilion);
+      }
+
+      .tri-label--lever {
+        color: var(--sage);
+      }
+
+      .tri-text {
+        margin: 0;
+        font-family: var(--sans);
+        font-size: 13.5px;
+        line-height: 1.48;
+        color: var(--starlight-mid);
+      }
+
+      /* ─── Responsive Phone Geometry (390px zero-overflow discipline) ─── */
+      @media (max-width: 920px) {
+        .editorial-columns {
+          grid-template-columns: 1fr;
+          gap: 18px;
+        }
+
+        .evidence-column {
+          padding-right: 0;
+          padding-bottom: 16px;
+          border-right: 0;
+          border-bottom: 1px solid var(--hairline);
+        }
+
+        .stage-hint {
+          display: none;
+        }
+      }
+
+      @media (max-width: 640px) {
+        .obs-header {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 8px;
+          padding: 10px 14px;
+        }
+
+        .obs-title {
+          font-size: 10px;
+          letter-spacing: 0.11em;
+        }
+
+        .case-nav {
+          width: 100%;
+          justify-content: flex-start;
+          gap: 2px 14px;
+        }
+
+        .case-tab {
+          font-size: 10.5px;
+          padding: 4px 0;
+        }
+
+        .canvas-frame {
+          height: clamp(390px, 56vh, 470px);
+        }
+
+        .stage-overlay-top {
+          padding: 12px 14px 18px;
+        }
+
+        .stage-kicker {
+          font-size: 9.5px;
+        }
+
+        .stage-headline {
+          font-size: 21px;
+        }
+
+        .gravity-bar {
+          padding: 10px 14px;
+          gap: 10px;
+        }
+
+        .gravity-slider-group {
+          flex: 1 1 100%;
+          gap: 8px;
+        }
+
+        .gravity-label {
+          display: none;
+        }
+
+        .slider-end {
+          font-size: 9.5px;
+        }
+
+        .gravity-actions {
+          width: 100%;
+          justify-content: space-between;
+        }
+
+        .editorial-strip {
+          padding: 0 14px 20px;
+        }
+
+        .fact-tally {
+          font-size: 10.5px;
+          gap: 8px 14px;
+        }
+
+        .tri-row {
+          grid-template-columns: 1fr;
+          gap: 3px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .case-tab,
+        .case-tab::after,
+        .obs-action-btn,
+        .obs-micro-btn,
+        .star-index-btn,
+        #gravity-slider::-webkit-slider-thumb {
+          transition: none;
+        }
+      }
+    </style>
+    <script type="module" src="./v6-gravitational-parallax.js"></script>
+  </head>
+  <body>
+    <header class="obs-header">
+      <div class="obs-brand">
+        <svg class="obs-star-mark" viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M8 0.5 L9.1 6.9 L15.5 8 L9.1 9.1 L8 15.5 L6.9 9.1 L0.5 8 L6.9 6.9 Z" fill="currentColor"></path>
+        </svg>
+        <h1 class="obs-title">SYNERGY · <span>DREAM 06</span> / GRAVITATIONAL PARALLAX</h1>
+      </div>
+      <nav class="case-nav" id="case-nav" aria-label="Refraction scenarios"></nav>
+    </header>
+
+    <main>
+      <section class="celestial-stage" aria-label="Interactive gravitational parallax observatory">
+        <div class="canvas-frame" id="canvas-frame">
+          <canvas id="celestial-canvas" aria-label="Interactive spacetime lensing star chart. Move cursor or drag to peek behind foreground outrage bubbles. Click or tap a bubble to deflate it."></canvas>
+          <div class="stage-overlay-top">
+            <div class="stage-heading-block">
+              <p class="stage-kicker" id="stage-kicker"></p>
+              <h2 class="stage-headline" id="stage-headline"></h2>
+            </div>
+            <p class="stage-hint"><em>Move / drag</em> to peek behind · <em>Tap well</em> to deflate</p>
+          </div>
+        </div>
+
+        <div class="gravity-bar" role="region" aria-label="Feed gravity controls">
+          <div class="gravity-slider-group">
+            <label class="gravity-label" for="gravity-slider">Feed Gravity</label>
+            <div class="slider-ends">
+              <span class="slider-end slider-end--calm">0% Calm Sky</span>
+              <input id="gravity-slider" type="range" min="0" max="100" step="1" value="100" aria-label="Feed gravity intensity from 0 percent calm sky to 100 percent outrage storm">
+              <span class="slider-end slider-end--storm">100% Outrage Storm</span>
+            </div>
+            <span class="gravity-readout" id="gravity-readout" aria-live="polite">100%</span>
+          </div>
+
+          <div class="gravity-actions">
+            <button type="button" class="obs-action-btn obs-action-btn--primary" id="pop-toggle-btn">Pop All Hype</button>
+            <button type="button" class="obs-micro-btn" id="recenter-btn" hidden>Recenter Sky</button>
+            <button type="button" class="obs-micro-btn" id="sound-toggle-btn" aria-pressed="true">Audio: On</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="editorial-strip" aria-label="Primary source triangulation ledger">
+        <div class="telemetry-ledger">
+          <div class="fact-tally" aria-live="polite">
+            <span class="tally-item"><span class="tally-dot tally-dot--eclipsed" aria-hidden="true"></span><span class="tally-value" id="eclipsed-count">0</span> Eclipsed</span>
+            <span class="tally-item"><span class="tally-dot tally-dot--revealed" aria-hidden="true"></span><span class="tally-value" id="revealed-count">0</span> Revealed Primary Facts</span>
+            <span class="tally-item"><span class="tally-dot tally-dot--warp" aria-hidden="true"></span>Warp <span class="tally-value" id="warp-readout">0%</span></span>
+            <span class="tally-item" id="diversity-readout"></span>
+          </div>
+          <div class="star-index" id="star-index" role="group" aria-label="Primary-source fixed stars"></div>
+        </div>
+
+        <div class="editorial-columns">
+          <article class="evidence-column" aria-live="polite">
+            <div class="evidence-meta">
+              <span class="evidence-badge" id="evidence-status"></span>
+              <span class="evidence-lens" id="evidence-lens"></span>
+            </div>
+            <h3 class="evidence-star-title" id="evidence-title"></h3>
+            <blockquote class="evidence-quote" id="evidence-quote"></blockquote>
+            <div class="evidence-source-line">
+              <span id="evidence-attribution"></span>
+              <a class="evidence-source-link" id="evidence-link" href="#" target="_blank" rel="noreferrer">Primary source ↗</a>
+            </div>
+          </article>
+
+          <div class="triangulation-column">
+            <div class="tri-row">
+              <span class="tri-label tri-label--holds">What holds</span>
+              <p class="tri-text" id="tri-holds"></p>
+            </div>
+            <div class="tri-row">
+              <span class="tri-label tri-label--apart">Pulls apart</span>
+              <p class="tri-text" id="tri-apart"></p>
+            </div>
+            <div class="tri-row">
+              <span class="tri-label tri-label--lever">Lever</span>
+              <p class="tri-text" id="tri-lever"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

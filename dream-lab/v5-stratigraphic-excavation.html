@@ -1,0 +1,1943 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Synergy Dream 05 — The Stratigraphic Excavation: a vertical geological cross-section from 0m viral algorithmic crust down to −120m physical ground and bounded human action.">
+    <meta name="theme-color" content="#f0ece3">
+    <meta name="referrer" content="no-referrer">
+    <title>Synergy · Dream 05 — The Stratigraphic Excavation</title>
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+    <script type="module" src="./v5-stratigraphic-excavation.js"></script>
+    <style>
+      :root {
+        --paper: #f0ece3;
+        --paper-bright: #f8f5ee;
+        --paper-rule: rgba(22, 20, 18, 0.16);
+        --paper-rule-strong: rgba(22, 20, 18, 0.34);
+        --ink: #151412;
+        --ink-muted: #524d46;
+        --ink-faint: #787268;
+
+        /* Stratum materials (0m -> -120m) */
+        --l4-bg: #fcfbf8;
+        --l4-ink: #161311;
+        --l4-accent: #dc3518;
+        --l4-soft: rgba(220, 53, 24, 0.11);
+
+        --l3-bg: #e3ddd1;
+        --l3-ink: #1a1713;
+        --l3-accent: #9b5c0c;
+        --l3-soft: rgba(155, 92, 12, 0.12);
+
+        --l2-bg: #c7a568;
+        --l2-bg-deep: #b89352;
+        --l2-ink: #1c1408;
+        --l2-accent: #4d2f07;
+
+        --l1-bg: #263340;
+        --l1-bg-deep: #1e2a35;
+        --l1-ink: #eef4fa;
+        --l1-muted: #b6c8db;
+        --l1-accent: #82b8ff;
+
+        --l0-bg: #071b20;
+        --l0-bg-deep: #041115;
+        --l0-ink: #edf8f3;
+        --l0-muted: #9bc4b6;
+        --l0-emerald: #57c492;
+        --l0-lime: #d8ff65;
+
+        --ruler-bg: #171614;
+        --ruler-ink: #ebe5d8;
+        --ruler-muted: #8c8579;
+
+        --font-display: "Instrument Serif", Georgia, serif;
+        --font-editorial: "Newsreader", Georgia, serif;
+        --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+        --font-mono: "DM Mono", ui-monospace, SFMono-Regular, monospace;
+
+        --stage-height: 672px;
+        --ruler-width: 66px;
+      }
+
+      *, *::before, *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        background: var(--paper);
+        color: var(--ink);
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background:
+          radial-gradient(circle at 8% 0%, rgba(220, 53, 24, 0.045), transparent 36%),
+          radial-gradient(circle at 92% 100%, rgba(7, 27, 32, 0.08), transparent 44%),
+          var(--paper);
+        color: var(--ink);
+        overflow-x: clip;
+      }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      button {
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+      }
+
+      button:focus-visible,
+      a:focus-visible,
+      [tabindex]:focus-visible {
+        outline: 2px solid var(--l4-accent);
+        outline-offset: 2px;
+      }
+
+      /* ── Top Editorial Masthead Strip ── */
+      .plate-masthead {
+        border-bottom: 2px solid var(--ink);
+        background: var(--paper-bright);
+      }
+
+      .masthead-inner {
+        max-width: 1440px;
+        margin: 0 auto;
+        padding: 10px 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        flex-wrap: wrap;
+      }
+
+      .masthead-brand {
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+        min-width: 0;
+        flex-wrap: wrap;
+      }
+
+      .brand-plate-code {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--paper-bright);
+        background: var(--ink);
+        padding: 3px 7px;
+      }
+
+      .brand-title {
+        margin: 0;
+        font-family: var(--font-mono);
+        font-size: 12px;
+        font-weight: 500;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--ink);
+      }
+
+      .brand-title strong {
+        color: var(--l4-accent);
+        font-weight: 500;
+      }
+
+      /* 4-Case Folio Tabs */
+      .case-folio-tabs {
+        display: flex;
+        align-items: stretch;
+        gap: 4px;
+        flex-wrap: wrap;
+      }
+
+      .folio-tab {
+        appearance: none;
+        border: 1px solid var(--paper-rule-strong);
+        background: transparent;
+        padding: 6px 11px;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        letter-spacing: 0.03em;
+        color: var(--ink-muted);
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+      }
+
+      .folio-tab:hover {
+        border-color: var(--ink);
+        color: var(--ink);
+        background: rgba(21, 20, 18, 0.04);
+      }
+
+      .folio-tab.is-active {
+        background: var(--ink);
+        border-color: var(--ink);
+        color: var(--paper-bright);
+      }
+
+      .folio-tab-num {
+        opacity: 0.58;
+        font-size: 10px;
+      }
+
+      .folio-tab.is-active .folio-tab-num {
+        color: var(--l0-lime);
+        opacity: 1;
+      }
+
+      /* ── Main Editorial Shell ── */
+      .excavation-shell {
+        max-width: 1440px;
+        margin: 0 auto;
+        padding: 14px 20px 28px;
+      }
+
+      /* ── Case Heading + Core-Drill Instrument Row ── */
+      .plate-control-band {
+        display: grid;
+        grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+        gap: 16px;
+        align-items: end;
+        padding-bottom: 12px;
+        margin-bottom: 14px;
+        border-bottom: 1px solid var(--paper-rule-strong);
+      }
+
+      .case-heading-block {
+        min-width: 0;
+      }
+
+      .case-meta-line {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 4px;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+      }
+
+      .case-domain-tag {
+        color: var(--l4-accent);
+        font-weight: 500;
+      }
+
+      .case-gap-stamp {
+        color: var(--ink-muted);
+      }
+
+      .case-title {
+        margin: 0;
+        font-family: var(--font-display);
+        font-size: clamp(26px, 2.5vw, 37px);
+        line-height: 1.04;
+        font-weight: 400;
+        letter-spacing: -0.01em;
+        color: var(--ink);
+      }
+
+      /* Instrument 1: Observer Core-Drill Switch */
+      .core-drill-dock {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .instrument-label-row {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 8px;
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--ink-muted);
+      }
+
+      .instrument-label-row strong {
+        color: var(--ink);
+        font-weight: 500;
+      }
+
+      .core-drill-switch {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        border: 1.5px solid var(--ink);
+        background: var(--paper-bright);
+      }
+
+      .drill-btn {
+        appearance: none;
+        border: 0;
+        border-right: 1px solid var(--paper-rule-strong);
+        background: transparent;
+        padding: 8px 10px 9px;
+        text-align: left;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 0;
+        position: relative;
+        transition: background-color 150ms ease, color 150ms ease;
+      }
+
+      .drill-btn:last-child {
+        border-right: 0;
+      }
+
+      .drill-btn:hover {
+        background: rgba(21, 20, 18, 0.05);
+      }
+
+      .drill-btn.is-active {
+        background: var(--ink);
+        color: var(--paper-bright);
+      }
+
+      .drill-btn-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        font-family: var(--font-mono);
+        font-size: 9.5px;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        opacity: 0.72;
+      }
+
+      .drill-btn.is-active .drill-btn-top {
+        color: var(--l0-lime);
+        opacity: 1;
+      }
+
+      .drill-btn-name {
+        font-family: var(--font-sans);
+        font-size: 12.5px;
+        font-weight: 600;
+        line-height: 1.15;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .drill-profile-bar {
+        height: 4px;
+        display: flex;
+        width: 100%;
+        gap: 1px;
+        margin-top: 1px;
+        opacity: 0.85;
+      }
+
+      .drill-profile-bar span {
+        display: block;
+        height: 100%;
+      }
+
+      /* ── Main Geological Workspace Grid ── */
+      .plate-workspace {
+        display: grid;
+        grid-template-columns: minmax(0, 1.54fr) minmax(330px, 0.92fr);
+        gap: 16px;
+        align-items: start;
+      }
+
+      /* ── Left Plate: Living Geological Cross-Section ── */
+      .geological-plate {
+        border: 2px solid var(--ink);
+        background: var(--ruler-bg);
+        position: relative;
+        display: grid;
+        grid-template-columns: var(--ruler-width) minmax(0, 1fr);
+        min-width: 0;
+        box-shadow: 5px 5px 0 rgba(21, 20, 18, 0.12);
+      }
+
+      /* Left USGS Depth Ruler + Tactile Cleaver Track */
+      .depth-ruler {
+        position: relative;
+        height: var(--stage-height);
+        background:
+          linear-gradient(180deg, #1b1917 0%, #15171a 60%, #08171c 100%);
+        border-right: 1.5px solid rgba(255, 255, 255, 0.16);
+        user-select: none;
+        touch-action: none;
+        cursor: ns-resize;
+      }
+
+      .ruler-datum-top {
+        position: absolute;
+        top: 4px;
+        left: 6px;
+        right: 6px;
+        font-family: var(--font-mono);
+        font-size: 8.5px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--ruler-muted);
+        pointer-events: none;
+        display: flex;
+        justify-content: space-between;
+      }
+
+      .ruler-ticks-svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+      }
+
+      .ruler-depth-markers {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+      }
+
+      .ruler-marker {
+        position: absolute;
+        left: 0;
+        right: 0;
+        transform: translateY(-50%);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 6px 0 7px;
+        font-family: var(--font-mono);
+        font-size: 10px;
+        font-weight: 500;
+        font-variant-numeric: tabular-nums;
+        color: rgba(235, 229, 216, 0.78);
+        transition: color 120ms ease;
+      }
+
+      .ruler-marker::after {
+        content: "";
+        width: 8px;
+        height: 1px;
+        background: currentColor;
+        opacity: 0.65;
+      }
+
+      .ruler-marker.is-active {
+        color: var(--l0-lime);
+      }
+
+      .ruler-marker[data-layer="L4"] {
+        transform: translateY(4px);
+      }
+
+      .ruler-marker[data-layer="L0"] {
+        transform: translateY(-100%);
+      }
+
+      /* Tactile Draggable Depth Cleaver Handle */
+      .cleaver-handle {
+        position: absolute;
+        left: 3px;
+        right: -5px;
+        top: 0;
+        transform: translateY(-50%);
+        z-index: 12;
+        height: 26px;
+        background: var(--l0-lime);
+        color: #07191d;
+        border: 1.5px solid #07191d;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 5px;
+        font-family: var(--font-mono);
+        font-size: 10px;
+        font-weight: 500;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: -0.02em;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(216, 255, 101, 0.4);
+        cursor: grab;
+        touch-action: none;
+      }
+
+      .cleaver-handle:active {
+        cursor: grabbing;
+      }
+
+      .cleaver-grip {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+
+      .cleaver-grip i {
+        display: block;
+        width: 7px;
+        height: 1px;
+        background: #07191d;
+      }
+
+      /* ── Strata Column + Live Canvas Overlay ── */
+      .strata-viewport {
+        position: relative;
+        height: var(--stage-height);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        background: var(--l0-bg);
+      }
+
+      .strata-canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 6;
+      }
+
+      /* Horizontal glowing cleavage laser beam (pure hairline, zero overlapping badge) */
+      .cleaver-beam {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 0;
+        height: 2px;
+        background: linear-gradient(90deg, var(--l0-lime) 0%, rgba(216, 255, 101, 0.85) 35%, rgba(216, 255, 101, 0.22) 100%);
+        box-shadow: 0 0 12px rgba(216, 255, 101, 0.65);
+        pointer-events: none;
+        z-index: 8;
+        transform: translateY(-1px);
+      }
+
+      /* ── Individual Geological Strata ── */
+      .stratum {
+        position: relative;
+        width: 100%;
+        flex: 0 0 auto;
+        overflow: hidden;
+        border-bottom: 1.5px solid rgba(0, 0, 0, 0.28);
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        z-index: 2;
+      }
+
+      .stratum:last-of-type {
+        border-bottom: 0;
+      }
+
+      .stratum::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 160ms ease;
+        z-index: 9;
+      }
+
+      .stratum.is-cleaved::before {
+        opacity: 1;
+        box-shadow: inset 3px 0 0 var(--l0-lime), inset 0 1px 0 rgba(216, 255, 101, 0.55), inset 0 -1px 0 rgba(216, 255, 101, 0.45);
+      }
+
+      /* Stratum Header Bar */
+      .stratum-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 7px 14px 4px;
+        position: relative;
+        z-index: 4;
+        flex-shrink: 0;
+      }
+
+      .stratum-ident {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        min-width: 0;
+      }
+
+      .stratum-code {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        font-weight: 500;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        padding: 1px 5px;
+        flex-shrink: 0;
+      }
+
+      .stratum-name {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .stratum-stat {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: 0.03em;
+        white-space: nowrap;
+        flex-shrink: 0;
+        opacity: 0.85;
+      }
+
+      .stratum-body {
+        padding: 2px 14px 10px;
+        position: relative;
+        z-index: 4;
+        flex: 1 1 auto;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        overflow: hidden;
+      }
+
+      /* Adaptive density rules when compressed */
+      .stratum.is-hairline {
+        justify-content: center;
+      }
+
+      .stratum.is-hairline .stratum-head {
+        padding: 0 14px;
+      }
+
+      .stratum.is-hairline .stratum-body {
+        display: none;
+      }
+
+      .stratum.is-compact .stratum-expanded-only {
+        display: none;
+      }
+
+      .stratum-hairline-note {
+        display: none;
+        font-family: var(--font-mono);
+        font-size: 10px;
+        letter-spacing: 0.04em;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .stratum.is-hairline .stratum-hairline-note {
+        display: inline;
+      }
+
+      /* ── L4: 0m ALGORITHMIC VIRAL CRUST ── */
+      .stratum-l4 {
+        background:
+          repeating-linear-gradient(
+            -45deg,
+            rgba(220, 53, 24, 0.032) 0px,
+            rgba(220, 53, 24, 0.032) 6px,
+            transparent 6px,
+            transparent 16px
+          ),
+          var(--l4-bg);
+        color: var(--l4-ink);
+        border-top: 3px solid var(--l4-accent);
+        border-bottom: 2px dashed rgba(220, 53, 24, 0.55);
+      }
+
+      .stratum-l4 .stratum-code {
+        background: var(--l4-accent);
+        color: #fff;
+      }
+
+      .stratum-l4 .stratum-stat {
+        color: var(--l4-accent);
+        font-weight: 500;
+      }
+
+      .l4-scream-banner {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 10px;
+        border-left: 3px solid var(--l4-accent);
+        padding-left: 9px;
+      }
+
+      .l4-scream-headline {
+        margin: 0;
+        font-family: var(--font-sans);
+        font-size: 13.5px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+        line-height: 1.2;
+        color: var(--l4-ink);
+        display: -webkit-box;
+        -webkit-line-clamp: 1;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+
+      .l4-distortion-badge {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        font-weight: 500;
+        color: #fff;
+        background: var(--l4-accent);
+        padding: 2px 6px;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      .stratum-l4 .stratum-head {
+        padding-top: 9px;
+      }
+
+      .stratum-l4.is-hairline .stratum-head {
+        padding-top: 0;
+      }
+
+      /* 10 Screaming Viral Repost Micro-Cards */
+      .viral-repost-grid {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        column-gap: 6px;
+        row-gap: 10px;
+        position: relative;
+        z-index: 5;
+      }
+
+      .repost-card {
+        background: #ffffff;
+        border: 1px solid rgba(22, 19, 17, 0.22);
+        border-top: 2px solid var(--l4-accent);
+        padding: 5px 6px 6px;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+        box-shadow: 0 1px 2px rgba(22, 19, 17, 0.06);
+      }
+
+      .repost-handle {
+        font-family: var(--font-mono);
+        font-size: 9px;
+        font-weight: 500;
+        color: var(--l4-accent);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .repost-text {
+        font-family: var(--font-sans);
+        font-size: 10.5px;
+        line-height: 1.22;
+        font-weight: 600;
+        color: var(--l4-ink);
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+
+      /* Open Sub-Crust Root Cavern where Canvas draws the 10 -> 1 crimson roots */
+      .l4-root-cavern {
+        flex: 1 1 auto;
+        min-height: 76px;
+        position: relative;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        padding-bottom: 4px;
+      }
+
+      .l4-single-root-pill {
+        position: relative;
+        z-index: 7;
+        background: #1a1110;
+        color: #ffdcd4;
+        border: 1.5px solid var(--l4-accent);
+        padding: 3px 10px;
+        font-family: var(--font-mono);
+        font-size: 10px;
+        font-weight: 500;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        box-shadow: 0 2px 10px rgba(220, 53, 24, 0.24);
+        max-width: 100%;
+      }
+
+      .l4-single-root-pill strong {
+        color: #ff7a5c;
+        font-weight: 500;
+      }
+
+      .l4-single-root-label {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      /* ── L3: -12m COLLECTIVE STORY / AGENCY SITREP (Warm Ash Newsprint) ── */
+      .stratum-l3 {
+        background:
+          repeating-linear-gradient(
+            0deg,
+            rgba(26, 23, 19, 0.03) 0px,
+            rgba(26, 23, 19, 0.03) 1px,
+            transparent 1px,
+            transparent 14px
+          ),
+          var(--l3-bg);
+        color: var(--l3-ink);
+        border-bottom: 1.5px solid rgba(77, 47, 7, 0.28);
+      }
+
+      .stratum-l3 .stratum-code {
+        background: var(--l3-ink);
+        color: var(--l3-bg);
+      }
+
+      .l3-broadsheet-headline {
+        margin: 0;
+        font-family: var(--font-editorial);
+        font-size: 15px;
+        font-weight: 600;
+        line-height: 1.24;
+        color: var(--l3-ink);
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+
+      .stratum-l3.is-compact .l3-broadsheet-headline {
+        -webkit-line-clamp: 1;
+        font-size: 14px;
+      }
+
+      .l3-excerpt {
+        margin: 0;
+        font-family: var(--font-editorial);
+        font-size: 12.5px;
+        line-height: 1.38;
+        color: #3a342c;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+
+      .l3-compare-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        margin-top: 4px;
+      }
+
+      .l3-compare-col {
+        background: rgba(26, 23, 19, 0.055);
+        border-top: 2px solid rgba(26, 23, 19, 0.34);
+        padding: 7px 9px;
+      }
+
+      .l3-compare-col.is-ai {
+        border-top-color: var(--l4-accent);
+      }
+
+      .l3-compare-col h4 {
+        margin: 0 0 3px;
+        font-family: var(--font-mono);
+        font-size: 9.5px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: #5b4932;
+      }
+
+      .l3-compare-col.is-ai h4 {
+        color: var(--l4-accent);
+      }
+
+      .l3-compare-col p {
+        margin: 0;
+        font-family: var(--font-editorial);
+        font-size: 12px;
+        line-height: 1.34;
+        color: #2c2721;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+
+      .l3-ledger-strip {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: auto;
+      }
+
+      .ledger-chip {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        padding: 2px 7px;
+        background: rgba(26, 23, 19, 0.07);
+        border: 1px solid rgba(26, 23, 19, 0.18);
+        color: var(--l3-ink);
+      }
+
+      /* ── L2: -35m LANGUAGE & SOUND SEDIMENT (Ochre) ── */
+      .stratum-l2 {
+        background:
+          repeating-linear-gradient(
+            2deg,
+            rgba(28, 20, 8, 0.05) 0px,
+            rgba(28, 20, 8, 0.05) 2px,
+            transparent 2px,
+            transparent 11px
+          ),
+          linear-gradient(180deg, var(--l2-bg) 0%, var(--l2-bg-deep) 100%);
+        color: var(--l2-ink);
+        border-bottom: 1.5px solid rgba(28, 20, 8, 0.36);
+      }
+
+      .stratum-l2 .stratum-code {
+        background: var(--l2-ink);
+        color: #ecd19a;
+      }
+
+      .l2-compression-pair {
+        display: grid;
+        grid-template-columns: minmax(0, 0.9fr) auto minmax(0, 1.4fr);
+        gap: 8px;
+        align-items: center;
+      }
+
+      .l2-compressed-pill {
+        background: rgba(28, 20, 8, 0.12);
+        border: 1px solid rgba(28, 20, 8, 0.28);
+        padding: 5px 8px;
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        line-height: 1.25;
+        color: var(--l2-ink);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .l2-arrow {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        font-weight: 500;
+        color: var(--l2-accent);
+      }
+
+      .l2-spoken-quote {
+        margin: 0;
+        font-family: var(--font-editorial);
+        font-style: italic;
+        font-size: 12.5px;
+        line-height: 1.3;
+        color: var(--l2-ink);
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+
+      /* ── L1: -70m PERCEPTUAL HORIZON / UMWELT (Slate) ── */
+      .stratum-l1 {
+        background:
+          repeating-linear-gradient(
+            -18deg,
+            rgba(130, 184, 255, 0.045) 0px,
+            rgba(130, 184, 255, 0.045) 1px,
+            transparent 1px,
+            transparent 14px
+          ),
+          linear-gradient(180deg, var(--l1-bg) 0%, var(--l1-bg-deep) 100%);
+        color: var(--l1-ink);
+        border-bottom: 1.5px solid rgba(87, 196, 146, 0.32);
+      }
+
+      .stratum-l1 .stratum-code {
+        background: var(--l1-accent);
+        color: #0d1822;
+      }
+
+      .l1-voices-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        padding-right: 78px;
+      }
+
+      .l1-voice-card {
+        background: rgba(8, 16, 24, 0.36);
+        border: 1px solid rgba(130, 184, 255, 0.24);
+        border-left: 2.5px solid var(--l1-accent);
+        padding: 7px 9px;
+        min-width: 0;
+      }
+
+      .l1-voice-card.is-resident {
+        border-left-color: #e6cd86;
+      }
+
+      .l1-voice-role {
+        font-family: var(--font-mono);
+        font-size: 9.5px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--l1-accent);
+        margin-bottom: 3px;
+      }
+
+      .l1-voice-card.is-resident .l1-voice-role {
+        color: #e6cd86;
+      }
+
+      .l1-voice-head {
+        margin: 0 0 3px;
+        font-family: var(--font-sans);
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 1.24;
+        color: var(--l1-ink);
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+
+      .l1-voice-quote {
+        margin: 0;
+        font-family: var(--font-editorial);
+        font-size: 12px;
+        line-height: 1.32;
+        color: var(--l1-muted);
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+
+      .l1-fault-strip {
+        margin-top: auto;
+        margin-right: 78px;
+        padding: 5px 9px;
+        background: rgba(87, 196, 146, 0.1);
+        border-left: 2.5px solid var(--l0-emerald);
+        font-family: var(--font-sans);
+        font-size: 11.5px;
+        line-height: 1.3;
+        color: #d6efe5;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+
+      .l1-fault-strip strong {
+        font-family: var(--font-mono);
+        font-size: 9.5px;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: var(--l0-lime);
+        margin-right: 6px;
+      }
+
+      .l1-compact-line {
+        margin: 0;
+        font-family: var(--font-sans);
+        font-size: 12px;
+        line-height: 1.3;
+        color: var(--l1-muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .stratum.is-expanded .l1-compact-line {
+        display: none;
+      }
+
+      /* ── L0: -120m PHYSICAL GROUND & ACID-LIME ACTION BEDROCK ── */
+      .stratum-l0 {
+        background:
+          radial-gradient(circle at 74% 48%, rgba(87, 196, 146, 0.14), transparent 52%),
+          repeating-linear-gradient(
+            90deg,
+            rgba(87, 196, 146, 0.04) 0px,
+            rgba(87, 196, 146, 0.04) 1px,
+            transparent 1px,
+            transparent 28px
+          ),
+          linear-gradient(180deg, var(--l0-bg) 0%, var(--l0-bg-deep) 100%);
+        color: var(--l0-ink);
+      }
+
+      .stratum-l0 .stratum-code {
+        background: var(--l0-lime);
+        color: #06181c;
+      }
+
+      .stratum-l0 .stratum-stat {
+        color: var(--l0-lime);
+      }
+
+      .stratum-l0.is-hairline {
+        background:
+          linear-gradient(90deg, #071b20 0%, #0a292d 72%, rgba(216, 255, 101, 0.22) 100%);
+        border-top: 2px solid var(--l0-lime);
+      }
+
+      .l0-ground-copy {
+        margin: 0;
+        font-family: var(--font-editorial);
+        font-size: 13px;
+        line-height: 1.38;
+        color: #dff3eb;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        padding-right: 92px;
+      }
+
+      .l0-nodes-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        position: relative;
+        z-index: 5;
+        padding-right: 92px;
+      }
+
+      .bedrock-node-chip {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        padding: 3px 8px;
+        background: rgba(87, 196, 146, 0.12);
+        border: 1px solid rgba(87, 196, 146, 0.42);
+        color: #dcf7eb;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .bedrock-node-chip.is-critical {
+        background: rgba(216, 255, 101, 0.16);
+        border-color: var(--l0-lime);
+        color: var(--l0-lime);
+      }
+
+      .bedrock-node-heat {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: currentColor;
+      }
+
+      /* Acid-Lime Action Ore Seam (#d8ff65) */
+      .l0-action-seam {
+        margin-top: auto;
+        background: var(--l0-lime);
+        color: #06171b;
+        padding: 8px 11px;
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: 10px;
+        align-items: center;
+        border: 1px solid #f0ffb8;
+        box-shadow: 0 0 18px rgba(216, 255, 101, 0.22);
+      }
+
+      .action-seam-badge {
+        font-family: var(--font-mono);
+        font-size: 9.5px;
+        font-weight: 500;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        background: #06171b;
+        color: var(--l0-lime);
+        padding: 3px 7px;
+        white-space: nowrap;
+      }
+
+      .action-seam-text {
+        margin: 0;
+        font-family: var(--font-sans);
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 1.28;
+        color: #06171b;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+
+      /* ── Right Plate: Delaminated Core Sample Inspector ── */
+      .core-inspector {
+        border: 2px solid var(--ink);
+        background: var(--paper-bright);
+        min-height: var(--stage-height);
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        box-shadow: 5px 5px 0 rgba(21, 20, 18, 0.08);
+        transition: background-color 220ms ease, color 220ms ease, border-color 220ms ease;
+      }
+
+      .core-inspector[data-layer="L0"] {
+        background: #07191e;
+        color: #ecf7f2;
+        border-color: #07191e;
+      }
+
+      .core-inspector[data-layer="L1"] {
+        background: #1f2b37;
+        color: #eef4fa;
+        border-color: #151e27;
+      }
+
+      .inspector-top-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 10px 14px;
+        border-bottom: 1.5px solid var(--paper-rule-strong);
+      }
+
+      .core-inspector[data-layer="L0"] .inspector-top-bar,
+      .core-inspector[data-layer="L1"] .inspector-top-bar {
+        border-bottom-color: rgba(255, 255, 255, 0.14);
+      }
+
+      .inspector-kicker {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        font-weight: 500;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .inspector-depth-pill {
+        padding: 2px 6px;
+        background: var(--ink);
+        color: var(--l0-lime);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .core-inspector[data-layer="L0"] .inspector-depth-pill {
+        background: var(--l0-lime);
+        color: #06181c;
+      }
+
+      .core-inspector[data-layer="L1"] .inspector-depth-pill {
+        background: var(--l1-accent);
+        color: #0d1822;
+      }
+
+      .cleave-step-controls {
+        display: inline-flex;
+        gap: 4px;
+      }
+
+      .step-btn {
+        appearance: none;
+        border: 1px solid currentColor;
+        background: transparent;
+        padding: 3px 8px;
+        font-family: var(--font-mono);
+        font-size: 10px;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        opacity: 0.8;
+        transition: opacity 120ms ease, background-color 120ms ease;
+      }
+
+      .step-btn:hover:not(:disabled) {
+        opacity: 1;
+        background: rgba(128, 128, 128, 0.14);
+      }
+
+      .step-btn:disabled {
+        opacity: 0.28;
+        cursor: not-allowed;
+      }
+
+      .inspector-content {
+        padding: 14px 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        flex: 1 1 auto;
+      }
+
+      .inspector-layer-title {
+        margin: 0;
+        font-family: var(--font-display);
+        font-size: 29px;
+        line-height: 1.05;
+        font-weight: 400;
+      }
+
+      .inspector-layer-epistemic {
+        margin: 0;
+        font-family: var(--font-editorial);
+        font-size: 13.5px;
+        line-height: 1.44;
+        opacity: 0.88;
+      }
+
+      .inspector-loss-bar {
+        padding: 8px 10px;
+        border-left: 3px solid var(--l4-accent);
+        background: rgba(220, 53, 24, 0.08);
+        font-family: var(--font-mono);
+        font-size: 11px;
+        line-height: 1.4;
+      }
+
+      .core-inspector[data-layer="L0"] .inspector-loss-bar {
+        border-left-color: var(--l0-lime);
+        background: rgba(216, 255, 101, 0.1);
+        color: #e2f5ec;
+      }
+
+      .core-inspector[data-layer="L1"] .inspector-loss-bar {
+        border-left-color: var(--l1-accent);
+        background: rgba(130, 184, 255, 0.1);
+        color: #dce9f7;
+      }
+
+      .inspector-section {
+        border-top: 1px solid var(--paper-rule);
+        padding-top: 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .core-inspector[data-layer="L0"] .inspector-section,
+      .core-inspector[data-layer="L1"] .inspector-section {
+        border-top-color: rgba(255, 255, 255, 0.13);
+      }
+
+      .inspector-section-label {
+        margin: 0;
+        font-family: var(--font-mono);
+        font-size: 10px;
+        font-weight: 500;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+        opacity: 0.72;
+      }
+
+      .inspector-headline {
+        margin: 0;
+        font-family: var(--font-sans);
+        font-size: 14.5px;
+        font-weight: 700;
+        line-height: 1.28;
+      }
+
+      .inspector-quote {
+        margin: 0;
+        padding: 8px 10px;
+        border-left: 2px solid currentColor;
+        background: rgba(128, 128, 128, 0.08);
+        font-family: var(--font-editorial);
+        font-size: 13.5px;
+        line-height: 1.45;
+      }
+
+      .fact-columns {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      .fact-box {
+        padding: 8px 9px;
+        border: 1px solid var(--paper-rule-strong);
+        background: rgba(128, 128, 128, 0.05);
+      }
+
+      .core-inspector[data-layer="L0"] .fact-box,
+      .core-inspector[data-layer="L1"] .fact-box {
+        border-color: rgba(255, 255, 255, 0.16);
+        background: rgba(255, 255, 255, 0.04);
+      }
+
+      .fact-box h4 {
+        margin: 0 0 5px;
+        font-family: var(--font-mono);
+        font-size: 9.5px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        opacity: 0.78;
+      }
+
+      .fact-box ul {
+        margin: 0;
+        padding-left: 14px;
+        font-size: 12px;
+        line-height: 1.38;
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+      }
+
+      .fact-box.is-hidden-facts {
+        border-color: rgba(220, 53, 24, 0.45);
+      }
+
+      .fact-box.is-hidden-facts h4 {
+        color: var(--l4-accent);
+        opacity: 1;
+      }
+
+      /* Primary Source Receipt List (Bedrock / Agency) */
+      .source-receipt-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .source-receipt {
+        padding: 7px 9px;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        background: rgba(255, 255, 255, 0.04);
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+      }
+
+      .core-inspector:not([data-layer="L0"]):not([data-layer="L1"]) .source-receipt {
+        border-color: var(--paper-rule-strong);
+        background: rgba(21, 20, 18, 0.03);
+      }
+
+      .source-receipt a {
+        color: inherit;
+        text-decoration: underline;
+        text-underline-offset: 2px;
+        font-family: var(--font-sans);
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .core-inspector[data-layer="L0"] .source-receipt a {
+        color: var(--l0-lime);
+      }
+
+      .source-receipt p {
+        margin: 0;
+        font-family: var(--font-editorial);
+        font-size: 12px;
+        line-height: 1.36;
+        opacity: 0.86;
+      }
+
+      .inspector-lever-card {
+        background: var(--l0-lime);
+        color: #06181c;
+        padding: 11px 12px;
+        border: 1px solid #f0ffb8;
+      }
+
+      .inspector-lever-card h4 {
+        margin: 0 0 4px;
+        font-family: var(--font-mono);
+        font-size: 10px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .inspector-lever-card p {
+        margin: 0;
+        font-family: var(--font-sans);
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1.36;
+      }
+
+      /* Inspector Footer Telemetry / Quick Excavate Trigger */
+      .inspector-footer {
+        margin-top: auto;
+        padding: 10px 14px;
+        border-top: 1.5px solid var(--paper-rule-strong);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+      }
+
+      .core-inspector[data-layer="L0"] .inspector-footer,
+      .core-inspector[data-layer="L1"] .inspector-footer {
+        border-top-color: rgba(255, 255, 255, 0.15);
+      }
+
+      .excavate-cta {
+        appearance: none;
+        border: 1.5px solid var(--ink);
+        background: var(--ink);
+        color: var(--l0-lime);
+        padding: 5px 10px;
+        font-family: var(--font-mono);
+        font-size: 10px;
+        font-weight: 500;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        white-space: nowrap;
+        transition: transform 120ms ease, background-color 120ms ease;
+      }
+
+      .excavate-cta:hover {
+        background: #0a2a31;
+      }
+
+      .core-inspector[data-layer="L0"] .excavate-cta {
+        border-color: var(--l0-lime);
+        background: transparent;
+        color: var(--l0-lime);
+      }
+
+      /* ── Bottom Plate Legend / Colophon Strip ── */
+      .plate-colophon {
+        margin-top: 14px;
+        padding-top: 10px;
+        border-top: 1px solid var(--paper-rule-strong);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        color: var(--ink-muted);
+      }
+
+      .legend-items {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        flex-wrap: wrap;
+      }
+
+      .legend-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .legend-swatch {
+        width: 14px;
+        height: 3px;
+        display: inline-block;
+      }
+
+      .legend-swatch.is-red {
+        background: var(--l4-accent);
+      }
+
+      .legend-swatch.is-fault {
+        background: linear-gradient(90deg, var(--l0-emerald), var(--l0-lime));
+      }
+
+      .legend-swatch.is-seam {
+        height: 6px;
+        background: var(--l0-lime);
+        border: 1px solid #071b20;
+      }
+
+      /* ── Tablet & Mobile Choreography (Zero Overflow at 390px) ── */
+      @media (max-width: 1120px) {
+        .plate-control-band {
+          grid-template-columns: 1fr;
+          gap: 12px;
+        }
+
+        .plate-workspace {
+          grid-template-columns: 1fr;
+        }
+
+        .core-inspector {
+          min-height: 0;
+        }
+      }
+
+      @media (max-width: 720px) {
+        :root {
+          --stage-height: 620px;
+          --ruler-width: 50px;
+        }
+
+        .masthead-inner {
+          padding: 9px 12px;
+          gap: 8px;
+        }
+
+        .brand-title {
+          font-size: 10.5px;
+          letter-spacing: 0.04em;
+        }
+
+        .case-folio-tabs {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          width: 100%;
+          gap: 4px;
+        }
+
+        .folio-tab {
+          padding: 6px 8px;
+          font-size: 10.5px;
+          justify-content: flex-start;
+        }
+
+        .excavation-shell {
+          padding: 10px 12px 24px;
+        }
+
+        .case-title {
+          font-size: 24px;
+        }
+
+        .core-drill-dock {
+          position: sticky;
+          top: 0;
+          z-index: 25;
+          background: var(--paper);
+          padding: 6px 0 8px;
+          border-bottom: 1px solid var(--paper-rule-strong);
+        }
+
+        .drill-btn {
+          padding: 7px 6px 8px;
+        }
+
+        .drill-btn-name {
+          font-size: 11px;
+        }
+
+        .drill-btn-top {
+          font-size: 8.5px;
+        }
+
+        .geological-plate {
+          box-shadow: 3px 3px 0 rgba(21, 20, 18, 0.12);
+        }
+
+        .ruler-marker {
+          font-size: 9px;
+          padding: 0 3px 0 4px;
+        }
+
+        .ruler-marker::after {
+          width: 4px;
+        }
+
+        .cleaver-handle {
+          font-size: 9px;
+          padding: 0 3px;
+          height: 24px;
+        }
+
+        .cleaver-grip {
+          display: none;
+        }
+
+        .stratum-head {
+          padding: 6px 9px 3px;
+        }
+
+        .stratum-body {
+          padding: 2px 9px 8px;
+        }
+
+        .stratum-name {
+          font-size: 10px;
+        }
+
+        .stratum-stat {
+          font-size: 9px;
+        }
+
+        .viral-repost-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 3px;
+        }
+
+        .repost-card {
+          padding: 2px 5px 3px;
+        }
+
+        .repost-handle {
+          font-size: 8.5px;
+        }
+
+        .repost-text {
+          font-size: 9.5px;
+          line-height: 1.18;
+          -webkit-line-clamp: 1;
+        }
+
+        .l4-root-cavern {
+          min-height: 58px;
+        }
+
+        .l4-single-root-pill {
+          font-size: 8.5px;
+          padding: 2px 7px;
+        }
+
+        .l3-compare-grid {
+          grid-template-columns: 1fr;
+          gap: 6px;
+        }
+
+        .l1-voices-grid {
+          grid-template-columns: 1fr;
+          gap: 5px;
+          padding-right: 18px;
+        }
+
+        .l1-voice-card {
+          padding: 5px 7px;
+        }
+
+        .l1-voice-head {
+          font-size: 11px;
+          -webkit-line-clamp: 1;
+        }
+
+        .l1-voice-quote {
+          font-size: 11px;
+          -webkit-line-clamp: 1;
+        }
+
+        .l1-fault-strip {
+          display: none;
+        }
+
+        .l2-compression-pair {
+          grid-template-columns: 1fr;
+          gap: 2px;
+        }
+
+        .l2-arrow {
+          display: none;
+        }
+
+        .l2-spoken-quote {
+          -webkit-line-clamp: 1;
+          font-size: 11px;
+        }
+
+        .stratum-l2.is-compact .l2-spoken-quote {
+          display: none;
+        }
+
+        .l0-ground-copy {
+          font-size: 11.5px;
+          line-height: 1.32;
+          -webkit-line-clamp: 2;
+          padding-right: 18px;
+        }
+
+        .l0-nodes-row {
+          padding-right: 18px;
+          gap: 4px;
+        }
+
+        .bedrock-node-chip {
+          font-size: 9px;
+          padding: 2px 6px;
+        }
+
+        .bedrock-node-chip:nth-child(n+4) {
+          display: none;
+        }
+
+        .l0-action-seam {
+          grid-template-columns: 1fr;
+          gap: 3px;
+          padding: 6px 8px;
+        }
+
+        .action-seam-text {
+          font-size: 11px;
+        }
+
+        .action-seam-badge {
+          justify-self: start;
+        }
+
+        .fact-columns {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+          animation-duration: 0.001ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.001ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="plate-masthead">
+      <div class="masthead-inner">
+        <div class="masthead-brand">
+          <span class="brand-plate-code">PLATE 05</span>
+          <h1 class="brand-title">SYNERGY · DREAM 05 / <strong>THE STRATIGRAPHIC EXCAVATION</strong></h1>
+        </div>
+        <nav class="case-folio-tabs" id="case-folio-tabs" aria-label="Epistemic case folios" role="tablist"></nav>
+      </div>
+    </header>
+
+    <main class="excavation-shell" id="main">
+      <section class="plate-control-band" aria-label="Case header and observer core-drill switch">
+        <div class="case-heading-block">
+          <div class="case-meta-line">
+            <span class="case-domain-tag" id="case-domain"></span>
+            <span aria-hidden="true">·</span>
+            <span class="case-gap-stamp" id="case-gap"></span>
+          </div>
+          <h2 class="case-title" id="case-title"></h2>
+        </div>
+
+        <div class="core-drill-dock">
+          <div class="instrument-label-row">
+            <span><strong>01 / OBSERVER CORE-DRILL</strong> · Warps stratum thickness</span>
+            <span id="drill-ratio-readout">L4 52% · L0 36px</span>
+          </div>
+          <div class="core-drill-switch" id="core-drill-switch" role="group" aria-label="Observer core-drill shell"></div>
+        </div>
+      </section>
+
+      <section class="plate-workspace" aria-label="Geological cross-section and delaminated core sample">
+        <!-- Left: Full-width Living Geological Cross-Section -->
+        <div class="geological-plate" id="geological-plate">
+          <aside class="depth-ruler" id="depth-ruler" aria-label="USGS Depth Ruler and Excavation Cleaver">
+            <div class="ruler-datum-top" aria-hidden="true">
+              <span>USGS</span>
+              <span>m</span>
+            </div>
+            <svg class="ruler-ticks-svg" id="ruler-ticks-svg" aria-hidden="true"></svg>
+            <div class="ruler-depth-markers" id="ruler-depth-markers" aria-hidden="true"></div>
+            <button
+              type="button"
+              class="cleaver-handle"
+              id="cleaver-handle"
+              role="slider"
+              aria-label="Excavation depth cleaver from 0 meters surface to minus 120 meters physical ground"
+              aria-orientation="vertical"
+              aria-valuemin="-120"
+              aria-valuemax="0"
+              aria-valuenow="0"
+              aria-valuetext="0 meters — Algorithmic Crust"
+            >
+              <span class="cleaver-grip" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span id="cleaver-handle-readout">0m</span>
+            </button>
+          </aside>
+
+          <div class="strata-viewport" id="strata-viewport">
+            <div class="stratum stratum-l4" data-layer="L4" id="stratum-L4" tabindex="0" role="button" aria-label="Excavate Layer 4, 0 meters, Algorithmic Surface"></div>
+            <div class="stratum stratum-l3" data-layer="L3" id="stratum-L3" tabindex="0" role="button" aria-label="Excavate Layer 3, minus 12 meters, Collective Story"></div>
+            <div class="stratum stratum-l2" data-layer="L2" id="stratum-L2" tabindex="0" role="button" aria-label="Excavate Layer 2, minus 35 meters, Language and Sound"></div>
+            <div class="stratum stratum-l1" data-layer="L1" id="stratum-L1" tabindex="0" role="button" aria-label="Excavate Layer 1, minus 70 meters, Perceptual Horizon"></div>
+            <div class="stratum stratum-l0" data-layer="L0" id="stratum-L0" tabindex="0" role="button" aria-label="Excavate Layer 0, minus 120 meters, Physical Ground"></div>
+
+            <canvas class="strata-canvas" id="strata-canvas" aria-hidden="true"></canvas>
+            <div class="cleaver-beam" id="cleaver-beam" aria-hidden="true"></div>
+          </div>
+        </div>
+
+        <!-- Right: Delaminated Core Sample Inspector -->
+        <aside class="core-inspector" id="core-inspector" data-layer="L4" aria-live="polite" aria-label="Delaminated geological layer sample">
+          <div class="inspector-top-bar">
+            <div class="inspector-kicker">
+              <span class="inspector-depth-pill" id="inspector-depth-pill">0m · L4</span>
+              <span>02 / DELAMINATED CORE SAMPLE</span>
+            </div>
+            <div class="cleave-step-controls">
+              <button type="button" class="step-btn" id="step-shallower" aria-label="Cleave shallower stratum">↑ Up</button>
+              <button type="button" class="step-btn" id="step-deeper" aria-label="Cleave deeper stratum">↓ Deep</button>
+            </div>
+          </div>
+
+          <div class="inspector-content" id="inspector-content"></div>
+
+          <div class="inspector-footer">
+            <span id="inspector-source-summary"></span>
+            <button type="button" class="excavate-cta" id="excavate-cta">Excavate to −120m ↓</button>
+          </div>
+        </aside>
+      </section>
+
+      <footer class="plate-colophon">
+        <div class="legend-items">
+          <span class="legend-item"><span class="legend-swatch is-red"></span>10 viral reposts → 1 unverified shallow root</span>
+          <span class="legend-item"><span class="legend-swatch is-fault"></span>Deep physical fault crack (−70m / −120m)</span>
+          <span class="legend-item"><span class="legend-swatch is-seam"></span>Bounded human action seam (#d8ff65)</span>
+        </div>
+        <span id="colophon-datum">DRAG RULER OR CLICK ANY STRATUM TO DELAMINATE · VERIFIED LATE-2026 SOURCES</span>
+      </footer>
+    </main>
+  </body>
+</html>

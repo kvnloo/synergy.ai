@@ -52,12 +52,13 @@
       </div>
 
       <nav class="topic-nav shell" id="site-nav" aria-label="Topics">
-        <a href="#systems-atlas" data-topic="atlas">Living Atlas</a>
+        <a href="#epistemic-strata" data-topic="strata">Reality Bench</a>
         <a href="#latest" data-topic="all" class="is-active">Latest</a>
         <a href="#latest" data-topic="conflict">Conflict</a>
         <a href="#latest" data-topic="climate">Climate</a>
         <a href="#latest" data-topic="health">Health</a>
         <a href="#latest" data-topic="technology">Public-interest tech</a>
+        <a href="#systems-atlas" data-topic="atlas">Systems Atlas</a>
         <a href="#projects" data-topic="projects">Projects</a>
         <a href="#loop" data-topic="contribute">Contribute</a>
       </nav>
@@ -72,82 +73,38 @@
     </header>
 
     <main id="main">
-      <section class="systems-atlas" id="systems-atlas" data-atlas-theme="night" data-polarity="fracture" data-layout="chrysalis" aria-labelledby="atlas-heading">
-        <div class="shell atlas-shell">
-          <header class="atlas-header">
-            <div class="atlas-title-block">
-              <p class="eyebrow">Living systems atlas · 36 patterns · 6 domains</p>
-              <h2 id="atlas-heading">Every crisis is connected. <em>So is every lever.</em></h2>
+      <section class="epistemic-strata" id="epistemic-strata" data-drill="feed" data-status="echo-loop" aria-labelledby="strata-case-title">
+        <div class="shell strata-shell">
+          <div class="strata-topbar">
+            <div class="strata-case-tabs" id="strata-case-tabs" role="group" aria-label="Late-2026 refraction dossiers"></div>
+            <a class="strata-lab-pill" href="dream-lab/index.html">Dream Lab · 6 instruments ↗</a>
+          </div>
+
+          <header class="strata-header">
+            <div class="strata-headline-wrap">
+              <p class="strata-attention-gap" id="strata-attention-gap">Conflict · Logistics · NRC #1 most neglected crisis</p>
+              <h2 id="strata-case-title">A halted convoy and a dark clinic on a Darfur corridor</h2>
             </div>
-
-            <div class="atlas-controls-cluster">
-              <div class="atlas-polarity-box" role="group" aria-label="System polarity morph">
-                <div class="atlas-segmented">
-                  <button type="button" data-atlas-polarity="0" class="is-active" aria-pressed="true">Fracture</button>
-                  <button type="button" data-atlas-polarity="0.5" aria-pressed="false">Bridge</button>
-                  <button type="button" data-atlas-polarity="1" aria-pressed="false">Synergy</button>
-                </div>
-                <label class="atlas-slider-wrap" for="atlas-polarity-slider">
-                  <span class="sr-only">Morph continuously between Fracture and Synergy</span>
-                  <input id="atlas-polarity-slider" type="range" min="0" max="100" value="0" step="1">
-                  <span class="atlas-polarity-readout" id="atlas-polarity-readout">Fracture · Metacrisis (0%)</span>
-                </label>
-              </div>
-
-              <div class="atlas-layout-switch" role="group" aria-label="Atlas geometry">
-                <button type="button" data-atlas-layout="chrysalis" class="is-active" aria-pressed="true">Chrysalis</button>
-                <button type="button" data-atlas-layout="radial" aria-pressed="false">Radial</button>
-                <button type="button" data-atlas-layout="flow" aria-pressed="false">Flow</button>
-              </div>
+            <div class="strata-drill-wrap">
+              <p class="strata-drill-caption">Observer core-drill · warps what fills your view</p>
+              <div class="strata-drill-bar" id="strata-drill-bar" role="group" aria-label="Observer core-drill"></div>
             </div>
           </header>
 
-          <div class="atlas-workspace">
-            <div class="atlas-stage" id="atlas-stage">
-              <div class="atlas-toolbar-top">
-                <div class="atlas-domain-bar" role="group" aria-label="Filter by domain">
-                  <button type="button" data-atlas-domain="all" class="is-active" aria-pressed="true">All</button>
-                  <button type="button" data-atlas-domain="ecology" aria-pressed="false">Ecology</button>
-                  <button type="button" data-atlas-domain="power" aria-pressed="false">Power</button>
-                  <button type="button" data-atlas-domain="perception" aria-pressed="false">Perception</button>
-                  <button type="button" data-atlas-domain="technology" aria-pressed="false">Technology</button>
-                  <button type="button" data-atlas-domain="culture" aria-pressed="false">Culture</button>
-                  <button type="button" data-atlas-domain="knowing" aria-pressed="false">Knowing</button>
-                </div>
+          <div class="strata-telemetry" id="strata-telemetry" aria-live="polite"></div>
 
-                <div class="atlas-utility-bar">
-                  <label class="atlas-search-wrap" for="atlas-search">
-                    <span class="sr-only">Filter atlas patterns</span>
-                    <input id="atlas-search" type="search" autocomplete="off" placeholder="Filter patterns…">
-                  </label>
-                  <button type="button" id="atlas-brief-only" class="atlas-chip-btn" aria-pressed="false" title="Show only patterns linked to primary-source Synergy briefs">Briefs</button>
-                  <button type="button" id="atlas-theme-toggle" class="atlas-chip-btn" aria-pressed="false">Paper ink</button>
-                  <button type="button" id="atlas-sound-toggle" class="atlas-chip-btn" aria-pressed="false" title="Toggle subtle harmonic feedback">Sound</button>
-                  <button type="button" id="atlas-immerse-toggle" class="atlas-chip-btn is-immerse-btn" aria-pressed="false">Immerse</button>
-                </div>
+          <div class="strata-workspace">
+            <div class="strata-plate" aria-label="Five-layer stratigraphic excavation from algorithmic surface to physical ground">
+              <div class="strata-ruler" id="strata-ruler" aria-hidden="true"></div>
+              <div class="strata-stack" id="strata-stack"></div>
+              <div class="strata-gutter" aria-hidden="true">
+                <canvas id="strata-gutter-canvas"></canvas>
               </div>
-
-              <div class="atlas-canvas-wrap">
-                <canvas id="atlas-canvas" tabindex="0" role="application" aria-label="Interactive Living Systems Atlas — pan, zoom, and click any node to inspect causal links and primary-source briefings"></canvas>
-
-                <div class="atlas-camera-controls" aria-label="Map zoom controls">
-                  <button type="button" id="atlas-zoom-in" aria-label="Zoom in">+</button>
-                  <button type="button" id="atlas-zoom-out" aria-label="Zoom out">−</button>
-                  <button type="button" id="atlas-reset" aria-label="Reset map view">Reset</button>
-                </div>
-
-                <div class="atlas-thread-banner" id="atlas-thread-banner" hidden></div>
-              </div>
-              <p class="sr-only" id="atlas-live-status" aria-live="polite"></p>
             </div>
 
-            <aside class="atlas-inspector" id="atlas-inspector" aria-label="Pattern inspector" aria-live="polite"></aside>
+            <aside class="strata-dossier" id="strata-dossier" aria-label="Selected stratum core sample and primary-source triangulation" aria-live="polite"></aside>
           </div>
-
-          <details class="atlas-directory">
-            <summary><span>Browse all 36 Fracture ↔ Synergy patterns as plain text</span><span>6 domains · 9 linked briefings</span></summary>
-            <div class="atlas-directory-grid" id="atlas-directory-list"></div>
-          </details>
+          <p class="sr-only" id="strata-live-status" aria-live="polite"></p>
         </div>
       </section>
 
@@ -243,6 +200,85 @@
         <p class="empty-state" id="empty-state" hidden>No notes match that search yet. <button type="button" class="empty-clear" id="empty-clear-search">Clear search</button></p>
       </section>
 
+      <section class="systems-atlas" id="systems-atlas" data-atlas-theme="paper" data-polarity="fracture" data-layout="chrysalis" aria-labelledby="atlas-heading">
+        <div class="shell atlas-shell">
+          <header class="atlas-header">
+            <div class="atlas-title-block">
+              <p class="eyebrow">Living systems atlas · 36 patterns · 6 domains</p>
+              <h2 id="atlas-heading">Every crisis is connected. <em>So is every lever.</em></h2>
+            </div>
+
+            <div class="atlas-controls-cluster">
+              <div class="atlas-polarity-box" role="group" aria-label="System polarity morph">
+                <div class="atlas-segmented">
+                  <button type="button" data-atlas-polarity="0" class="is-active" aria-pressed="true">Fracture</button>
+                  <button type="button" data-atlas-polarity="0.5" aria-pressed="false">Bridge</button>
+                  <button type="button" data-atlas-polarity="1" aria-pressed="false">Synergy</button>
+                </div>
+                <label class="atlas-slider-wrap" for="atlas-polarity-slider">
+                  <span class="sr-only">Morph continuously between Fracture and Synergy</span>
+                  <input id="atlas-polarity-slider" type="range" min="0" max="100" value="0" step="1">
+                  <span class="atlas-polarity-readout" id="atlas-polarity-readout">Fracture · Metacrisis (0%)</span>
+                </label>
+              </div>
+
+              <div class="atlas-layout-switch" role="group" aria-label="Atlas geometry">
+                <button type="button" data-atlas-layout="chrysalis" class="is-active" aria-pressed="true">Chrysalis</button>
+                <button type="button" data-atlas-layout="radial" aria-pressed="false">Radial</button>
+                <button type="button" data-atlas-layout="flow" aria-pressed="false">Flow</button>
+              </div>
+            </div>
+          </header>
+
+          <div class="atlas-workspace">
+            <div class="atlas-stage" id="atlas-stage">
+              <div class="atlas-toolbar-top">
+                <div class="atlas-domain-bar" role="group" aria-label="Filter by domain">
+                  <button type="button" data-atlas-domain="all" class="is-active" aria-pressed="true">All</button>
+                  <button type="button" data-atlas-domain="ecology" aria-pressed="false">Ecology</button>
+                  <button type="button" data-atlas-domain="power" aria-pressed="false">Power</button>
+                  <button type="button" data-atlas-domain="perception" aria-pressed="false">Perception</button>
+                  <button type="button" data-atlas-domain="technology" aria-pressed="false">Technology</button>
+                  <button type="button" data-atlas-domain="culture" aria-pressed="false">Culture</button>
+                  <button type="button" data-atlas-domain="knowing" aria-pressed="false">Knowing</button>
+                </div>
+
+                <div class="atlas-utility-bar">
+                  <label class="atlas-search-wrap" for="atlas-search">
+                    <span class="sr-only">Filter atlas patterns</span>
+                    <input id="atlas-search" type="search" autocomplete="off" placeholder="Filter patterns…">
+                  </label>
+                  <button type="button" id="atlas-brief-only" class="atlas-chip-btn" aria-pressed="false" title="Show only patterns linked to primary-source Synergy briefs">Briefs</button>
+                  <button type="button" id="atlas-theme-toggle" class="atlas-chip-btn" aria-pressed="false">Night ink</button>
+                  <button type="button" id="atlas-sound-toggle" class="atlas-chip-btn" aria-pressed="false" title="Toggle subtle harmonic feedback">Sound</button>
+                  <button type="button" id="atlas-immerse-toggle" class="atlas-chip-btn is-immerse-btn" aria-pressed="false">Immerse</button>
+                </div>
+              </div>
+
+              <div class="atlas-canvas-wrap">
+                <canvas id="atlas-canvas" tabindex="0" role="application" aria-label="Interactive Living Systems Atlas — pan, zoom, and click any node to inspect causal links and primary-source briefings"></canvas>
+
+                <div class="atlas-camera-controls" aria-label="Map zoom controls">
+                  <button type="button" id="atlas-zoom-in" aria-label="Zoom in">+</button>
+                  <button type="button" id="atlas-zoom-out" aria-label="Zoom out">−</button>
+                  <button type="button" id="atlas-reset" aria-label="Reset map view">Reset</button>
+                </div>
+
+                <div class="atlas-thread-banner" id="atlas-thread-banner" hidden></div>
+              </div>
+              <p class="sr-only" id="atlas-live-status" aria-live="polite"></p>
+            </div>
+
+            <aside class="atlas-inspector" id="atlas-inspector" aria-label="Pattern inspector" aria-live="polite"></aside>
+          </div>
+
+          <details class="atlas-directory">
+            <summary><span>Browse all 36 Fracture ↔ Synergy patterns as plain text</span><span>6 domains · 9 linked briefings</span></summary>
+            <div class="atlas-directory-grid" id="atlas-directory-list"></div>
+          </details>
+        </div>
+      </section>
+
       <section class="projects" id="projects" aria-labelledby="projects-title">
         <div class="shell">
           <div class="projects-intro">
@@ -318,6 +354,20 @@
           <article><span>02</span><h3>Label what we know.</h3><p>Reported fact, interpretation, and project hypothesis are different things. The page should make that obvious.</p></article>
           <article><span>03</span><h3>Measure the work.</h3><p>A useful tool has a named user and an observable result. Code shipped is not the same as a problem solved.</p></article>
           <article><span>04</span><h3>Protect people before data.</h3><p>We do not collect sensitive information because it might be useful later. Human safety sets the limit.</p></article>
+        </div>
+
+        <div class="projection-ladder" aria-label="Five-layer reality projection stack">
+          <div class="projection-ladder-head">
+            <p class="eyebrow">First principles · Why feeds distort reality</p>
+            <h3>Five layers between physical ground and a late-2026 screen.</h3>
+          </div>
+          <ol class="projection-steps">
+            <li><span>L0 · −120m</span><strong>Physical Ground</strong><p>Uncolored wavelengths, diesel tanks, electrical feeders, and bodies before any observer compresses them.</p></li>
+            <li><span>L1 · −70m</span><strong>Perceptual Shell (Umwelt)</strong><p>Color does not exist out there; eyes, sensors, and triage nurses each see one narrow band and miss another.</p></li>
+            <li><span>L2 · −35m</span><strong>Language &amp; Oral Resonance</strong><p>Spoken cadence preserves hesitation and urgency; flat headlines freeze living processes into static nouns.</p></li>
+            <li><span>L3 · −12m</span><strong>Collective Story &amp; Seminar</strong><p>One story is a partial hallucination; holding independent witnesses side by side isolates what actually holds.</p></li>
+            <li><span>L4 · 0m</span><strong>Algorithmic Feed State</strong><p>Outrage rankers and AI content farms clone one thin memo into false consensus while slow crises disappear.</p></li>
+          </ol>
         </div>
       </section>
 

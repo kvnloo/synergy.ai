@@ -1,10 +1,13 @@
-const VERSION = "2026-12-06-living-atlas";
+const VERSION = "2026-12-07-epistemic-strata";
 const CACHE = `synergy-${VERSION}`;
 const SHELL = [
   "./",
   "./index.html",
   "./styles.css",
   "./app.js",
+  "./strata-data.js",
+  "./strata-core.js",
+  "./strata-view.js",
   "./atlas-data.js",
   "./atlas-core.js",
   "./atlas-view.js",

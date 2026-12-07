@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Synergy Dream Lab — Six first-principles epistemic instruments comparing how observer shells, language, and late-2026 algorithmic feeds refract reality.">
+    <meta name="theme-color" content="#f3efe4">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <title>Synergy Dream Lab | Six Epistemic Instruments</title>
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Newsreader:opsz,wght@6..72,400;6..72,600&display=swap" rel="stylesheet">
+    <style>
+      :root {
+        --paper: #f3efe4;
+        --paper-strong: #ece6d7;
+        --ink: #102541;
+        --ink-soft: #3a4a5e;
+        --muted: #5d6a79;
+        --rule: rgba(16, 37, 65, 0.16);
+        --accent: #e5522d;
+        --signal: #1b6f50;
+        --night: #0c0c0a;
+      }
+
+      * { box-sizing: border-box; }
+      html { background: var(--paper); color: var(--ink); }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: var(--paper);
+        color: var(--ink);
+        font-family: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .folio {
+        width: min(1240px, calc(100vw - 32px));
+        margin: 0 auto;
+        padding: 28px 0 64px;
+      }
+
+      .masthead {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px 24px;
+        padding-bottom: 18px;
+        border-bottom: 2px solid var(--ink);
+      }
+
+      .brand-back {
+        font-family: "DM Mono", monospace;
+        font-size: 0.78rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--ink);
+        text-decoration: none;
+      }
+      .brand-back:hover { color: var(--accent); }
+
+      .kicker {
+        font-family: "DM Mono", monospace;
+        font-size: 0.74rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--accent);
+        margin: 28px 0 10px;
+      }
+
+      h1 {
+        font-family: "Instrument Serif", Georgia, serif;
+        font-weight: 400;
+        font-size: clamp(2.4rem, 5vw, 4.1rem);
+        line-height: 1.02;
+        letter-spacing: -0.02em;
+        margin: 0 0 14px;
+        max-width: 19ch;
+      }
+      h1 em { font-style: italic; color: var(--accent); }
+
+      .lede {
+        font-family: "Newsreader", Georgia, serif;
+        font-size: clamp(1.05rem, 1.4vw, 1.24rem);
+        color: var(--ink-soft);
+        max-width: 66ch;
+        margin: 0 0 28px;
+      }
+
+      .layer-strip {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 0;
+        border-top: 1px solid var(--ink);
+        border-bottom: 1px solid var(--ink);
+        margin-bottom: 36px;
+      }
+
+      .layer-cell {
+        padding: 12px 14px;
+        border-right: 1px solid var(--rule);
+      }
+      .layer-cell:last-child { border-right: 0; }
+      .layer-code {
+        font-family: "DM Mono", monospace;
+        font-size: 0.7rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--muted);
+        display: flex;
+        justify-content: space-between;
+      }
+      .layer-name {
+        font-weight: 600;
+        font-size: 0.9rem;
+        margin: 4px 0 3px;
+      }
+      .layer-note {
+        font-size: 0.78rem;
+        color: var(--ink-soft);
+        margin: 0;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 24px;
+      }
+
+      .plate {
+        display: flex;
+        flex-direction: column;
+        border: 1px solid var(--ink);
+        background: #f8f5ec;
+        transition: transform 160ms ease, box-shadow 160ms ease;
+      }
+      .plate:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 28px rgba(16, 37, 65, 0.08);
+      }
+      .plate.is-night {
+        background: #121210;
+        color: #ece8df;
+        border-color: #292923;
+      }
+      .plate.is-night .plate-meta,
+      .plate.is-night .plate-mech,
+      .plate.is-night .plate-phys {
+        color: rgba(236, 232, 223, 0.76);
+      }
+      .plate.is-night .plate-foot {
+        border-top-color: rgba(236, 232, 223, 0.14);
+      }
+      .plate.is-night .plate-open {
+        background: #e6cd86;
+        color: #11110e;
+      }
+
+      .plate-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 18px;
+        border-bottom: 1px solid var(--rule);
+        font-family: "DM Mono", monospace;
+        font-size: 0.74rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+      .plate.is-night .plate-head {
+        border-bottom-color: rgba(236, 232, 223, 0.14);
+      }
+
+      .plate-badge {
+        color: var(--accent);
+        font-weight: 500;
+      }
+      .plate.is-night .plate-badge { color: #e6cd86; }
+
+      .plate-body {
+        padding: 20px 18px 18px;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .plate-title {
+        font-family: "Instrument Serif", Georgia, serif;
+        font-size: 1.9rem;
+        line-height: 1.06;
+        margin: 0;
+        font-weight: 400;
+      }
+
+      .plate-thesis {
+        font-family: "Newsreader", Georgia, serif;
+        font-size: 0.98rem;
+        margin: 0;
+      }
+
+      .plate-phys {
+        font-size: 0.84rem;
+        color: var(--ink-soft);
+        margin: 0;
+      }
+
+      .plate-mech {
+        font-family: "DM Mono", monospace;
+        font-size: 0.75rem;
+        color: var(--muted);
+        margin: 4px 0 0;
+      }
+
+      .plate-foot {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px 18px;
+        border-top: 1px solid var(--rule);
+      }
+
+      .plate-meta {
+        font-family: "DM Mono", monospace;
+        font-size: 0.72rem;
+        color: var(--muted);
+      }
+
+      .plate-open {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 14px;
+        background: var(--ink);
+        color: var(--paper);
+        text-decoration: none;
+        font-size: 0.82rem;
+        font-weight: 600;
+        letter-spacing: 0.01em;
+      }
+      .plate-open:hover { opacity: 0.9; }
+
+      .footer-note {
+        margin-top: 40px;
+        padding-top: 16px;
+        border-top: 1px solid var(--rule);
+        font-family: "DM Mono", monospace;
+        font-size: 0.75rem;
+        color: var(--muted);
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      @media (max-width: 900px) {
+        .layer-strip { grid-template-columns: 1fr; }
+        .layer-cell { border-right: 0; border-bottom: 1px solid var(--rule); }
+        .layer-cell:last-child { border-bottom: 0; }
+        .grid { grid-template-columns: 1fr; }
+      }
+    </style>
+    <script type="module" src="gallery.js"></script>
+  </head>
+  <body>
+    <main class="folio">
+      <header class="masthead">
+        <a class="brand-back" href="../index.html">← Back to Synergy Broadsheet</a>
+        <span class="brand-back">Dream Loop Lab · Late-2026 Epistemic Comparator</span>
+      </header>
+
+      <p class="kicker">First-principles refraction study · 6 zero-lookalike instruments</p>
+      <h1>Every headline is a <em>shadow</em> cast through an observer shell.</h1>
+      <p class="lede">
+        Before Synergy chooses one permanent centerpiece, we built six physically distinct instruments around the same late-2026 primary-source reality: Sudan’s neglected famine corridor, the night-heat &amp; grid squeeze, March 2026 GLP-1 patent expiries vs. counterfeits, and AI slop farms impersonating consensus. Open any instrument to test how perception compresses ground truth — and how triangulation recovers what holds.
+      </p>
+
+      <section class="layer-strip" id="layer-strip" aria-label="Five-Layer Projection Stack"></section>
+      <section class="grid" id="prototype-grid" aria-label="Six Dream Loop Instruments"></section>
+
+      <footer class="footer-note">
+        <span>Zero build step · Strict CSP · Live Synergy primary-source datasets</span>
+        <span id="dataset-summary"></span>
+      </footer>
+    </main>
+  </body>
+</html>

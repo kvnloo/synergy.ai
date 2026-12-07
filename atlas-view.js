@@ -202,7 +202,7 @@ export function setupSystemsAtlas({
 
   let polarity = 0; // 0 = Fracture, 1 = Synergy
   let targetPolarity = 0;
-  let theme = "night"; // "night" | "paper"
+  let theme = "paper"; // "paper" | "night"
   let activeDomain = "all";
   let searchQuery = "";
   let briefOnly = false;
@@ -352,8 +352,8 @@ export function setupSystemsAtlas({
   function updateThemeUI() {
     root.dataset.atlasTheme = theme;
     if (themeToggle) {
-      themeToggle.textContent = theme === "night" ? "Paper ink" : "Observatory";
-      themeToggle.setAttribute("aria-pressed", String(theme === "paper"));
+      themeToggle.textContent = theme === "paper" ? "Night ink" : "Paper ink";
+      themeToggle.setAttribute("aria-pressed", String(theme === "night"));
     }
   }
 
@@ -456,6 +456,7 @@ export function setupSystemsAtlas({
           if (!peer) return "";
           const peerState = nodeAtPolarity(peer, targetPolarity);
           const peerDom = domainMap.get(peer.domain);
+          const whyText = st.side === "synergy" && edge.synergyWhy ? edge.synergyWhy : edge.why;
           return `
             <li>
               <button type="button" class="atlas-rel-btn" data-select-node="${escapeHtml(peer.id)}">
@@ -463,7 +464,7 @@ export function setupSystemsAtlas({
                   <strong>${escapeHtml(peerState.title)}</strong>
                   <em>${escapeHtml(peerDom?.name || "")} · ${escapeHtml(edge.relation)}</em>
                 </span>
-                <span class="atlas-rel-why">${escapeHtml(edge.why)}</span>
+                <span class="atlas-rel-why">${escapeHtml(whyText)}</span>
               </button>
             </li>
           `;
